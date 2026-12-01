@@ -1,0 +1,79 @@
+---
+title: Force — Đặc tả màn hình và giới hạn prototype
+status: active
+approval: pending
+updated: 2026-12-01
+tags: [force, ux, screens]
+---
+
+# Màn hình và trạng thái
+
+[[docs/03-ui-ux/design-system|Design system]] sở hữu token/component; [[docs/01-product/user-flows-and-screens|Flows]] sở hữu thứ tự/route; [[docs/01-product/acceptance-criteria|AC/BR]] sở hữu nghiệp vụ. Các trạng thái core mạng thật dưới đây là yêu cầu đề xuất để triển khai. **HTML cục bộ chỉ nạp fixture tức thì, không chứng minh loading, timeout, auth, persistence hoặc nhiều máy.**
+
+## Bố cục và dữ liệu hiển thị
+
+| Surface | Bố cục/component | Dữ liệu và hành động |
+| --- | --- | --- |
+| S01 | AppShell, EventPanel bento, Button | GetEvent: tên, mô tả, lịch/múi giờ, địa điểm, nhận đăng ký; CTA đăng ký/tra cứu; không catalogue |
+| S02 | Một cột giữ tên sự kiện, FormField tên/email, ErrorSummary, Notice, Button | CreateRegistration; chỉ hai trường core; chặn bấm lặp trong lúc cùng lượt xử lý |
+| S03 | Mã/StatusBadge/Notice/StatusTimeline và sự kiện; ConfirmationDialog hủy | Kết quả create hoặc GetOwnRegistration; hiển thị state hiện tại/mốc có thật; chỉ registered được hủy |
+| S04 | Một cột với FormField, ErrorSummary và hướng hỗ trợ | ExchangeOwnerAccess rồi GetOwnRegistration; bề mặt cấp/giữ/cấp lại quyền riêng chưa hoàn thiện; mã demo không phải quyền |
+| S05 | AppShell BTC, StatCard bento, FilterBar, ParticipantList, EmptyState | ListRegistrations theo quyền read; tên/email/mã/status; chọn sang S06 giữ filter; không tự ghi nhận |
+| S06 | Tìm/chọn trước, chi tiết sau; hai phần desktop/xếp dọc mobile; StatusBadge, Notice, ConfirmationDialog | Cùng hồ sơ S05; CheckIn/UndoCheckIn theo quyền riêng; undo reason; không tên không tự tạo |
+| S07 | StatCard, ReportTable, tỷ lệ có mẫu số, preview, Button xuất | GetSummary theo report; PrepareExport theo export; số đếm/state và bốn cột đã định nghĩa ở Data/API |
+| S08 | Thư viện token/component, nhãn mẫu | Công cụ thiết kế cục bộ; không chức năng đăng ký mới |
+
+## Năm trạng thái bắt buộc theo surface
+
+`Active` là dữ liệu/hành động sẵn sàng, khác state nghiệp vụ của Registration. Trạng thái giữ dữ liệu cũ chỉ áp dụng khi vẫn có quyền và UI ghi rõ chưa làm mới; mất quyền không được tiếp tục lộ dữ liệu riêng. Không dùng số 0 để thay lỗi tải.
+
+| Surface | Loading | Empty | Error | Disabled | Active |
+| --- | --- | --- | --- | --- | --- |
+| S01 | Core đang lấy event; không dựng sự kiện mặc định | Không tìm thấy event, có đường quay lại/hỗ trợ | Tải thất bại có thử lại | Đóng nhận: CTA không nhận mới, lý do rõ; server chặn lại | Đủ lịch/địa điểm/điều kiện và CTA |
+| S02 | Gửi đúng một lượt, giữ form/request key, báo đang xử lý | Form chưa nhập, label/helper rõ | Validation focus summary; trùng thông báo chung; timeout ghi chưa xác định và đối soát | Chặn submit lặp/cấu hình đóng; lý do gần nút | Hợp lệ và server xác nhận ghi → S03 |
+| S03 | Đọc state hiện tại/đang hủy; không báo xong sớm | Chưa có hồ sơ thuộc phiên → S04 | Lỗi giữ ngữ cảnh an toàn; xung đột yêu cầu đọc lại | checked/cancelled hoặc thiếu quyền không hủy | Badge/timeline đúng dữ liệu, mã và cách giữ quyền riêng |
+| S04 | Đang trao đổi quyền/đọc hồ sơ, không dò nhiều lượt | Trường trống hướng nhập | Trống/sai/hết hiệu lực: giữ giá trị, focus summary, không lộ chủ thể | Đang xử lý/rate limit: ngăn gửi lặp, hướng tiếp theo | Quyền hợp lệ mở đúng S03 |
+| S05 | Nạp/làm mới danh sách theo event được phép | Phân biệt chưa có đăng ký và không khớp lọc; có bỏ lọc | Tải lỗi có thử lại; số cũ không giả mới; mất phiên đi luồng đăng nhập | Không quyền không cấp dữ liệu; action ghi theo quyền tại S06 | Tìm/lọc/chọn bằng bàn phím; giữ truy vấn |
+| S06 | Đang đọc/ghi; chưa có kết quả xác định thì không đổi thành thành công | Chưa chọn/không tìm thấy, hướng đối soát | Lỗi mạng/quyền/phiên bản khác nhau; undo lỗi reason giữ dialog | checked/cancelled không check-in; chỉ checked và quyền undo mới hoàn tác | Đối chiếu và xác nhận riêng; ghi xong đọc state hiện tại |
+| S07 | Nạp summary/chuẩn bị snapshot/tạo tệp | Số 0 có nhãn, preview rỗng/tệp chỉ header | Làm mới/tải lỗi không giả số mới, giữ preview khi còn quyền, thử lại | Không quyền export không cấp snapshot/tải; không tự gửi ra ngoài | Counts đúng, preview/tệp cùng snapshot/thứ tự/phạm vi |
+| S08 | Tệp tĩnh nạp ngay, không spinner giả | Mẫu empty có nhãn | Mẫu error có nhãn | Mẫu disabled có lý do | Component minh họa, link về prototype |
+
+Đăng nhập BTC US-06 là **khoảng trống UX**, cần đặc tả trước code: loading xác minh phiên; empty/chưa phân công event; error đăng nhập/phiên hết hạn; disabled khi đang xử lý/không quyền; active chỉ dữ liệu sự kiện được server cấp. Chưa chọn provider, route hoặc cơ chế khôi phục. Đây là checklist cần hoàn thiện, không tuyên bố đã có mockup.
+
+## Tương tác và microcopy chung
+
+- Link điều hướng, native button hành động; Tab/Enter/Space hoàn thành tác vụ, không phụ thuộc hover/swipe/drag. Đổi route focus h1; lọc chỉ cập nhật live region, không cướp focus/đọc lại bảng.
+- Lỗi form giữ trường hợp lệ, focus summary có liên kết trường; undo một trường dùng lỗi tại chỗ và focus trường. Label/helper/error liên kết bằng thuộc tính trợ năng.
+- Một dialog: tên/hậu quả/hành động an toàn hoặc lý do, trap focus, nền không tương tác; Escape/đóng giữ nguyên, trả focus nút mở nếu còn. Sau mutation thay nội dung trang, focus kết quả tương ứng.
+- Kết quả bằng chữ cạnh nội dung; “Đã đăng ký”, “Đã tham dự”, “Đã hủy” khác nghĩa. “Kiểm tra lại thông tin”; tên2–80/email hợp lệ. “Hủy đăng ký này?” với “Giữ đăng ký”/“Xác nhận hủy”; “Hoàn tác ghi nhận tham dự?” có lý do.
+- Mất mạng trước gửi: “Đang mất kết nối. Chưa thể cập nhật trạng thái.” Timeout sau gửi: “Chưa xác định kết quả”, đối soát rồi retry. Thiếu quyền: “Bạn chưa có quyền thực hiện thao tác này.” Không dùng lời “đã gửi email/đã đồng bộ/đã quét camera” khi chưa thực hiện.
+- Duplicate/sai quyền riêng dùng thông điệp an toàn/hỗ trợ; không kế thừa nút mở vé cũ từ email/MSSV. Chữ trong prototype cũ về mã tra cứu không thay contract quyền riêng.
+- Bàn phím/focus,360px,zoom200%, wrap mã/email, reduced motion và contrast phải kiểm tra trên phần code thay đổi. Mẫu HTML không chứng nhận WCAG hoặc chất lượng vận hành.
+
+## Prototype đang giữ và DX-01…08 còn mở
+
+Mở [[docs/03-ui-ux/prototypes/index.html|Bản tương tác]] hoặc [[docs/03-ui-ux/prototypes/components.html|Component gallery]]. Bảy tệp được giữ từ workspace `ux-Chuyende3-2026-11-18`, gồm ba mockup tĩnh có trạng thái bổ sung; bản `.working/prototype/` trùng lặp và demo Cream/Green/Lime của BID đã vào archive.
+
+Prototype dùng RAM; reload/reset khôi phục **7 fixture**, “Dữ liệu rỗng” chỉ phục vụ thử. Không backend, email, camera, phiên, membership hoặc audit bền vững. Ngày26/11, tên Lan/Minh và `example.test` là dữ liệu minh họa, không thông báo VSC hoặc người nghiên cứu thật.
+
+| ID | Mã hiện có tại `prototypes/app.js` | Khác core / story cần xử lý |
+| --- | --- | --- |
+| DX-01 | registerView/registrationSubmit bắt buộc MSSV 3–20 chữ/số | Core tên/email; OQ-03 trước thêm trường/regex; US-02 |
+| DX-02 | CAPACITY=6, counts/cancelRegistration có waitlist và tự đôn; 4 registered +2 checked lấp6 chỗ | Core ba state; OQ-04/05 chốt capacity/thứ tự/cạnh tranh/đăng ký lại; US-01/02/05/10 |
+| DX-03 | lookupSubmit tìm displayCode/MSSV | Không là quyền riêng; AD-5/US-04 cần luồng an toàn |
+| DX-04 | Duplicate lộ mã/nút mở hồ sơ; so trùng bỏ cancelled | BR-03/05: không lộ hồ sơ cũ, unique gồm đã hủy; US-02/04 |
+| DX-05 | csvText7 cột, counts thêm waitlist | Core 4 cột/3 state; OQ-08; US-10/11 |
+| DX-06 | generateQrSvg dựng hoa văn hash, simulate-scan chọn fixture | Chưa encoder/decoder/camera được kiểm chứng; QR ngoài core, không gọi vé quét được |
+| DX-07 | Timeline timestamp fixture/giờ máy cục bộ | Không là audit server; US-09 cần actor/time/reason cùng transaction |
+| DX-08 | Switch role/network/permission, RAM một tab | Chưa auth/persist/concurrency/loading/timeout/commit recovery; US-03/06/08/09 cần kiểm tra thật |
+
+US-01…05/10/11 có mô phỏng nhưng lệch phạm vi; US-07…09 chỉ fixture; US-06 chưa login. Đối chiếu story ở AC và Data/API trước kế thừa HTML. Đợt tinh gọn **không sửa logic demo hoặc đóng DX**.
+
+## Bốn bài thử và cách ghi nhận
+
+1. UJ-01: S01→S02 gửi trống/sai rồi tên/email giả; S03 phân biệt đăng ký/tham dự; thử lại email chuẩn hóa. Fixture hiện đủ chỗ nên lượt mới vào waitlist; dùng dữ liệu rỗng để quan sát nhánh khác, không gọi đó là core đã đúng.
+2. UJ-02: tìm FORCE-001 trong demo→S03; mở hủy, Escape, mở lại xác nhận; xem cùng state trên danh sách; cancelled không check-in. Quyền demo khác quyền sản phẩm.
+3. UJ-03: S05/S06 tìm registered, đối chiếu rồi check-in hai lần; thử FORCE-004 đã hủy/không tên/mất mạng/quyền; FORCE-002 đã checked để undo lý do trống/hợp lệ. Quét chỉ chọn mẫu, không thử tốc độ camera hoặc nhiều máy.
+4. UJ-04: sau hủy/check-in đối chiếu S07, preview/CSV và trường hợp rỗng/không quyền; mã hiện7 cột khác core 4. Reset để chạy lại.
+
+Buổi thử thật ghi vai trò/tác vụ/thiết bị/điều kiện, tự hoàn thành hay cần trợ giúp, lỗi/thời gian/lời nói thực tế và đề xuất. Tách quan sát với diễn giải; không gán sẵn tỷ lệ thành công hoặc tự tạo cảm xúc. Kết quả DB/API/persistence chỉ được nhận sau khi có harness thật chạy.

@@ -1,0 +1,1760 @@
+{
+  "snapshot_date": "2026-12-01",
+  "base_commit": "566f299514b2ca7f328c40de2fa537cb9603afff",
+  "files": [
+    {
+      "path": ".github/ISSUE_TEMPLATE/research-task.yml",
+      "bytes": 1126,
+      "sha256": "96fa8be353022eb44e48a23f2b6dcddb1ae9d20d2e211295fd48fd836f218165",
+      "disposition": "entry-or-settings-updated",
+      "destinations": [
+        ".github/ISSUE_TEMPLATE/research-task.yml"
+      ],
+      "archive_member": ".github/ISSUE_TEMPLATE/research-task.yml"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "bytes": 326,
+      "sha256": "63896977dbb7fbe9cb161958eca190a598bcfe097cc317b939977443728defbc",
+      "disposition": "entry-or-settings-updated",
+      "destinations": [
+        ".github/PULL_REQUEST_TEMPLATE.md"
+      ],
+      "archive_member": ".github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "path": ".obsidian/app.json",
+      "bytes": 242,
+      "sha256": "b68ae9d1bfe9f1c2f8613160fa67be16fe11ac79671f7f933cef169c7088e7be",
+      "disposition": "entry-or-settings-updated",
+      "destinations": [
+        ".obsidian/app.json"
+      ],
+      "archive_member": ".obsidian/app.json"
+    },
+    {
+      "path": ".obsidian/templates.json",
+      "bytes": 88,
+      "sha256": "49f1a7316fdae4e5c9408afefabf0482f1239bf2f91755a39d05049736ed7c8c",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": ".obsidian/templates.json"
+    },
+    {
+      "path": "00-Home.md",
+      "bytes": 3563,
+      "sha256": "cd6e3d379e8d2931999def36f01b5713ee97b8eaa8f77e7f3a86db0faf827b4e",
+      "disposition": "duplicate-entry-replaced",
+      "destinations": [
+        "docs/00-index.md"
+      ],
+      "archive_member": "00-Home.md"
+    },
+    {
+      "path": "06-Planning/BID.md",
+      "bytes": 14017,
+      "sha256": "c62831a974bdae418c9d68a9f5c8ae0d79bbb1d51ee2bb9621e25d04655b0f46",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "06-Planning/BID.md"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 3708,
+      "sha256": "e74aa0ae0e41da0ef532be550a70505c95d9de4e77d0658b452a24c408e5a246",
+      "disposition": "entry-or-settings-updated",
+      "destinations": [
+        "AGENTS.md"
+      ],
+      "archive_member": "AGENTS.md"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5880,
+      "sha256": "08d7b822765c29adc7e2d5eb5f53ba033f9486e9db1eccdf83080295a9b4994f",
+      "disposition": "entry-or-settings-updated",
+      "destinations": [
+        "README.md"
+      ],
+      "archive_member": "README.md"
+    },
+    {
+      "path": "_bmad-output/README.md",
+      "bytes": 2331,
+      "sha256": "27e7cf06641999b7b2c0da7711939b0c1134d59dd573b80ec8fe6e4fff5c2981",
+      "disposition": "entry-or-settings-updated",
+      "destinations": [
+        "_bmad-output/README.md"
+      ],
+      "archive_member": "_bmad-output/README.md"
+    },
+    {
+      "path": "_bmad-output/design-references/README.md",
+      "bytes": 674,
+      "sha256": "591ebca39ca430d9abee655d94bf1ff055f745c3914fef9e113cd88117fab8f8",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/design-references/README.md"
+    },
+    {
+      "path": "_bmad-output/design-references/chuyende3-ux-2026-11-18.md",
+      "bytes": 3644,
+      "sha256": "e5006e4f0ebbed6306e582a561f1dd541ced4b04843fa6e5a8b6b53eb9f58496",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/design-references/chuyende3-ux-2026-11-18.md"
+    },
+    {
+      "path": "_bmad-output/implementation-artifacts/README.md",
+      "bytes": 507,
+      "sha256": "84a0b2f7b88c7a3e7733d85befa99c193f434462d89704b83b94e8c7a99cca40",
+      "disposition": "duplicate-entry-replaced",
+      "destinations": [
+        "docs/00-index.md"
+      ],
+      "archive_member": "_bmad-output/implementation-artifacts/README.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/BUSINESS_RULES.md",
+      "bytes": 9193,
+      "sha256": "5b66fb3fde9fa2139078f7c239dfb4c3f17932964cd77fae126092a31d1a8239",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/acceptance-criteria.md",
+        "docs/05-execution/tasks-checklist.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/BUSINESS_RULES.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/EPICS.md",
+      "bytes": 5881,
+      "sha256": "e1c020e3206d475ee33549f4d6656a6d7f85611239ce27d24f2bba935b33ea7a",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/acceptance-criteria.md",
+        "docs/05-execution/tasks-checklist.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/EPICS.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/HANDOFF_CHECKS.md",
+      "bytes": 4103,
+      "sha256": "8994968bbdaabad45e807d50bdf08aac63493da0a7e8e04e1acbb1ba09621793",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/05-execution/current-sprint-or-phase.md",
+        "docs/04-engineering-rules/security-and-dod.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/HANDOFF_CHECKS.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/README.md",
+      "bytes": 3131,
+      "sha256": "2654e2408b2c1b47ab3d635b56e83fc550f8764c6b981ee9791c2f72864f6bfb",
+      "disposition": "duplicate-entry-replaced",
+      "destinations": [
+        "docs/00-index.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/README.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/TRACEABILITY_MATRIX.md",
+      "bytes": 6141,
+      "sha256": "eb5c65ad441d5afca66e4da08a42b5a6baaad454ea52a2c2666e1598136c3a08",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/TRACEABILITY_MATRIX.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/USER_STORIES.md",
+      "bytes": 14635,
+      "sha256": "1115e8d69e33104acc83b8a271743b974ccfa13cde05efbc5e81534aea4ea01e",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/acceptance-criteria.md",
+        "docs/05-execution/tasks-checklist.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/USER_STORIES.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/VIBE_CODING_GUIDE.md",
+      "bytes": 5966,
+      "sha256": "ee0cf9fdace8f2b50cd180ab81d3278906f4e34ce443a539a02b5ac40acad385",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/05-execution/current-sprint-or-phase.md",
+        "docs/04-engineering-rules/security-and-dod.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/VIBE_CODING_GUIDE.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/.memlog.md",
+      "bytes": 3235,
+      "sha256": "b5a35f0e034aafca294c3c88e2519299d5d58deafe08fbd8cc52ba26c218e74a",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/02-architecture/tech-stack-and-adr.md",
+        "docs/02-architecture/data-and-api-contracts.md",
+        "docs/02-architecture/module-boundaries.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/.memlog.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/ARCHITECTURE-SPINE.md",
+      "bytes": 10220,
+      "sha256": "9efbf4814c885e5781a9222732ed605f797b6cb0aa6d47e3d88490b7ec6c6834",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/02-architecture/tech-stack-and-adr.md",
+        "docs/02-architecture/data-and-api-contracts.md",
+        "docs/02-architecture/module-boundaries.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/ARCHITECTURE-SPINE.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/ARCHITECTURE.md",
+      "bytes": 14639,
+      "sha256": "d99f0f0e5953d7b1a431fcf0c8caf9378df9ee4921d13286d523c46da6c167bc",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/02-architecture/tech-stack-and-adr.md",
+        "docs/02-architecture/data-and-api-contracts.md",
+        "docs/02-architecture/module-boundaries.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/ARCHITECTURE.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/reviews/review-consistency.md",
+      "bytes": 1737,
+      "sha256": "d429b98e6ac09bdf769abbe5c8ee908aa14ccb66f6a5e96acb40ca93dd9be196",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/02-architecture/tech-stack-and-adr.md",
+        "docs/02-architecture/data-and-api-contracts.md",
+        "docs/02-architecture/module-boundaries.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/reviews/review-consistency.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/reviews/review-rubric.md",
+      "bytes": 1585,
+      "sha256": "a586b5074cf29cb6f4328c8a342cb33a3f0b050d65372614d0e1146fc3235b01",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/02-architecture/tech-stack-and-adr.md",
+        "docs/02-architecture/data-and-api-contracts.md",
+        "docs/02-architecture/module-boundaries.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/reviews/review-rubric.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/reviews/review-technology.md",
+      "bytes": 1377,
+      "sha256": "cf4acc0904e21b927f2a0ac83a86b4a5e865dc1628cd158d7175df00b082ac50",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/02-architecture/tech-stack-and-adr.md",
+        "docs/02-architecture/data-and-api-contracts.md",
+        "docs/02-architecture/module-boundaries.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/architecture/architecture-Chuyende3-2026-11-27/reviews/review-technology.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/prds/prd-Chuyende3-2026-11-27/.memlog.md",
+      "bytes": 1915,
+      "sha256": "6224ae0561a193b0b5efeb8aa4cde13fbebf4a23a7628f3a11ce7490dac9cf1f",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/acceptance-criteria.md",
+        "docs/05-execution/tasks-checklist.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/prds/prd-Chuyende3-2026-11-27/.memlog.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/prds/prd-Chuyende3-2026-11-27/prd.md",
+      "bytes": 10519,
+      "sha256": "ebadaa203a7950e10e9197441fda0bb60176c7b3af8baab3e3e216fb1ded595c",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/acceptance-criteria.md",
+        "docs/05-execution/tasks-checklist.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/prds/prd-Chuyende3-2026-11-27/prd.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/.memlog.md",
+      "bytes": 6151,
+      "sha256": "e8ef5a5d14fa0a0b0a59f2b45abcce9d885b1f09915c73d10106fae5c90e6308",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/.memlog.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/01-competitor-research.md",
+      "bytes": 9079,
+      "sha256": "ee2833d86419fcd07bdd9b17da65c4920deae5b048df1003acb3078ad087cef3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/01-competitor-research.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/02-stakeholder-mapping.md",
+      "bytes": 5072,
+      "sha256": "9d8c47a1bac8aed1e36227f208e7624ec4ffbacc68358475d469339e27f53165",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/02-stakeholder-mapping.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/03-user-research.md",
+      "bytes": 8593,
+      "sha256": "250824a7749c91c505f2bcb210d856bb40bde26c47bef16b7451ec7d1e941e5c",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/03-user-research.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/04-user-persona.md",
+      "bytes": 4732,
+      "sha256": "c244be17e76f1d904302fcfe8c3ac4799d38fd123cbd9c9d3c4aab80b5c430ba",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/04-user-persona.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/05-problem-statement.md",
+      "bytes": 5770,
+      "sha256": "30899e68f5b1f4ee635edd13abfe3dfa0ffedc689d9bd8809598bd72eac3de02",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/05-problem-statement.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/06-problem-canvas.md",
+      "bytes": 5157,
+      "sha256": "5189f657d3c1f5e12f3907f7b9a655fbfd085450cc0d7aff0321522a493907e3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/06-problem-canvas.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/07-customer-journey-map.md",
+      "bytes": 6574,
+      "sha256": "7d60d2c47de2adc8367c4344b66a9b87093f6c439f97117be630e92cf8e76b31",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/07-customer-journey-map.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/08-assumption-hypothesis-validation.md",
+      "bytes": 9059,
+      "sha256": "3882e66bf387d509f209ea59a070cf177419ce3556ca0133bb4301502dab9f5e",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/08-assumption-hypothesis-validation.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/09-evidence-register.md",
+      "bytes": 9863,
+      "sha256": "41ba3165f0b56137bf71119133ee984ab3c9271ab0885e0a29cb42fe4f438fe3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/09-evidence-register.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/10-discovery-plan-and-handoff.md",
+      "bytes": 7583,
+      "sha256": "2ad465d13633af924afabe7d4f7f42843ff24700d420865b3cad8a45c7138791",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/10-discovery-plan-and-handoff.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/README.md",
+      "bytes": 4117,
+      "sha256": "b9d988ca9ff47718d99c360ec9abb9f5ff97cfb3f4c547cccc4c7e41294a66c0",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/README.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/brief.md",
+      "bytes": 3656,
+      "sha256": "dd2e85ff3f21eea3983e2a1602f199a98f5e08e71460f81457435133b4ac8491",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/brief.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/claims.json",
+      "bytes": 6832,
+      "sha256": "a7f7adc2bc22c4654e604356fe6dfb20da7a463ca54979a8cec6e7c3d6a40575",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/claims.json"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W1-TV01.md",
+      "bytes": 14864,
+      "sha256": "5e671bc5b76f2605af4a26278d223ef5f1693b37e78873cacf570fa0b79669f3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W1-TV01.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV01.md",
+      "bytes": 6356,
+      "sha256": "2d2d18c084b29ab5266f13715752f33be536c7d1acd21d177e7d5a63832950ff",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV01.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV02.md",
+      "bytes": 14744,
+      "sha256": "f1b55490339e35c3b198effce74a04e8b93000418213131fdefb191c384c45c3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV02.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV03.md",
+      "bytes": 12366,
+      "sha256": "ef62a4edd65089ea57cd5d1165a5a9b686ae5f28a5dfd6bdc6db0babe2855b4e",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV03.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV04.md",
+      "bytes": 19259,
+      "sha256": "3f266c3f0455cdf8d0c63b4cc2228aa0ead36669541b6af3674b9e1d709524d6",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV04.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV05.md",
+      "bytes": 15593,
+      "sha256": "e120ff6c932ead32080ed62326e1119e558193e2345ddbd0772e5670afdabdfd",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV05.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV06.md",
+      "bytes": 11670,
+      "sha256": "71e9b78d1bf42a11b4f2199dbbac378e03ee3ba8f61eab702dd4037978f7ee23",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV06.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV07.md",
+      "bytes": 13727,
+      "sha256": "00ff12f81317ac3c2ac1bcec261fa969376635b77a76679589a0cde7b2991b65",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV07.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV08.md",
+      "bytes": 15447,
+      "sha256": "46dbecf67fd2ce60d45b6754011bdca9bcf5718e77f560c9d7eb2c33c262ca6d",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV08.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV09.md",
+      "bytes": 7045,
+      "sha256": "1b110b8ff7392296f2b21af37ec643f547bc47fc3658d3b41d36170522ec2778",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV09.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV10.md",
+      "bytes": 15514,
+      "sha256": "37be7ee197513664f3fc8eb3623b77e8d909f6b307c5d69dc6ff9893b184dab9",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/digests/W2-TV10.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W1-TV01.md.txt",
+      "bytes": 15871,
+      "sha256": "c717f68e099a897353de3ba5bf949d1f49804b1c8a20cd6082d1c357beccdb4b",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W1-TV01.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV01.md.txt",
+      "bytes": 3265,
+      "sha256": "53bf01ffd8ea890daa62669476d2a2775dc590524838f9e3b8e6c99582576f14",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV01.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV02.md.txt",
+      "bytes": 17582,
+      "sha256": "317d5450cf7fb3f8ef3aa16a9304001313568d0b6ed208ecc1fbb3e09e5c47b3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV02.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV03.md.txt",
+      "bytes": 11901,
+      "sha256": "d30df896589f7563e506937a118cfa9fb9eae4f02e5dceddd96e2a3589797c52",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV03.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV04.md.txt",
+      "bytes": 20800,
+      "sha256": "c013ec572b59aaf4d80907e7992db400525e0e8b23cb3d859c73e9530ee8d0bf",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV04.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV05.md.txt",
+      "bytes": 17775,
+      "sha256": "02bd3bad830ce2a287e6f88a45064d4441415b4d11793f0257d3789479bb6503",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV05.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV06.md.txt",
+      "bytes": 8700,
+      "sha256": "208626a661249f932c2bb6fcb39b4ed6c5d9d22633c2198985be1b5a752217e3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV06.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV07.md.txt",
+      "bytes": 17379,
+      "sha256": "03ef54b10110029bbccaa2ee66c492623b8fda26e4ad0e00bdd0d262604d1e9f",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV07.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV08.md.txt",
+      "bytes": 27937,
+      "sha256": "b7a106241a1ee60e7512088d573790b7feb1b72c880703a8be0ec61781732db2",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV08.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV09.md.txt",
+      "bytes": 3275,
+      "sha256": "f1646b93e3a5bdd31f42845bbb6e3d2b5f43a6e46494f2fbcdeb22e1a5be7cc2",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV09.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV10.md.txt",
+      "bytes": 21149,
+      "sha256": "a6b87219154a9a22743b6918d67d97564a27efc55d5bca6bb6e71929b93ed2e5",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/W2-TV10.md.txt"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/manifest.json",
+      "bytes": 2643,
+      "sha256": "830ffc75fa66899b31d5ed5626968ae1197d1c9a74382586313ed424a891da97",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/imports/manifest.json"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/research.md",
+      "bytes": 12324,
+      "sha256": "9e49279809a1f13e32f68a5559fdd318d9744c7b786bd5fa84d8524a756d2685",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/research.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/staleness-input.json",
+      "bytes": 2262,
+      "sha256": "b1759d32309f4fcac0508db240d90a93ff8b6204c281f3803b8bab1ee51c025e",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/staleness-input.json"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/staleness.json",
+      "bytes": 2418,
+      "sha256": "86164fb06f645c68534523e0e16bf417794b8ca89d912e4cddfde03394526f0a",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/research/user-voice-research-discovery-process-2026-11-16/staleness.json"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.memlog.md",
+      "bytes": 9349,
+      "sha256": "86d5eb9b99946cb03589404c07b8152084153c25b857e8948c4e7ecdf437aaff",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.memlog.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/coverage.md",
+      "bytes": 5853,
+      "sha256": "4995f5dcf678b56df1f2dc16a427043b986112b93f0e3d0293782eb952e31b5f",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/coverage.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/app.js",
+      "bytes": 55439,
+      "sha256": "80919dfdb21deb61a9f18572dbf01ecd80af13822c4444a024552466734df441",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/app.js"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/components.html",
+      "bytes": 15513,
+      "sha256": "2c904a94916eda8f94761917590e7e40e667cb67051d9383a22ac4406ddca99c",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/components.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/index.html",
+      "bytes": 2086,
+      "sha256": "854075c4f177da63e4e527d5e7108bd803ae042bd3ecb26aebbb7db7aebf7324",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/index.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/key-attendees.html",
+      "bytes": 53612,
+      "sha256": "49967a0d91a9be244712b9f0c044e675d9c74d1d6de487214d21e077ecb57caa",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/key-attendees.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/key-check-in.html",
+      "bytes": 45814,
+      "sha256": "ebfec2849b3935d6466b4410e22c0e55ee87e16512295cad156d4c62b61d1696",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/key-check-in.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/key-event.html",
+      "bytes": 40210,
+      "sha256": "24208533621e40cb24daae5871e68f1f3ea7f11ad1c14c8e44e2c453b83c76fd",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/key-event.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/styles.css",
+      "bytes": 30649,
+      "sha256": "231deabcc4226e661964b482f4a434fa26b99e721faeb015d6eb84a5608cab82",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/styles.css"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/sync-mock-styles.py",
+      "bytes": 621,
+      "sha256": "8dd0df99cc1ee73ec4f9e5d4e1994ec8de7057ce0e6297731341acbd123f1344",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/prototype/sync-mock-styles.py"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/reconcile-discovery.md",
+      "bytes": 8930,
+      "sha256": "e04eaa4cbfa6f4afd9cf6527add9abcac14c973db8982c3d2b93bc4f3502f341",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/reconcile-discovery.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/source-extract.md",
+      "bytes": 12495,
+      "sha256": "c6516642e600886f4454790ba7c5cfd25f7f225bcb93c7e874265e9324509de9",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/.working/source-extract.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/DESIGN.md",
+      "bytes": 16867,
+      "sha256": "589dafc0a9072978bbf087f8f3909d43758786da2b42def0f0e954c31d2f0410",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/DESIGN.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/EXPERIENCE.md",
+      "bytes": 26147,
+      "sha256": "8ff20575d73fcfac27b3080bc6fba9cad83fb48253a3e38d7c1329247716a563",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/EXPERIENCE.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/PROTOTYPES.md",
+      "bytes": 12324,
+      "sha256": "be5025ad69ac5b840546d4d355bf80ebc95867e540bace01699a5a856cd55546",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/PROTOTYPES.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/README.md",
+      "bytes": 5298,
+      "sha256": "2dbc4e35aed9d06f9454ba0b575c96583103c171724eae1b151f55fd60a93f9f",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/README.md"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/app.js",
+      "bytes": 55439,
+      "sha256": "80919dfdb21deb61a9f18572dbf01ecd80af13822c4444a024552466734df441",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/app.js"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/app.js"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/components.html",
+      "bytes": 15513,
+      "sha256": "2c904a94916eda8f94761917590e7e40e667cb67051d9383a22ac4406ddca99c",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/components.html"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/components.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/index.html",
+      "bytes": 2086,
+      "sha256": "854075c4f177da63e4e527d5e7108bd803ae042bd3ecb26aebbb7db7aebf7324",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/index.html"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/index.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/key-attendees.html",
+      "bytes": 53582,
+      "sha256": "e9b482eb3fe192179543dff52dad0469230c77af8bb4337313d5322d44cca05f",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/key-attendees.html"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/key-attendees.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/key-check-in.html",
+      "bytes": 45784,
+      "sha256": "cc71f9e05c9c2a0db4cf8527f81c438077e1051f3e0836f412fc12d0de43784b",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/key-check-in.html"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/key-check-in.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/key-event.html",
+      "bytes": 40180,
+      "sha256": "42d5fcb56a522e64ad79530509767d8391e97f474f469697da77ad90d7f43105",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/key-event.html"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/key-event.html"
+    },
+    {
+      "path": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/styles.css",
+      "bytes": 30649,
+      "sha256": "231deabcc4226e661964b482f4a434fa26b99e721faeb015d6eb84a5608cab82",
+      "disposition": "relocated-byte-identical",
+      "destinations": [
+        "docs/03-ui-ux/prototypes/styles.css"
+      ],
+      "archive_member": "_bmad-output/planning-artifacts/ux-designs/ux-Chuyende3-2026-11-18/mockups/styles.css"
+    },
+    {
+      "path": "_bmad-output/review-research-actions.md",
+      "bytes": 10914,
+      "sha256": "a5c04d4ad97c88e4eb3ee117dc39e8c8bccca27237cbe344653d7c19f34f2323",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/review-research-actions.md"
+    },
+    {
+      "path": "_bmad-output/review-ux-prototype.md",
+      "bytes": 7264,
+      "sha256": "ce4d3d66cf65981939d86c14badc6d88d765242f6eacb094a55fd64dd8757f37",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/03-ui-ux/design-system.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "_bmad-output/review-ux-prototype.md"
+    },
+    {
+      "path": "docs/assets/Pasted image 20261110023416.png",
+      "bytes": 52434,
+      "sha256": "a56cfca7f621c51b79ff97d8cfcf47ac34125c34aa27c773b0f9c67fbea957aa",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/assets/Pasted image 20261110023416.png"
+    },
+    {
+      "path": "docs/assets/README.md",
+      "bytes": 213,
+      "sha256": "7b76e3dc903dd758b3231473ed19f6b8c38f136b286fcdb97b202ee9fead2a7a",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/assets/README.md"
+    },
+    {
+      "path": "docs/bmad/README.md",
+      "bytes": 5056,
+      "sha256": "3d5d60ce3ba950099caa8b75e8fd32820c36f4e5207a33fd415eca381e142961",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/bmad/README.md"
+    },
+    {
+      "path": "docs/bmad/migration-2026-11-16.md",
+      "bytes": 2723,
+      "sha256": "93e6b944ec61deb689d83ab3e43dd6e998d7c4e5acf133f1d4fdd6d624dc1de0",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/bmad/migration-2026-11-16.md"
+    },
+    {
+      "path": "docs/discovery/client/Client-Brief.md",
+      "bytes": 2242,
+      "sha256": "3441c3e391ea321c94abb6591ba5a662f4c95dc982586bc996e64ac8688aade8",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/client/Client-Brief.md"
+    },
+    {
+      "path": "docs/discovery/research/Assumptions.md",
+      "bytes": 1639,
+      "sha256": "08dfa2de7ecb10f558965df8e862c532abb8098a3aed695996fc271483205317",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/research/Assumptions.md"
+    },
+    {
+      "path": "docs/discovery/research/Discovery-Guide.md",
+      "bytes": 4451,
+      "sha256": "dbbe2f236c02bf528283f8b8b15e97788729cc884dacea0c33014e27dd1f53f7",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/research/Discovery-Guide.md"
+    },
+    {
+      "path": "docs/discovery/research/Problem-Statement.md",
+      "bytes": 1396,
+      "sha256": "7e0820ef94a59ad35e108ebaa50f00ce2b2223ed545f54c0e2b9cefc33eafe1d",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/research/Problem-Statement.md"
+    },
+    {
+      "path": "docs/discovery/research/Research-Log.md",
+      "bytes": 4707,
+      "sha256": "27f5ba4e47069968cb4f29459d900a7a15dc0d1966acfea5969d11d185c11167",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/research/Research-Log.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV01.md",
+      "bytes": 15871,
+      "sha256": "c717f68e099a897353de3ba5bf949d1f49804b1c8a20cd6082d1c357beccdb4b",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV01.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV02.md",
+      "bytes": 1070,
+      "sha256": "e2b4e0829037f8f4d88668e9d7e92bdfd30e12949a99f2c64a4e11399c814e2c",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV02.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV03.md",
+      "bytes": 2702,
+      "sha256": "54654a062863d645efd1d08e8b4182b95199dc010573df29ac7704f2d9f4d7c9",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV03.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV04.md",
+      "bytes": 1089,
+      "sha256": "bf3d2a1d763cef0ab81f6a5498fba01ac6206b01a457b5636183c9fb36abe5a8",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV04.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV05.md",
+      "bytes": 1082,
+      "sha256": "7c92805f2c969b3bc6a6125648042f7df85174157fe683a965f0c7c95daecff8",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV05.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV06.md",
+      "bytes": 1058,
+      "sha256": "9c4913a263acc7224a7fe7c9bf8db5a9d7b66336bd70b8824c53ce1f9d541b28",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV06.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV07.md",
+      "bytes": 13883,
+      "sha256": "ab3042b652a09419a03fa7424af64b1b0bcf2f4a9912c336076a8b94da3d7257",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV07.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV08.md",
+      "bytes": 1063,
+      "sha256": "119e3d0e3f64b6a684805598ff815b249bee76011f4ea581163267deee2b6952",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV08.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV09.md",
+      "bytes": 1102,
+      "sha256": "dfbba6dd6232c02a93bd58ef070d63df1529e092c9c4c419e9776e2591debe0d",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV09.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-1/TV10.md",
+      "bytes": 9690,
+      "sha256": "553bb66618f26faeddc0e7a43452b6b47c1a2e95417c5f3f10cd051d6e625e56",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-1/TV10.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV01.md",
+      "bytes": 3265,
+      "sha256": "53bf01ffd8ea890daa62669476d2a2775dc590524838f9e3b8e6c99582576f14",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV01.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV02.md",
+      "bytes": 17582,
+      "sha256": "317d5450cf7fb3f8ef3aa16a9304001313568d0b6ed208ecc1fbb3e09e5c47b3",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV02.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV03.md",
+      "bytes": 11901,
+      "sha256": "d30df896589f7563e506937a118cfa9fb9eae4f02e5dceddd96e2a3589797c52",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV03.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV04-khao-sat-BTC-bieu-do.png",
+      "bytes": 240497,
+      "sha256": "6a68fda5e450c00bcac3e9a95aae471f8294d8b41b71171312acf6fb5b909fc1",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV04-khao-sat-BTC-bieu-do.png"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV04.md",
+      "bytes": 23047,
+      "sha256": "5c872d8d87ca6d55e03aebc3a8204239d61c95d111014c1f0e24a7ee0d060dd2",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV04.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV05.md",
+      "bytes": 21835,
+      "sha256": "f2a8d649ffca46c98584879ec49780855ade11001cf66f4ce7d0f2c35d8db4cf",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV05.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV06.md",
+      "bytes": 8699,
+      "sha256": "cb24de4425cebd7fc6255802455af2f2667d5314648ae9861569cfefc0242cec",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV06.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV07.md",
+      "bytes": 17379,
+      "sha256": "03ef54b10110029bbccaa2ee66c492623b8fda26e4ad0e00bdd0d262604d1e9f",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV07.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV08.md",
+      "bytes": 27937,
+      "sha256": "b7a106241a1ee60e7512088d573790b7feb1b72c880703a8be0ec61781732db2",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV08.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV09.md",
+      "bytes": 14393,
+      "sha256": "ae84744182dc3f19bc890fe54ae122ac552c120f429f3c9240f19feb4e19513f",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV09.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-2/TV10.md",
+      "bytes": 21141,
+      "sha256": "01610aa41157b838ebe50ba332b8b2afc25844b7b5fa468dad5f0f24ce8f8071",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-2/TV10.md"
+    },
+    {
+      "path": "docs/discovery/results/Week-3/review-TV08.md",
+      "bytes": 37761,
+      "sha256": "8b85891f45a860561704f3c79783a183b558b73c8e25453b29cbe251b634254c",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/discovery/results/Week-3/review-TV08.md"
+    },
+    {
+      "path": "docs/inbox/2026-11-06.md",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/inbox/2026-11-06.md"
+    },
+    {
+      "path": "docs/inbox/Chưa đặt tên 1.base",
+      "bytes": 49,
+      "sha256": "65d3c7e19903a38da7b979602a7f4b7f11743a16bff27486a88048f45056c607",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/inbox/Chưa đặt tên 1.base"
+    },
+    {
+      "path": "docs/inbox/Chưa đặt tên 2.base",
+      "bytes": 49,
+      "sha256": "65d3c7e19903a38da7b979602a7f4b7f11743a16bff27486a88048f45056c607",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/inbox/Chưa đặt tên 2.base"
+    },
+    {
+      "path": "docs/inbox/Chưa đặt tên.base",
+      "bytes": 49,
+      "sha256": "65d3c7e19903a38da7b979602a7f4b7f11743a16bff27486a88048f45056c607",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/inbox/Chưa đặt tên.base"
+    },
+    {
+      "path": "docs/inbox/Chưa đặt tên.canvas",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/inbox/Chưa đặt tên.canvas"
+    },
+    {
+      "path": "docs/inbox/README.md",
+      "bytes": 406,
+      "sha256": "c423ffa83336d763e515999834cb1853201f06322fb18a823d00444eb49d9db9",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/inbox/README.md"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 2507,
+      "sha256": "5d7ebd4b3e5f705120b67192221207217dfb85d808ab6970cdba41985c5543d8",
+      "disposition": "duplicate-entry-replaced",
+      "destinations": [
+        "docs/00-index.md"
+      ],
+      "archive_member": "docs/index.md"
+    },
+    {
+      "path": "docs/knowledge/01-context-and-evidence.md",
+      "bytes": 5269,
+      "sha256": "c5f62d0bd39c8bc968a03fd3e12d72e45956d75f626cc27d46db4d781dd4699e",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/knowledge/01-context-and-evidence.md"
+    },
+    {
+      "path": "docs/knowledge/02-problems-and-journeys.md",
+      "bytes": 3955,
+      "sha256": "02f6acd3b19784d0e9d28a892c5e1bb340e5fc8506d9cfdfe4d6eb9a2e308522",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/knowledge/02-problems-and-journeys.md"
+    },
+    {
+      "path": "docs/knowledge/03-domain-and-states.md",
+      "bytes": 2071,
+      "sha256": "04faf3a7f5546cc5a68d55bf8001bee9e4b023975182c50cec97327a450e06d1",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/knowledge/03-domain-and-states.md"
+    },
+    {
+      "path": "docs/knowledge/04-decisions-and-open-questions.md",
+      "bytes": 3976,
+      "sha256": "78596c8bb933d374b4146399f1c1cf0767afeaf88168f35866eb8f3f71735eaa",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/knowledge/04-decisions-and-open-questions.md"
+    },
+    {
+      "path": "docs/knowledge/KNOWLEDGE_INDEX.md",
+      "bytes": 4192,
+      "sha256": "774f13bb4dd0bc3b1e20d992717eb4c7aaf47924d4761dd11f9ffc82276438ce",
+      "disposition": "consolidated-and-archived",
+      "destinations": [
+        "docs/01-product/overview.md",
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/05-execution/decision-log.md"
+      ],
+      "archive_member": "docs/knowledge/KNOWLEDGE_INDEX.md"
+    },
+    {
+      "path": "docs/meetings/README.md",
+      "bytes": 314,
+      "sha256": "1777fa4ec678d9657ef8e6dcdb475567c5b25fc32fbbc7d11b02a27891db5fbb",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/meetings/README.md"
+    },
+    {
+      "path": "docs/planning/Board - week 1.md",
+      "bytes": 4525,
+      "sha256": "7cea479806bc4de8dd85d7153e395fd606cf8000cbabba47f2b01ede29a5c2a6",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/planning/Board - week 1.md"
+    },
+    {
+      "path": "docs/planning/Board - week 2.md",
+      "bytes": 9290,
+      "sha256": "87d5beea841a469c90679bd8390fb2865bab7d8ba45a197a12cc794c97997950",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/planning/Board - week 2.md"
+    },
+    {
+      "path": "docs/project-context.md",
+      "bytes": 4114,
+      "sha256": "5145390474d13984bbed26e8dfd4901aeee42b7a1a19e69446732636f6c579a4",
+      "disposition": "duplicate-entry-replaced",
+      "destinations": [
+        "docs/00-index.md"
+      ],
+      "archive_member": "docs/project-context.md"
+    },
+    {
+      "path": "docs/skills/README.md",
+      "bytes": 6626,
+      "sha256": "e99c11f985b6a22ab6519cbd9dfa602ca231fdb4497e1354f3cbdbf26a3268d8",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/skills/README.md"
+    },
+    {
+      "path": "docs/team/GitHub-Setup.md",
+      "bytes": 4374,
+      "sha256": "6f77fdeb69904be2187662db0eef2ccc23ef306766069a600411ac87be7c248a",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/team/GitHub-Setup.md"
+    },
+    {
+      "path": "docs/team/Members.md",
+      "bytes": 5350,
+      "sha256": "dcfa9dcb30829120c59caeab2cb48f7b7da23894a0a43046a42547d95a32edeb",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/team/Members.md"
+    },
+    {
+      "path": "docs/team/Working-Agreement.md",
+      "bytes": 2956,
+      "sha256": "1b1ac868f2e5254c3729916642aba95cde517015cb4d3524cf7b1d27913a799d",
+      "disposition": "operating-rules-consolidated-history-archived",
+      "destinations": [
+        "docs/04-engineering-rules/coding-and-testing-rules.md",
+        "docs/05-execution/current-sprint-or-phase.md"
+      ],
+      "archive_member": "docs/team/Working-Agreement.md"
+    },
+    {
+      "path": "docs/templates/Client-Research.md",
+      "bytes": 754,
+      "sha256": "797f0c20f5ae9ec753c7e6ab4d676693d133c0108aaab9e31734dee623f9697a",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/templates/Client-Research.md"
+    },
+    {
+      "path": "docs/templates/Link template.md",
+      "bytes": 244,
+      "sha256": "8a5b16bcd6b63257a2659047375093ed4d99e992b4ee56547a4c9791da5625e5",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/templates/Link template.md"
+    },
+    {
+      "path": "docs/templates/Meeting.md",
+      "bytes": 372,
+      "sha256": "b0942b7d3f26e7f08da01269a4ea3f859fa11f6cf1f6f356b5d434c2d9968f3c",
+      "disposition": "archived-only",
+      "destinations": [],
+      "archive_member": "docs/templates/Meeting.md"
+    },
+    {
+      "path": "prototype/.openai/hosting.json",
+      "bytes": 106,
+      "sha256": "1fdeb7b75bde3c819dd6d1b351fc4f4590fe12aa4e019e7cde94628165335914",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "prototype/.openai/hosting.json"
+    },
+    {
+      "path": "prototype/README.md",
+      "bytes": 5060,
+      "sha256": "8c900c162c80bd442b319ed5c7409d4b1c368a1e5b1cbfeef6b4c7f24dd80b26",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "prototype/README.md"
+    },
+    {
+      "path": "prototype/design-system.md",
+      "bytes": 3979,
+      "sha256": "be56c7ebd483d9e493646a40560f637c60f21695ea7aea6a222d9a3a540fc20c",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "prototype/design-system.md"
+    },
+    {
+      "path": "prototype/dist/app.js",
+      "bytes": 6489,
+      "sha256": "2594ddf4df015c7421d752d026a8706d939a82649619dabbb8dcdeb7789be055",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "prototype/dist/app.js"
+    },
+    {
+      "path": "prototype/dist/index.html",
+      "bytes": 5416,
+      "sha256": "ee7dba451bfff9fc0de44abcc9032509266b397cf611991c4fb82c4240cabd4a",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "prototype/dist/index.html"
+    },
+    {
+      "path": "prototype/dist/styles.css",
+      "bytes": 5975,
+      "sha256": "1905841310c07388e4dc139cfe3b7b38abffd5a52bec0159f426ca094b936d06",
+      "disposition": "history-crosswalk-and-archive",
+      "destinations": [
+        "docs/01-product/evidence-and-traceability.md",
+        "docs/03-ui-ux/screen-specs.md"
+      ],
+      "archive_member": "prototype/dist/styles.css"
+    }
+  ],
+  "proposal": {
+    "member": "inputs/knowledge-vault-proposal.pdf",
+    "bytes": 299822,
+    "sha256": "d341bd5ff582bc99e6b6c7915cb06d991550f40df5e170b83b071f9b1e0caa34",
+    "source_name": "Cấu trúc Knowledge Vault chuẩn trước pha Implementation.pdf"
+  },
+  "archive": {
+    "file": "vault-before-2026-12-01.tar.gz",
+    "sha256": "26e9041cf4df31e0412e960dae76b408d86643331e135e71e265c749914ae176"
+  },
+  "canonical_index": "docs/00-index.md",
+  "note": "Active không đồng nghĩa approved; các nguồn được giữ nguyên byte trong archive.",
+  "consolidation": {
+    "canonical_markdown_files": 15,
+    "previous_knowledge_markdown_files": 106,
+    "previous_knowledge_markdown_bytes": 825080,
+    "canonical_markdown_bytes": 125077,
+    "markdown_bytes_reduction_percent": 84.8,
+    "retired_original_files": 146,
+    "retained_prototype_files": 7,
+    "preserved_ac_verbatim": 36,
+    "preserved_business_rules": 14,
+    "archive_member_count": 153,
+    "checks": [
+      "archive SHA-256 and all member checksums",
+      "36 AC verbatim",
+      "14 BR exact cell text",
+      "3 epics / 11 stories",
+      "FR/NFR/OQ/DX/RD-A/AD IDs",
+      "15 UX components",
+      "7 prototype files byte-identical",
+      "graph.json unchanged",
+      "20 Markdown files / 79 local file links / 0 broken",
+      "5 prototype HTML files / 68 local asset targets / 0 missing",
+      "node --check prototype app.js",
+      "git diff --check",
+      "new Markdown whitespace / metadata / encoding / table links",
+      "active entry paths and installed design adapter updated"
+    ]
+  },
+  "publication": {
+    "backup_branch": "olddate",
+    "backup_commit": "9ad899d67b7acc9b1bbf50aeca2be26d56776355",
+    "main_base_before_consolidation": "9ad899d67b7acc9b1bbf50aeca2be26d56776355",
+    "note": "Main remote có thêm review TV09 sau snapshot local; giữ nguyên báo cáo dưới dạng txt trong archive và trong nhánh olddate.",
+    "additional_archived_files": [
+      {
+        "source_path": "docs/discovery/results/Week-3/review-TV09.md",
+        "source_commit": "9ad899d67b7acc9b1bbf50aeca2be26d56776355",
+        "stored_path": "docs/_archive/drafts-and-superseded/review-TV09-9ad899d.md.txt",
+        "bytes": 13268,
+        "sha256": "1fffa09167551824998c0e5f383bed280053e3267b327e977d5e316f942fb7a8",
+        "disposition": "historical-review-no-new-product-approval"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+---
+title: Force — Pha chuẩn bị triển khai
+status: active
+updated: 2026-12-01
+tags: [force, execution]
+---
+
+# Pha hiện tại
+
+**Pre-implementation: hợp nhất tri thức, chọn lát cắt và chốt đầu vào.** Chưa có sprint implementation được nhóm cam kết, ngày hoàn thành, estimate, app core hoặc story đã nghiệm thu. Đợt01/12 chỉ tinh gọn kho; không bootstrap/deploy hoặc tự chấp nhận nghiệp vụ.
+
+## Ba mức công việc
+
+| Mức | Có thể bắt đầu khi | Giới hạn hiện tại |
+| --- | --- | --- |
+| UI/miền với fixture | Chọn story và ghi giả định rõ | Dùng hướng UX hiện hành, đối chiếu DX; chưa dữ liệu/auth/email/QR/camera thật |
+| Core môi trường dev | Chốt scope/BR/AD của story; OQ-02 stack/starter; khóa contract và UX liên quan | Pin dependency/lệnh thực; không gọi dev là client pilot |
+| Pilot/VSC/dữ liệu thật | Có xác nhận client, quyền/nghiệp vụ/dữ liệu và điều kiện vận hành trong OQ tác động | Hiện chưa đủ bằng chứng đóng các OQ; không tự công khai/thu dữ liệu thật |
+
+## Thứ tự giá trị và dependency
+
+- **E-01:** sinh viên đăng ký/biết trạng thái — US-01→02→03→04→05.
+- **E-02:** BTC đối chiếu tại cửa — US-06 phụ thuộc US-02, rồi07→08→09.
+- **E-03:** tổng hợp/xuất — US-10 phụ thuộc US-08, US-11 phụ thuộc US-10. US-10 không cần chờ undo US-09.
+
+Đây là dependency tối thiểu của story; có thể triển khai tuần tự E-01→E-02→E-03 để giảm phối hợp. Không chia sprint thành phân tích→code→test hoặc database→API→UI. Bootstrap tối thiểu ở US-01 sau chốt stack; Event ở01, Registration/receipt/audit ở02, membership ở06.
+
+## Việc cần chốt tiếp
+
+1. TV01 điều phối quyết định scope vòng dev, stack/starter/auth và AD được chấp nhận; vai trò này theo hồ sơ cũ, không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
+2. Với story đầu tiên, chốt OQ-04 cho cơ chế nhận đăng ký hoặc giới hạn fixture; không dùng ngày 26/11/CAPACITY6 làm cấu hình thật. Chọn US-01, không “code toàn bộ vault”.
+3. Trước mở các story riêng/quyền, hoàn thiện UX trao đổi/cấp lại quyền và đăng nhập BTC; khóa Data/API trước chia lane. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
+
+Owner OQ hiện là đề nghị, chưa lời nhận việc. Hồ sơ10 thành viên ở archive (`docs/team/Members.md`); phân công implementation/lane hiện **chưa có**, không suy từ nhiệm vụ nghiên cứu tuần2. Không tự cập nhật GitHub Board.
+
+## Giao việc cho coding agent
+
+```text
+Dùng bmad-build làm [US-ID / tên] thuộc force-core-2026-11-27.
+Đọc AGENTS.md và docs/00-index.md, rồi đúng story/dependency/BR trong
+docs/01-product/acceptance-criteria.md; dòng traceability liên quan trong
+docs/01-product/evidence-and-traceability.md.
+Đọc AD được chấp nhận, Data/API, module boundaries và đúng surface UX.
+Phạm vi: [fixture / core dev / pilot + quyết định có nguồn].
+OQ đã đóng: [ID + nguồn]; còn mở: [ID + cách giới hạn].
+Stack/phiên bản/manifest: [quyết định bootstrap hoặc đường dẫn thật].
+Lane và file được sửa: [phạm vi đã nhận]; không đổi shared contract đơn phương.
+Đối chiếu DX-01…08 trước kế thừa HTML. Chỉ làm story được giao.
+Chứng minh từng AC; báo phần chưa đạt và lệnh kiểm tra thực tế.
+Không tự thêm MSSV, QR, waitlist, email, thanh toán hoặc offline sync từ demo.
+```
+
+Sau làm dùng [[docs/04-engineering-rules/security-and-dod|DoD]], cập nhật đúng task/contract/decision đã thay đổi. Nếu story còn quá rộng, dùng BMAD spec/splitting theo giá trị và giữ ID, không sinh PRD/architecture/vault song song mới.

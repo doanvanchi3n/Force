@@ -1,6 +1,6 @@
-name: Công việc tìm hiểu Client
+name: Công việc Force
 description: Ghi mục tiêu, đầu ra và tiêu chí hoàn thành của một công việc.
-title: "[TVxx] Tìm hiểu Client"
+title: "[US-ID] Tên công việc"
 body:
   - type: textarea
     id: objective
@@ -13,7 +13,7 @@ body:
     id: output
     attributes:
       label: Tài liệu đầu ra
-      placeholder: docs/discovery/results/Week-2/TV01.md
+      placeholder: docs/01-product/acceptance-criteria.md — US-ID và AC liên quan
     validations:
       required: true
   - type: textarea

@@ -1,0 +1,102 @@
+---
+title: Force — Dữ liệu và hợp đồng ứng dụng
+status: active
+approval: pending
+updated: 2026-12-01
+tags: [force, contracts]
+---
+
+# Dữ liệu và hợp đồng ứng dụng
+
+Kế thừa candidate kiến trúc 27/11, **chưa có schema/SQL/API chạy thật**. Đây là nơi duy nhất định nghĩa model, chuyển trạng thái và semantics dùng chung. HTTP route/server action, DTO schema cụ thể và auth adapter còn phải chốt theo [[docs/02-architecture/tech-stack-and-adr|OQ-02 và AD]]. Quy tắc nghiệp vụ có ID tại [[docs/01-product/acceptance-criteria|BR-01…14]].
+
+## Thực thể và ràng buộc đề xuất
+
+| Entity | Trường/trách nhiệm tối thiểu | Quan hệ/ràng buộc | Tạo khi |
+| --- | --- | --- | --- |
+| Event | id, publicCode, name/description, startsAt/endsAt, timezone, location, nhận đăng ký | Một Event có nhiều Registration và EventMembership; thông tin công khai không kèm danh sách | US-01, cấu hình trước |
+| Registration | id, eventId, displayCode, name, normalizedEmail, accessSecretHash, status, version, createdAt, checkedAt hiện tại | FK Event; unique `(event_id, normalized_email)` **gồm cancelled** và `(event_id, display_code)`; status chỉ ba giá trị | US-02 |
+| CommandReceipt | Scope event/principal/command, requestKey, payload fingerprint, result ID/snapshot | Unique scope + key; cùng transaction với mutation, giữ kết quả lần đầu để đối soát | US-02, dùng lại cho các mutation |
+| EventMembership | principalId từ adapter auth, eventId, tập quyền | Principal + event xác định read/check_in/undo_check_in/report/export; không tin role/event từ client | US-06 |
+| AuditEntry | eventId, registrationId, actorId, action, trạng thái trước/sau, timestamp, requestId, reason khi undo | FK hồ sơ/sự kiện; nhiều entry mỗi hồ sơ; không cascade xóa lịch sử cho tiện | Từ create US-02, mở rộng US-05/08/09 |
+
+Seed cũ đề xuất ID DB `bigint identity`, timestamp `timestamptz`, state có constraint; FK có index phục vụ truy vấn event/registration. API serialize ID thành **chuỗi** để không mất chính xác số nguyên JavaScript. Đây chưa phải migration đã duyệt; chọn chi tiết theo story và kiểm tra DB thật.
+
+- Thời điểm do server tạo UTC; API ISO 8601; UI `Asia/Ho_Chi_Minh`. Version tăng đơn điệu, không dùng giờ máy client làm phiên bản.
+- Tên trim rồi gộp chuỗi khoảng trắng; 2–80 Unicode code point. Email `trim().toLowerCase()`, tối đa 254 ký tự, validate định dạng; lưu/xuất giá trị chuẩn hóa. Không bỏ dấu chấm, `+tag`, dấu tiếng Việt hoặc suy alias là một người. `"  LAN@Example.test  "` → `lan@example.test`; `lan+clb@example.test` là địa chỉ khác. Đây là quy ước sản phẩm nháp, không khẳng định mọi nhà cung cấp coi email hoa/thường giống nhau, không chứng minh sở hữu email.
+- Display code seed: `FORCE-` + ID pad tối thiểu 3 chữ số, không cắt khi dài hơn: 1 → FORCE-001, 1000 → FORCE-1000. Mã để đối chiếu, không là secret.
+- Secret ngẫu nhiên mật mã 256 bit sinh trước gửi theo candidate AD-5; chỉ hash lưu DB. Không trả hash/secret trong list, log, CSV hoặc lỗi duplicate. Không dùng request key như bằng chứng quyền.
+- Receipt/secret/session không tự đặt thời hạn ngẫu nhiên; phải chốt retention cùng OQ-06/08/10 để retry không thành command mới.
+
+## Actor và quyền
+
+| Actor | Use case được phép | Giới hạn |
+| --- | --- | --- |
+| Chưa có phiên | GetEvent, CreateRegistration, ExchangeOwnerAccess trong giới hạn dò/tần suất | Không đọc danh sách hoặc mở hồ sơ cũ từ email/MSSV/mã hiển thị |
+| Phiên chủ hồ sơ | GetOwnRegistration; CancelRegistration đúng hồ sơ của phiên | Không hủy người khác/check-in/undo; core chưa bắt buộc lý do hủy |
+| BTC có membership sự kiện | List/detail theo read; CheckIn theo check_in; UndoCheckIn theo undo_check_in; GetSummary theo report; PrepareExport theo export | Không tự có quyền sự kiện khác, quyền export/undo hoặc hủy hộ |
+
+Mọi query, command và **replay** đều kiểm tra quyền hiện tại trước đọc/trả dữ liệu. Phiên hết hạn từ chối. ExchangeOwnerAccess đổi secret lấy phiên cookie HttpOnly/Secure chỉ cho một hồ sơ; chống CSRF phù hợp session. Cấp lại quyền khi mất secret vẫn chờ OQ-06.
+
+## Danh mục request/response logic
+
+DTO dùng camelCase, enum/mã lỗi chung. Thành công có `data` tối thiểu và `requestId`; lỗi có `code`, `message` an toàn, `fieldErrors` nếu liên quan, `requestId`. Tên envelope là mô tả logic, cần khóa schema thực tế trước tách lane; không coi đây là OpenAPI đã triển khai.
+
+| Use case | Request chính | Response logic / quyền |
+| --- | --- | --- |
+| GetEvent | eventId | Thông tin công khai và tình trạng nhận đăng ký; không danh sách |
+| CreateRegistration | eventId, name, email, requestKey, accessSecret | Receipt của lượt gửi, registrationId/displayCode/status/version; validate/chuẩn hóa server; replay khớp secret gốc |
+| ExchangeOwnerAccess | accessSecret | Phiên giới hạn một hồ sơ; sai không tiết lộ chủ thể; rate limit |
+| GetOwnRegistration | Phiên chủ hồ sơ | Đúng một hồ sơ thuộc phiên, trạng thái hiện tại; không query email/MSSV để vượt quyền |
+| CancelRegistration | registrationId, expectedVersion, requestKey | cancelled + version hoặc lỗi; phiên chủ đúng hồ sơ |
+| ListRegistrations | eventId, query, status | Projection tối thiểu registrationId/displayCode/name/email/status/version; read; query tên/email/mã, ba trạng thái; không hash/secret |
+| CheckIn | eventId, registrationId, expectedVersion, requestKey | checked + version hoặc STATE_CONFLICT; check_in; audit cùng giao dịch |
+| UndoCheckIn | Như CheckIn + reason | registered + version và audit mới; undo_check_in; giữ lịch sử cũ |
+| GetSummary | eventId | counts, mẫu số/tỷ lệ, snapshotAt; report |
+| PrepareExport | eventId; phạm vi core toàn bộ hồ sơ | snapshotAt/columns/rows bất biến trong tab; export; preview/tải cùng serializer |
+
+Mutation không qua GET. Transport phải bổ sung cơ chế xác thực/quyền/CSRF theo lựa chọn thực tế; không dùng event/principal từ request như quyền đã được kiểm chứng.
+
+| Mã lỗi | HTTP nếu chọn HTTP | Xử lý UI |
+| --- | --- | --- |
+| VALIDATION | 422 | Giữ dữ liệu, lỗi trường/summary |
+| DUPLICATE_REGISTRATION | 409 | Thông báo chung/hỗ trợ; không trả tên/mã/token/link của hồ sơ cũ |
+| STATE_CONFLICT | 409 | Đọc/đối soát trạng thái hiện tại; cùng key khác payload cũng xung đột |
+| NOT_AUTHENTICATED | 401 | Yêu cầu phiên hợp lệ; không tự gửi lại mutation cũ sau đổi principal |
+| FORBIDDEN | 403 | Nêu thiếu quyền; không tự tăng quyền |
+| NOT_FOUND | 404 | Hướng thử lại/hỗ trợ; chưa có quyền không phân biệt chủ thể tồn tại |
+| RATE_LIMITED | 429 | Chờ/thử lại theo chính sách đã chốt, không vượt giới hạn dò |
+| TEMPORARY_FAILURE | 503 | Giữ ngữ cảnh; nếu đã gửi mà mất phản hồi thì kết quả chưa xác định |
+
+Không trả stack trace hoặc PII trong lỗi. Mất phản hồi sau commit khác lỗi chắc chắn chưa gửi: UI giữ request key/secret cần cho cùng lượt và đối soát bằng replay an toàn, không tạo lượt mới để “thử cho xong”.
+
+## Chuyển trạng thái có thẩm quyền
+
+| Command **mới** | Điều kiện trước | Sau / trường cập nhật | Trường hợp khác |
+| --- | --- | --- | --- |
+| CreateRegistration | Được nhận đăng ký; hợp lệ; chưa có email trong event | registered, version=1, createdAt=UTC server, checkedAt=null | Key/scope mới trùng email → DUPLICATE_REGISTRATION, không trả hồ sơ cũ |
+| CancelRegistration | Owner đúng hồ sơ, registered, version khớp, điều kiện hủy đã chốt | cancelled, version+1, checkedAt=null | checked/cancelled hoặc version đổi → STATE_CONFLICT, không mutation |
+| CheckIn | BTC check_in đúng event, registered, version khớp | checked, version+1, checkedAt=UTC server | checked/cancelled → STATE_CONFLICT, không cộng lặp |
+| UndoCheckIn | BTC undo_check_in, checked, version khớp, reason trim 1–300 code point | registered, version+1, checkedAt=null; audit giữ thời điểm/lịch sử cũ | registered/cancelled, sai quyền/lý do/version → không mutation |
+
+Không có cancelled → registered, hủy hộ, duyệt hoặc đôn chỗ trong core. Query, validation fail, command bị từ chối và replay không tăng version. Replay thành công cũ được xử lý **trước** so version/state; kết quả lượt cũ không bảo đảm state hiện tại chưa bị command khác thay đổi, nên đọc lại khi cần trạng thái hiện tại.
+
+## Receipt, fingerprint và cạnh tranh
+
+- Create scope: `(eventId, create, accessSecretHash, requestKey)` khi chưa có principal.
+- Owner scope: `(eventId, ownerRegistrationId, command, requestKey)` sau xác thực.
+- BTC scope: `(eventId, principalId, command, requestKey)` sau xác thực.
+- Fingerprint SHA-256 trên DTO chuẩn hóa theo thứ tự khóa cố định: command, eventId, registrationId nếu có, expectedVersion nếu có, các trường nghiệp vụ, hash secret khi create. ID chuỗi, reason trim; không hash raw JSON với thứ tự tùy ý, không lưu secret plaintext. Request ID log khác idempotency key.
+- Cùng scope/key/payload và quyền hiện tại → trả kết quả lượt gốc, không ghi lại audit. Cùng key sửa nội dung hoặc expectedVersion → STATE_CONFLICT; thao tác mới sau đọc lại dùng key mới.
+
+Đường ghi: parse/validate → lấy principal/owner session tin cậy và kiểm tra quyền → tìm receipt → trong giao dịch ngắn so state/version và ghi có điều kiện → cập nhật hồ sơ + audit + receipt cùng commit. Create cũng nguyên tử cả ba; uniqueness DB quyết định race, không chỉ SELECT rồi INSERT.
+
+Hai create cùng scope/key: chờ giao dịch thắng rồi đọc receipt/replay, không biến retry thành lỗi trùng vì nhánh insert thua. Scope/key khác nhưng cùng email: chỉ một hồ sơ được tạo, lượt kia nhận duplicate an toàn. Hai check-in hoặc check-in đối đầu hủy từ cùng version: chỉ một chuyển hợp lệ thắng. Audit/receipt lỗi phải rollback cả hồ sơ. Không gọi email/dịch vụ ngoài trong transaction.
+
+## Summary và CSV
+
+`total = registered + checked + cancelled`; `active = registered + checked`; tỷ lệ phần trăm nguyên `round(100 × checked / active)`, active=0 → 0% kèm nhãn không có đăng ký còn hiệu lực. Ví dụ kiểm tra r=2/c=1/x=1 → tổng4, active3, 33%. Không gọi là no-show.
+
+GetSummary đọc một snapshot DB nhất quán. PrepareExport kiểm tra quyền export trước cấp snapshot bất biến gồm mọi hồ sơ event, **kể cả đã hủy**, bốn cột mã/tên/email/nhãn trạng thái, thứ tự/nội dung khớp preview. Preview và tải dùng chính snapshot/serializer đó; thay phạm vi hoặc làm mới cần snapshot mới, không query lại âm thầm lúc tải. Cấp export có log an toàn, không chứa PII.
+
+UTF-8; quote/escape dấu nháy/phẩy/xuống dòng; vô hiệu giá trị có thể thành công thức kể cả sau khoảng trắng; áp dụng cùng cách cho preview/tệp. Không secret/hash; không xuất lý do undo như công thức/script. Mẫu cột/người nhận/mục đích/retention thực tế chờ OQ-08, không suy CSV demo là định dạng được trường chấp nhận.

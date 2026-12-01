@@ -1,11 +1,12 @@
 {
   "useMarkdownLinks": true,
   "newLinkFormat": "relative",
-  "attachmentFolderPath": "docs/assets",
+  "attachmentFolderPath": "docs/03-ui-ux/assets",
   "alwaysUpdateLinks": true,
-  "newFileLocation": "folder",
-  "newFileFolderPath": "docs/inbox",
+  "newFileLocation": "current",
   "userIgnoreFilters": [
-    "_bmad/"
+    "_bmad/",
+    "docs/_archive/",
+    "_bmad-output/"
   ]
 }

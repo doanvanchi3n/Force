@@ -1,58 +1,68 @@
 # Chuyende3 / Force
 
-This repository currently contains an Obsidian research vault and local development
-skills. Read `docs/index.md` and `docs/project-context.md` for project facts.
-Communicate and write project documents in Vietnamese.
+Repo chứa Knowledge Vault chuẩn bị triển khai, prototype và công cụ phát triển;
+chưa có ứng dụng core. Đọc `docs/00-index.md` và
+`docs/05-execution/current-sprint-or-phase.md` trước tác vụ. Giao tiếp và viết
+tài liệu dự án bằng tiếng Việt.
 
-## Skill routing
+## Điều phối skill
 
-- BMAD owns the active product workflow: discovery, requirements, UX contracts,
-  architecture, specifications, implementation, and review as requested.
-- `ui-ux-pro-max` supplies targeted UI/UX research, visual options, accessibility
-  and stack guidance inside the active task. It does not start a second planning
-  or implementation workflow. A focused UI question can use it directly.
-- For UX discovery, capture the user's vision first. Consult the design library
-  for a concrete unresolved design question; its results are candidates for the
-  user to consider, not decisions to impose.
-- For implementation, follow the selected spec and approved UX documents. Use
-  design searches to fill a gap or check a UI detail, not to redesign the product.
-- Documentation, tooling and non-UI work do not need a design search. Installing
-  a design skill does not authorize creating application screens or choosing a stack.
+- BMAD sở hữu workflow sản phẩm: discovery, yêu cầu, UX contract, kiến trúc,
+  spec, implementation và review theo yêu cầu.
+- `ui-ux-pro-max` cung cấp nghiên cứu UI có mục tiêu, phương án thị giác,
+  accessibility và hướng dẫn stack trong tác vụ hiện tại; không mở workflow thứ hai.
+  Câu hỏi UI tập trung có thể dùng trực tiếp.
+- UX discovery ghi nhận vision người dùng trước. Chỉ tra design library cho câu hỏi
+  cụ thể chưa giải quyết; kết quả là candidate để xem xét, không quyết định áp đặt.
+- Implementation theo spec được chọn và UX đã chấp nhận. Design search để lấp
+  khoảng trống hoặc kiểm chi tiết UI, không thiết kế lại sản phẩm.
+- Tài liệu, tooling và non-UI không cần design search. Cài design skill không cho
+  phép tự tạo màn hình ứng dụng hoặc chọn stack.
 
-## Design decisions and output locations
+## Quyết định và nơi lưu
 
-- Follow explicit user decisions, the task's accepted spec, and the selected UX
-  workspace's `DESIGN.md` / `EXPERIENCE.md`. These documents live under
-  `_bmad-output/planning-artifacts/ux-designs/` when created by BMAD UX.
-- Read `docs/skills/README.md` when using both skill sets. If multiple UX workspaces
-  exist, use the one bound to the task; ask only if the choice is unresolved.
-- `scripts/design-search.py` runs the design library and confines persisted
-  references to `_bmad-output/design-references/`. A generated `MASTER.md`, page
-  override, preview or token file is advisory. It does not override the UX contracts.
-- Promote a selected idea through the active UX workflow and record the decision;
-  do not keep a competing root-level `design-system/` as a second authority.
-- Existing product requirements and research evidence retain their meaning.
-  Generic library recommendations are not research findings about VSC.
+- Ưu tiên quyết định rõ của người dùng, spec đã chấp nhận và UX gắn với task.
+  Bộ UX hiện hành: `docs/03-ui-ux/design-system.md` và `screen-specs.md`, đã hợp nhất
+  DESIGN/EXPERIENCE của workspace18/11. UX mới do BMAD tạo thường ở
+  `_bmad-output/planning-artifacts/ux-designs/`; không tự chọn workspace khi còn
+  mơ hồ, chỉ hỏi nếu tác vụ chưa xác định được workspace áp dụng.
+- Khi dùng cả hai bộ skill, đọc
+  `docs/04-engineering-rules/coding-and-testing-rules.md`.
+- `scripts/design-search.py` giới hạn tham khảo lưu tại
+  `_bmad-output/design-references/`. MASTER/page override/preview/token chỉ tư vấn,
+  không vượt UX contract.
+- Đưa ý tưởng được chọn qua workflow UX hiện tại và ghi quyết định; không giữ
+  root `design-system/` làm nguồn chuẩn cạnh tranh.
+- Yêu cầu sản phẩm và bằng chứng giữ nguyên nghĩa. Gợi ý library không là kết quả
+  nghiên cứu VSC. Active không đồng nghĩa approved.
+- `docs/` là nguồn chuẩn theo `docs/00-index.md`. Đầu ra BMAD mới là bản làm việc:
+  đối chiếu/hợp nhất phần được chọn vào tệp sở hữu, lưu bản bị thay thế vào archive,
+  không tạo thêm bộ knowledge/PRD/story/UX cùng có thẩm quyền.
 
-## Maintaining the integration
+## Duy trì tích hợp
 
-- Active skills: `.agents/skills/bmad-*` and `.agents/skills/ui-ux-pro-max`.
-- Design skill adapter and source lock: `tools/skills/ui-ux-pro-max/`.
-- Run `python3 scripts/install-design-skill.py` to restore the design integration.
-  Keep custom instructions in the tracked adapter, not in generated skill copies.
-- Keep `_bmad/render/` snapshots and both upstream repos under `.tools/` unchanged.
-  Make BMAD customizations through its supported `_bmad/custom/` surfaces when needed.
-- After document/path changes, run `python3 scripts/check-doc-links.py`.
+- Skill đang dùng: `.agents/skills/bmad-*`, `.agents/skills/ui-ux-pro-max`.
+- Adapter và lock nguồn: `tools/skills/ui-ux-pro-max/`; chạy
+  `python3 scripts/install-design-skill.py` để khôi phục. Tùy chỉnh nằm trong
+  adapter được theo dõi, không sửa generated skill trực tiếp.
+- Giữ `_bmad/render/` và hai upstream dưới `.tools/` nguyên trạng. Tùy chỉnh BMAD
+  qua bề mặt hỗ trợ `_bmad/custom/`.
+- Sau đổi tài liệu/đường dẫn, chạy `python3 scripts/check-doc-links.py` và
+  `git diff --check`. Chưa có lệnh test/build core được kiểm chứng; dùng manifest
+  thật sau bootstrap.
 
-## Bàn giao sản phẩm ngày 27/11/2026
+## Nhận story force-core-2026-11-27
 
-- Khi làm story thuộc `force-core-2026-11-27`, đọc `docs/knowledge/KNOWLEDGE_INDEX.md`
-  và `_bmad-output/planning-artifacts/VIBE_CODING_GUIDE.md`; chọn một story cùng
-  dependency, rule, AD và UX liên quan trước khi triển khai.
-- PRD, rules, epics, stories và architecture trong bộ này đang là bản nháp.
-  Ghi nhận quyết định thật trước khi coi scope/stack/nghiệp vụ đã được duyệt;
-  Next.js/TypeScript/PostgreSQL hiện là đề xuất theo yêu cầu người dùng.
-- Dùng `PROTOTYPES.md` trong UX workspace để đối chiếu DX-01…08 trước khi kế thừa
-  HTML; mã demo, MSSV và role switch không phải cơ chế quyền truy cập sản phẩm.
-- Giữ namespace US/REG của `06-Planning/BID.md` và `prototype/` riêng với bộ mới;
-  dùng `TRACEABILITY_MATRIX.md` để chuyển nghĩa, không tự đồng nhất mã giống nhau.
+- Đọc index và pha hiện tại; chọn một story/dependency tại
+  `docs/01-product/acceptance-criteria.md`, BR, dòng evidence/traceability, AD,
+  Data/API và surface UX liên quan. Checklist giao việc tại `docs/05-execution/`.
+- Scope/stack/nghiệp vụ/kiến trúc còn draft; ghi quyết định thật trước áp dụng.
+  Next.js/TypeScript/PostgreSQL là candidate được đề xuất, chưa được duyệt.
+- Đối chiếu DX-01…08 trong `docs/03-ui-ux/screen-specs.md` trước kế thừa HTML.
+  Mã demo/MSSV/role switch không là quyền truy cập sản phẩm.
+- Namespace US/REG của BID và demo đăng ký cũ được giữ riêng trong archive;
+  chuyển nghĩa qua `docs/01-product/evidence-and-traceability.md`, không tự đồng
+  nhất mã giống nhau. Archive có manifest/checksum tại `docs/_archive/README.md`.
+- Không biến tổng hợp tài liệu thành xác minh client, nghiệm thu story hoặc thay
+  trạng thái Issue/PR. Chưa đóng OQ tác động thì không mở pilot dữ liệu thật;
+  core dev theo các đầu vào đã chấp nhận của pha hiện tại.

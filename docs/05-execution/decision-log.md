@@ -1,0 +1,75 @@
+---
+title: Force — Quyết định, giả định và câu hỏi mở
+status: active
+updated: 2026-12-01
+tags: [force, decisions]
+---
+
+# Quyết định và câu hỏi mở
+
+Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active là tài liệu hiện hành; không là approval. AD-1…8 tại [[docs/02-architecture/tech-stack-and-adr|Stack/AD]] đều còn đề xuất. Không có rule nào được ghi VSC approved; chưa có hạn sprint hoặc người nhận lane implementation.
+
+## Quyết định có căn cứ trong hồ sơ
+
+| Mã / ngày | Quyết định và căn cứ | Phạm vi ảnh hưởng |
+| --- | --- | --- |
+| D-01 ·10/11/2026 | Trưởng nhóm chọn đề tài TV01 tuần1 để cả nhóm nghiên cứu sự kiện CLB; Board tuần2 trong archive | Chọn hướng nội bộ, không xác nhận hợp tác/nhu cầu VSC; tám template học phần, không tự thêm Market Research/Empathy Map |
+| D-02 ·18/11/2026 | Người dùng chọn Campus Friendly + Bento Grid, Blue/Orange/White, Markdown + HTML tương tác; `.memlog.md` UX trong archive | Hướng thị giác hiện hành; token/chi tiết/nghiệp vụ vẫn nháp, không nhận diện VSC chính thức |
+| D-03 ·27/11/2026 | Người dùng yêu cầu soạn cả bộ bàn giao, cho điều chỉnh lỗi; cho biết chưa chọn stack và muốn đề xuất đơn giản | Có draft PRD/BR/3 epic/11 story/architecture. Next.js/TypeScript/PostgreSQL là candidate, chưa bootstrap/lockfile |
+| D-04 ·01/12/2026 | Yêu cầu hiện tại: đọc/tổng hợp tri thức, tinh gọn theo PDF, được thêm bớt và xóa tệp không cần sau tổng hợp | Một nguồn chuẩn trong `docs/00-index.md` và01…05; thêm evidence/traceability để giữ căn cứ; bỏ lớp tài liệu cũ sau snapshot nén/checksum, giữ một bộ prototype UX |
+
+D-04 chỉ quyết định tổ chức tri thức; không chốt scope/stack/BR/AD/OQ, không sửa demo, không chấp thuận pilot. Bản gốc cùng thay đổi chưa commit có sẵn của BUSINESS_RULES được giữ trong archive; `.obsidian/graph.json` của người dùng được giữ nguyên.
+
+## Giả định làm việc kế thừa PRD A-01…10
+
+- **A-01:** một sự kiện cấu hình trước, web responsive tiếng Việt, chưa cần catalogue/tạo sự kiện.
+- **A-02:** nội dung do người có trách nhiệm chuẩn bị; lịch fixture không là hạn thực.
+- **A-03:** tên/email là hai trường core; MSSV cần OQ-03.
+- **A-04:** uniqueness event/email gồm đã hủy; đăng ký lại chờ OQ-05.
+- **A-05:** registered ngay sau ghi; duyệt/sức chứa chờ OQ-04.
+- **A-06:** candidate bí mật truy cập riêng; cấp lại chờ OQ-06.
+- **A-07:** kịch bản thử chưa áp hạn hủy; điều kiện thật chờ OQ-05.
+- **A-08:** chưa xác định vai trò hoàn tác cụ thể; OQ-07.
+- **A-09:** CSV bốn cột/toàn bộ hồ sơ gồm đã hủy; mẫu thật chờ OQ-08.
+- **A-10:** một ứng dụng phân lớp là candidate, chưa stack approval.
+
+Không đồng nhất A-* của PRD với A-* tuần1/TV08/TV10; RD-A01…10 nghiên cứu được giữ riêng trong [[docs/01-product/evidence-and-traceability|Evidence]].
+
+## OQ-01…10 — đều đang mở
+
+Owner là **đề nghị theo phân công cũ**, chưa lời nhận việc hoặc deadline mới. TV01 điều phối ghi tên/người quyết định thực tế và bằng chứng khi đóng.
+
+| ID | Cần quyết định | Owner đề nghị | Đóng khi / phạm vi bị chặn |
+| --- | --- | --- | --- |
+| OQ-01 | VSC hợp tác? Ai xác nhận quy trình/phạm vi? | TV01 + TV03/04 | Phản hồi thật có đầu mối; chặn tuyên bố client approval/pilot dữ liệu thật |
+| OQ-02 | Stack/starter/auth BTC/nơi chạy | TV01 + nhóm kỹ thuật | Phương án được chọn, version/lockfile và vai trò; chặn bootstrap ứng dụng chính thức/US-06 |
+| OQ-03 | Định danh email/MSSV, trường thực sự cần | TV03/04 + người xác nhận nghiệp vụ | Quy tắc/mục đích từng trường; chặn form thật US-02 |
+| OQ-04 | Xác nhận ngay hay duyệt; mở/đóng/sức chứa/hàng chờ | TV01/04 + BTC được xác nhận | Chọn biến thể và cách xử lý cạnh tranh; chặn nhận đăng ký thật |
+| OQ-05 | Hạn hủy/đăng ký lại/đi thay/hủy hộ | TV03/04 + BTC | Chốt chuyển trạng thái; chặn US-05 dùng thật |
+| OQ-06 | Tìm lại quyền khi mất mã/đổi thiết bị | TV05/06 + nhóm kỹ thuật | Chọn kênh chứng minh quyền, kiểm chống dò hồ sơ; chặn US-04 dùng thật và cơ chế cấp quyền US-03 |
+| OQ-07 | Ai check-in/undo, lý do/audit cần lưu | TV03/04 + BTC | Xác nhận quyền/ngoại lệ tại cửa; chặn US-08/09 dùng thật, cấp membership US-06 |
+| OQ-08 | Cột/phạm vi báo cáo, người nhận/mục đích/retention | TV01/04 + người quản lý dữ liệu | Mẫu báo cáo và thời hạn được đồng ý; chặn export thật US-11 |
+| OQ-09 | Quy mô/thiết bị/mạng/mục tiêu thời gian | TV04/05/07 | Đo baseline rồi ghi ngưỡng; chặn tuyên bố hiệu năng/SLA |
+| OQ-10 | Người vận hành/backup/restore/chi phí/hỗ trợ | TV01 + nhóm kỹ thuật | Có người/môi trường và diễn tập khôi phục; chặn pilot công khai |
+
+Q học phần cũ được giữ: **Q01** yêu cầu công cụ vault chưa xác minh; **Q02** có tám template nhưng rubric/BID chính thức chưa xác nhận; **Q03** đã thống nhất đề tài nhóm, chưa client approval; **Q04** hạn tuần2 còn chờ theo hồ sơ; **Q05** hợp tác chuyển theo dõi OQ-01. Không dùng lịch học cũ làm deadline implementation.
+
+## Điểm chưa hoàn thiện cần giữ trong mọi bàn giao
+
+- Stack/version/auth/driver/hosting chưa chốt; chưa có lệnh build/test core. Nguồn công nghệ27/11 phải kiểm tra lại lúc bootstrap.
+- US-04 quyền riêng/US-06 login cần UX chi tiết trước code. API route, schema DTO transport, retention receipt/session, role cụ thể, phân trang/index phụ trợ chưa khóa.
+- DX-01…08 của HTML còn mở tại [[docs/03-ui-ux/screen-specs|Screen specs]]. Review cũ yêu cầu thêm MSSV/waitlist/QR/Storage hoặc latency giả không tự là quyết định; không gọi các nhận xét đã lỗi thời là lỗi hiện tại.
+- Nhu cầu VSC, causality, baseline/KPI và dữ liệu khảo sát gốc chưa xác minh độc lập. Gói tài liệu tốt hơn không làm tăng trạng thái chứng cứ.
+
+## Mẫu ghi quyết định tiếp theo
+
+```text
+ID / ngày thật / người quyết định:
+Story và scope (fixture/core dev/pilot):
+Quyết định — lý do — phương án bỏ/để sau:
+Nguồn có thể kiểm tra; OQ/giả định bị đóng hoặc thay:
+File/BR/AD/AC/UX/contract/task bị ảnh hưởng:
+Kiểm chứng thực hiện và điều vẫn chưa biết:
+```
+
+Ghi sự kiện mới, giữ ID cũ hoặc retired; không sửa snapshot để tạo lịch sử phê duyệt. Cập nhật tệp sở hữu trong cùng thay đổi, không chép nguyên spec vào nhật ký.

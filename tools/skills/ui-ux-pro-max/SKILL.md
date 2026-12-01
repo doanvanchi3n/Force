@@ -6,14 +6,16 @@ description: "Support an active UI/UX task with local searches for visual styles
 # UI UX Pro Max — Chuyende3 integration
 
 Use the upstream design database and Python tools as a supporting resource for
-the user's active UI task. Read `{project-root}/docs/skills/README.md` for the
+the user's active UI task. Read `{project-root}/docs/04-engineering-rules/coding-and-testing-rules.md` for the
 project's workflow ownership and artifact conventions. `{project-root}` is the
 Chuyende3 repository root, not this skill directory.
 
 ## Context and decisions
 
-Read the current task, accepted spec and selected `DESIGN.md` / `EXPERIENCE.md`
-when present. Match the existing design system and user's choices. During BMAD
+Read the current task, accepted spec and `docs/03-ui-ux/design-system.md` /
+`docs/03-ui-ux/screen-specs.md` for the current Force contract. A new task-bound
+UX workspace may use `DESIGN.md` / `EXPERIENCE.md`; the old workspace is archived.
+Match the existing design system and user's choices. During BMAD
 UX discovery, capture the user's vision before proposing visual directions.
 Generated recommendations remain candidates until selected through the active task.
 If no UX contract exists, label proposals as drafts; do not create a PRD, change
@@ -67,7 +69,7 @@ replacing that saved candidate is part of the user's request.
 
 Even when named `MASTER.md`, generated files are **advisory references**. Their
 internal page-over-master rules apply only within the candidate set. They do not
-override the active spec, `DESIGN.md`, `EXPERIENCE.md`, or implemented design tokens.
+override the active spec, the selected UX contract, or implemented design tokens.
 Record accepted changes in the active UX workspace before implementing them.
 
 Return the relevant findings and remaining uncertainty to the active workflow.
