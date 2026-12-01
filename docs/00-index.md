@@ -7,7 +7,7 @@ tags: [force, knowledge]
 
 # Bắt đầu tại đây
 
-Force là website hỗ trợ đăng ký và quản lý tham dự sự kiện CLB sinh viên. Kho đã được hợp nhất theo cấu trúc PDF ngày 01/12/2026. **Active nghĩa là bản đang dùng; phạm vi core, nghiệp vụ, stack và chi tiết UX vẫn là đề xuất chờ quyết định.** Chỉ hướng Campus Friendly + Bento Grid, Blue/Orange/White đã có lựa chọn trực tiếp của người dùng.
+Force là website hỗ trợ đăng ký và quản lý tham dự sự kiện CLB sinh viên. Kho đã được hợp nhất theo cấu trúc PDF ngày 01/12/2026. **Active nghĩa là bản đang dùng; nghiệp vụ và chi tiết UX còn chờ quyết định theo story.** Người dùng đã chọn hướng Campus Friendly + Bento Grid, Blue/Orange/White và stack Next.js + TypeScript + PostgreSQL cho core dev dùng dữ liệu giả; xem D-05 trong decision log.
 
 ## Đọc theo công việc
 

@@ -7,7 +7,7 @@ tags: [force, decisions]
 
 # Quyết định và câu hỏi mở
 
-Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active là tài liệu hiện hành; không là approval. AD-1…8 tại [[docs/02-architecture/tech-stack-and-adr|Stack/AD]] đều còn đề xuất. Không có rule nào được ghi VSC approved; chưa có hạn sprint hoặc người nhận lane implementation.
+Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active là tài liệu hiện hành; không là approval. Stack dev đã chọn theo D-05; AD-1…8 tại [[docs/02-architecture/tech-stack-and-adr|Stack/AD]] còn đề xuất cho từng story. Không có rule nào được ghi VSC approved; chưa có hạn sprint được cam kết.
 
 ## Quyết định có căn cứ trong hồ sơ
 
@@ -17,6 +17,9 @@ Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active l
 | D-02 ·18/11/2026 | Người dùng chọn Campus Friendly + Bento Grid, Blue/Orange/White, Markdown + HTML tương tác; `.memlog.md` UX trong archive | Hướng thị giác hiện hành; token/chi tiết/nghiệp vụ vẫn nháp, không nhận diện VSC chính thức |
 | D-03 ·27/11/2026 | Người dùng yêu cầu soạn cả bộ bàn giao, cho điều chỉnh lỗi; cho biết chưa chọn stack và muốn đề xuất đơn giản | Có draft PRD/BR/3 epic/11 story/architecture. Next.js/TypeScript/PostgreSQL là candidate, chưa bootstrap/lockfile |
 | D-04 ·01/12/2026 | Yêu cầu hiện tại: đọc/tổng hợp tri thức, tinh gọn theo PDF, được thêm bớt và xóa tệp không cần sau tổng hợp | Một nguồn chuẩn trong `docs/00-index.md` và01…05; thêm evidence/traceability để giữ căn cứ; bỏ lớp tài liệu cũ sau snapshot nén/checksum, giữ một bộ prototype UX |
+| D-05 ·01/12/2026 | Người dùng trả lời “Dùng Next.js + TypeScript + PostgreSQL (đề xuất)” cho câu hỏi bắt đầu core dev bằng dữ liệu giả, triển khai tuần tự story | Chốt ba công nghệ cho core dev; starter/version/driver được pin khi bootstrap. Auth BTC/hosting và pilot vẫn chưa được chốt |
+| D-06 ·01/12/2026 | Người dùng đồng ý tạo nhánh dev và giữ thay đổi Obsidian; nhánh `feat/force-core-dev` đã được tạo từ main `0947989686af5976cafd0d6e20f62bcd90991bf1` | Triển khai trên nhánh này; không sửa hoặc đưa `.obsidian/appearance.json`, `.obsidian/graph.json` vào commit ứng dụng |
+| D-07 ·01/12/2026 | Người dùng chọn “Duyệt và triển khai ngay” spec US-01/02 cho core dev dữ liệu giả, BR-01/02/03/10/11/14 và AD-1/2/3/5/6/8. Coding agent pin starter/runtime/driver tại bootstrap: Node24.23.0, npm10.8.2, Next16.4.6 App Router, React19.3.1, TypeScript5.9.3, pg8.23.1, PostgreSQL16.16-alpine | Một event seed, cờ mở/đóng server, tên/email, transaction audit/receipt/256bit secret hash; chỉ kết quả create. Không chốt auth/pilot/retention. Nguồn: câu trả lời checkpoint trong phiên, `_bmad-output/implementation-artifacts/spec-us-01-02-dang-ky-core-dev.md`, manifest/lockfile/Compose; lệnh setup/check tại README |
 
 D-04 chỉ quyết định tổ chức tri thức; không chốt scope/stack/BR/AD/OQ, không sửa demo, không chấp thuận pilot. Bản gốc cùng thay đổi chưa commit có sẵn của BUSINESS_RULES được giữ trong archive; `.obsidian/graph.json` của người dùng được giữ nguyên.
 
@@ -42,7 +45,7 @@ Owner là **đề nghị theo phân công cũ**, chưa lời nhận việc hoặ
 | ID | Cần quyết định | Owner đề nghị | Đóng khi / phạm vi bị chặn |
 | --- | --- | --- | --- |
 | OQ-01 | VSC hợp tác? Ai xác nhận quy trình/phạm vi? | TV01 + TV03/04 | Phản hồi thật có đầu mối; chặn tuyên bố client approval/pilot dữ liệu thật |
-| OQ-02 | Stack/starter/auth BTC/nơi chạy | TV01 + nhóm kỹ thuật | Phương án được chọn, version/lockfile và vai trò; chặn bootstrap ứng dụng chính thức/US-06 |
+| OQ-02 | Stack/starter/auth BTC/nơi chạy | TV01 + nhóm kỹ thuật | Đã chọn Next.js/TypeScript/PostgreSQL cho dev theo D-05; pin starter/version khi bootstrap. Auth BTC/hosting còn mở, chặn US-06 và pilot |
 | OQ-03 | Định danh email/MSSV, trường thực sự cần | TV03/04 + người xác nhận nghiệp vụ | Quy tắc/mục đích từng trường; chặn form thật US-02 |
 | OQ-04 | Xác nhận ngay hay duyệt; mở/đóng/sức chứa/hàng chờ | TV01/04 + BTC được xác nhận | Chọn biến thể và cách xử lý cạnh tranh; chặn nhận đăng ký thật |
 | OQ-05 | Hạn hủy/đăng ký lại/đi thay/hủy hộ | TV03/04 + BTC | Chốt chuyển trạng thái; chặn US-05 dùng thật |
@@ -56,7 +59,7 @@ Q học phần cũ được giữ: **Q01** yêu cầu công cụ vault chưa xá
 
 ## Điểm chưa hoàn thiện cần giữ trong mọi bàn giao
 
-- Stack/version/auth/driver/hosting chưa chốt; chưa có lệnh build/test core. Nguồn công nghệ27/11 phải kiểm tra lại lúc bootstrap.
+- Stack/version/driver và lệnh core dev US-01/02 đã pin theo D-07; auth/hosting chưa chốt. Bootstrap đã đối chiếu nguồn chính thức Next installation, Node releases và PostgreSQL versioning ngày01/12; Node24/PostgreSQL16 là nhánh được hỗ trợ, không áp phiên bản Node20 có sẵn cho sản phẩm.
 - US-04 quyền riêng/US-06 login cần UX chi tiết trước code. API route, schema DTO transport, retention receipt/session, role cụ thể, phân trang/index phụ trợ chưa khóa.
 - DX-01…08 của HTML còn mở tại [[docs/03-ui-ux/screen-specs|Screen specs]]. Review cũ yêu cầu thêm MSSV/waitlist/QR/Storage hoặc latency giả không tự là quyết định; không gọi các nhận xét đã lỗi thời là lỗi hiện tại.
 - Nhu cầu VSC, causality, baseline/KPI và dữ liệu khảo sát gốc chưa xác minh độc lập. Gói tài liệu tốt hơn không làm tăng trạng thái chứng cứ.

@@ -8,7 +8,7 @@ tags: [force, architecture]
 
 # Ranh giới module
 
-Seed của [[docs/02-architecture/tech-stack-and-adr|AD-1]], chưa là thư mục ứng dụng đã tồn tại. Một ứng dụng phân lớp, một DB; không tách dịch vụ theo epic.
+Kế thừa [[docs/02-architecture/tech-stack-and-adr|AD-1]]; các thư mục dưới đây đã được bootstrap cho US-01/02 theo D-07. Một ứng dụng phân lớp, một DB; không tách dịch vụ theo epic. Các module/quyền cho story khác chỉ tạo khi story đó được chọn.
 
 | Vùng dự kiến | Sở hữu | Không được làm |
 | --- | --- | --- |

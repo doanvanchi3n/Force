@@ -9,7 +9,7 @@ tags: [force, requirements]
 
 # Story, AC và quy tắc nghiệp vụ
 
-Giữ nguyên **3 epic, 11 story, 36 AC và 14 BR** của bộ core 27/11. Tất cả còn draft, chưa ready-for-dev/client approval; mô tả hành vi phải đạt, không chứng nhận HTML đã đạt. Chỉ đọc story được giao, dependency và BR liên quan. [[docs/01-product/overview|Overview]] sở hữu FR/NFR; [[docs/01-product/evidence-and-traceability|Traceability]] nối nguồn/AD/UX; [[docs/05-execution/decision-log|Decision log]] sở hữu OQ.
+Giữ nguyên **3 epic, 11 story, 36 AC và 14 BR** của bộ core 27/11. US-01/02 được người dùng chọn cho core dev dữ liệu giả theo D-07; bằng chứng thực thi nằm dưới hai story này. Các story còn lại là draft; chưa có client approval. AC mô tả hành vi phải đạt, không chứng nhận HTML prototype đã đạt. Chỉ đọc story được giao, dependency và BR liên quan. [[docs/01-product/overview|Overview]] sở hữu FR/NFR; [[docs/01-product/evidence-and-traceability|Traceability]] nối nguồn/AD/UX; [[docs/05-execution/decision-log|Decision log]] sở hữu OQ.
 
 P1/P2 và S/M là đề xuất, không phải estimate hay deadline: S là hành vi tập trung, M là lát cắt UI/miền/lưu trữ cần kiểm tra cùng nhau. Khi cần tách story giữ mã FR/AC và truy vết. US-01…04 trong BID cũ thuộc namespace riêng; US-04 cũ là email, US-04 ở đây là tìm lại riêng.
 
@@ -36,6 +36,19 @@ Là sinh viên, tôi muốn gửi thông tin và sửa được lỗi để có 
 - **AC-02.3:** Cho trước hai lượt mới đồng thời có cùng email chuẩn hóa trong cùng sự kiện, khi xử lý, thì chỉ một hồ sơ tồn tại; lượt trùng không nhận tên, mã, token hoặc link mở hồ sơ cũ. Cùng email ở sự kiện khác không bị chặn bởi uniqueness toàn hệ thống.
 - **AC-02.4:** Cho trước cùng request key/payload được gửi lại do mất phản hồi, khi xử lý, thì trả kết quả cũ cho lượt đó, không tạo thêm hồ sơ; cùng key khác payload bị từ chối. Key khác không được lấy lại bí mật của lượt cũ.
 - **AC-02.5:** Cho trước chưa gửi được vì mất mạng, khi submit, thì giữ form; nếu timeout sau gửi thì hiển thị kết quả chưa xác định và đối soát lượt gửi trước retry. Bấm lặp không tạo nhiều hồ sơ; không tự xếp hàng offline.
+
+**Bằng chứng core dev ngày01/12/2026 — chưa là nghiệm thu client hoặc merge:**
+
+Sau review đã chạy độc lập: [validation/use case](../../tests/unit/registration.test.ts)28 ca, [limiter](../../tests/unit/create-limiter.test.ts)1 ca và [guard setup DB](../../tests/unit/db-setup.test.ts)10 ca (tổng39 unit); [PostgreSQL/API](../../tests/integration/registration.test.ts)20 ca; [e2e Chromium](../../tests/e2e/registration.spec.ts)14 ca trên production server. Lint, TypeScript và build cũng thành công. Dữ liệu hoàn toàn hư cấu, DB dev/test riêng; không nâng trạng thái nghiên cứu hoặc nhận đủ US-03.
+
+- AC-01.1: DB/API kiểm đầy đủ trường/ISO UTC, e2e hiển thị `Asia/Ho_Chi_Minh (UTC+07:00)` cùng nội dung fixture.
+- AC-01.2: fixture đóng nhận bị chặn ở CTA, deep link form và POST trực tiếp; trả409 `REGISTRATION_CLOSED`, không ghi hồ sơ. DB test xen commit đóng cờ giữa SELECT Event và INSERT cũng không ghi Registration/audit/receipt.
+- AC-01.3: e2e360px/khung640px không tràn, điều hướng Enter/Tab và focus h1/summary; route thiếu event trả404 thật. Khung640px là kiểm reflow tương đương viewport1280px ở zoom200%, chưa thử nút zoom browser trên mọi thiết bị. Ảnh360px đã kiểm bằng mắt; các cặp màu chữ đã tính ≥4,5:1, viền/focus ≥3:1.
+- AC-02.1: unit biên2–80 Unicode code point/email254, NUL và định dạng email sai, giữ Unicode/+tag; API422 có fieldErrors và không ghi. Raw JSON sai cú pháp trả422, ba bảng không ghi; e2e required semantics/summary có tên/focus/liên kết trường, giá trị form được giữ.
+- AC-02.2: đọc DB chứng minh registered/version1/checkedAt null, đúng một audit/receipt, không secret plaintext; UI chỉ báo kết quả sau201 từ commit.
+- AC-02.3:12 request cạnh tranh email chuẩn hóa chỉ một thắng; duplicate không PII/mã/token/link; cancelled vẫn unique, event khác cho phép cùng email.
+- AC-02.4:10 replay cạnh tranh cùng key/secret/payload trả cùng kết quả/một audit; payload khác409, key/secret khác không lấy receipt cũ. E2e mất phản hồi sau commit → đóng nhận → reload →429 giữ pending → replay cùng JSON thành công, một hồ sơ/audit/receipt.
+- AC-02.5: e2e offline trước gửi không ghi/không queue; timeout8 giây giữ lượt; double click chỉ một request; đối soát thủ công trước lượt mới. POST503,403/STATE_CONFLICT, receipt null/thiếu trường và rời form trong lúc chờ201 đều giữ command để replay; pending hỏng phải chặn lượt mới. Link điều hướng có status khi RSC đang chờ, vẫn giữ404 thật.
 
 ### US-03 — Biết kết quả và giữ cách truy cập riêng
 
@@ -157,6 +170,6 @@ Giới hạn tên/email/lý do là giả định làm việc; lowercase email l�
 
 ## Điều kiện dùng và thay đổi
 
-Trước nhận: chọn story và dependency, scope fixture/core dev/pilot, BR/AD được chấp nhận, surface và OQ tác động. Sau làm: chứng minh từng AC bằng kiểm tra phù hợp; có mockup không thay hiện thực/kiểm thử/nghiệm thu. NFR-01…06 áp dụng theo story; chưa có test sản phẩm chạy thật.
+Trước nhận: chọn story và dependency, scope fixture/core dev/pilot, BR/AD được chấp nhận, surface và OQ tác động. Sau làm: chứng minh từng AC bằng kiểm tra phù hợp; có mockup không thay hiện thực/kiểm thử/nghiệm thu. NFR-01…06 áp dụng theo story; bằng chứng US-01/02 ở trên chỉ cho core dev, không chứng minh các story khác hoặc vận hành pilot.
 
 Đổi BR/AC phải ghi người quyết định, bằng chứng, ngày thật; giữ ID hoặc đánh dấu retired, cập nhật flow/UX/contract/task bị ảnh hưởng trong cùng thay đổi. Không tự đóng OQ, Issue, PR hoặc trạng thái bài tập từ việc tổng hợp tài liệu.

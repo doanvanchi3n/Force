@@ -23,6 +23,8 @@ Namespace: `force-core-2026-11-27`. Bảng định nghĩa thứ tự tác vụ; 
 
 US-06 cần bề mặt đăng nhập/phiên hết hạn/chưa được phân công; US-04 cần luồng trao đổi quyền riêng và hỗ trợ khi mất quyền. Hai phần này chưa được dựng. Không đặt ID màn hình mới như thể đã có UX được duyệt.
 
+Core dev US-01/02 có S01 tại `/events/force-dev` và S02 tại `/events/force-dev/register`. Kết quả create hiển thị ngay trong trang form sau commit, không tạo URL chứa secret hoặc giả route tra cứu. Chưa có route owner/BTC của các story còn lại; route prototype ở bảng trên tiếp tục là tham khảo hình thức.
+
 ## UJ-01 — Đăng ký và biết kết quả
 
 S01 đọc lịch/địa điểm/điều kiện → CTA tới S02 → nhập tên/email → gửi → server ghi đúng một hồ sơ → S03 có mã và “Đã đăng ký”. Lan là nhân vật hư cấu thử Persona B, không phải người đã phỏng vấn.

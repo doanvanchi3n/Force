@@ -8,12 +8,12 @@ tags: [force, tasks]
 
 # Checklist theo story
 
-Đây là backlog đề xuất, **chưa nhận sprint/owner/deadline**. Mọi checkbox story còn trống vì chưa hiện thực. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
+US-01/02 đã hiện thực, kiểm chứng và qua review kỹ thuật core dev theo D-07; chờ người dùng xem bản bàn giao/merge, checkbox story giữ trống đến khi hoàn tất quy trình này. Các story khác còn là backlog đề xuất; chưa có sprint/deadline nhóm cam kết. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
 
 ## Trước khởi công
 
-- [ ] **T-00 — Khóa lát cắt:** chọn US, mức fixture/core dev/pilot, BR/AD được chấp nhận và OQ đã đóng/còn mở có nguồn. Pass: quyết định ghi rõ phạm vi, không suy approval từ tài liệu active.
-- [ ] **T-01 — Bootstrap tối thiểu trong US-01:** sau OQ-02 chọn starter/runtime/dependency/auth hướng đi, manifest/lockfile và lệnh kiểm tra thật. Pass: skeleton chạy/kiểm tra được; chỉ Event cần cho story, chưa tạo toàn bộ schema.
+- [x] **T-00 — Khóa lát cắt US-01/02:** core dev dữ liệu giả, BR/AD và giới hạn OQ theo quyết định trực tiếp D-05/07; chưa pilot.
+- [x] **T-01 — Bootstrap US-01/02:** manifest/lockfile/Compose và lệnh setup/kiểm tra thật trong README; hai migration Event rồi Registration/audit/receipt. Auth BTC chờ US-06; không tạo schema story sau.
 - [ ] **T-02 — Khóa phần dùng chung trước chia lane:** owner tích hợp chốt DTO/lỗi/quyền, file boundaries, fixture và trạng thái UX của story. Pass: không hai lane tự đổi contract; US-04/06 không thiếu UX quyền/login.
 
 ## E-01 — Đăng ký và theo dõi
@@ -47,7 +47,7 @@ tags: [force, tasks]
 | D — Miền/dữ liệu | `src/domain/**`, `src/application/**`, `src/infrastructure/**`, migration đã chọn, `tests/domain/**`, `tests/integration/**` | Rule/state/quyền/transaction/receipt/audit đạt kiểm tra thật; không tự đổi contract chung |
 | Q — Kiểm chứng luồng | `tests/api/**`, `tests/e2e/**` | Ca quyền/lỗi/đồng thời/luồng AC dựa contract đã khóa; fixture/harness chung chỉ đề nghị I thay |
 
-Các đường dẫn trên chưa tồn tại, sẽ được điều chỉnh cùng seed sau chọn stack; `src/ui/` chỉ là vị trí tách component đề xuất. Lane U/D/Q không sửa `app/`, contracts, manifest hoặc cùng fixture chung. Thay shared contract phải dừng phần phụ thuộc, owner I ghi quyết định/cập nhật trước tiếp tục. Task checklist và decision log chỉ owner I cập nhật trong đợt, tránh xung đột trạng thái.
+`app/`, `src/`, `tests/unit/`, `tests/integration/` và `tests/e2e/` đã tồn tại cho US-01/02; `tests/ui/`, `tests/api/`, `tests/domain/` ở bảng chỉ là vị trí dự kiến khi thực sự cần. Lane U/D/Q không sửa `app/`, contracts, manifest hoặc cùng fixture chung. Thay shared contract phải dừng phần phụ thuộc, owner I ghi quyết định/cập nhật trước tiếp tục. Task checklist và decision log chỉ owner I cập nhật trong đợt, tránh xung đột trạng thái.
 
 ## Sau mỗi lát cắt
 

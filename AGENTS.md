@@ -1,7 +1,7 @@
 # Chuyende3 / Force
 
-Repo chứa Knowledge Vault chuẩn bị triển khai, prototype và công cụ phát triển;
-chưa có ứng dụng core. Đọc `docs/00-index.md` và
+Repo chứa Knowledge Vault, prototype, công cụ phát triển và core dev US-01/02
+trên Next.js/TypeScript/PostgreSQL. Đọc `docs/00-index.md` và
 `docs/05-execution/current-sprint-or-phase.md` trước tác vụ. Giao tiếp và viết
 tài liệu dự án bằng tiếng Việt.
 
@@ -48,8 +48,8 @@ tài liệu dự án bằng tiếng Việt.
 - Giữ `_bmad/render/` và hai upstream dưới `.tools/` nguyên trạng. Tùy chỉnh BMAD
   qua bề mặt hỗ trợ `_bmad/custom/`.
 - Sau đổi tài liệu/đường dẫn, chạy `python3 scripts/check-doc-links.py` và
-  `git diff --check`. Chưa có lệnh test/build core được kiểm chứng; dùng manifest
-  thật sau bootstrap.
+  `git diff --check`. Lệnh core theo `package.json` và README; DB integration/e2e
+  dùng riêng DB `_test`, chạy tuần tự vì xóa fixture giữa các ca.
 
 ## Nhận story force-core-2026-11-27
 
@@ -57,7 +57,8 @@ tài liệu dự án bằng tiếng Việt.
   `docs/01-product/acceptance-criteria.md`, BR, dòng evidence/traceability, AD,
   Data/API và surface UX liên quan. Checklist giao việc tại `docs/05-execution/`.
 - Scope/stack/nghiệp vụ/kiến trúc còn draft; ghi quyết định thật trước áp dụng.
-  Next.js/TypeScript/PostgreSQL là candidate được đề xuất, chưa được duyệt.
+  Next.js/TypeScript/PostgreSQL đã được người dùng chọn cho core dev dữ liệu giả
+  ngày 01/12/2026 (D-05); auth BTC/hosting và pilot chưa được duyệt.
 - Đối chiếu DX-01…08 trong `docs/03-ui-ux/screen-specs.md` trước kế thừa HTML.
   Mã demo/MSSV/role switch không là quyền truy cập sản phẩm.
 - Namespace US/REG của BID và demo đăng ký cũ được giữ riêng trong archive;
@@ -66,3 +67,13 @@ tài liệu dự án bằng tiếng Việt.
 - Không biến tổng hợp tài liệu thành xác minh client, nghiệm thu story hoặc thay
   trạng thái Issue/PR. Chưa đóng OQ tác động thì không mở pilot dữ liệu thật;
   core dev theo các đầu vào đã chấp nhận của pha hiện tại.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

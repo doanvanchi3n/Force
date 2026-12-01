@@ -1,0 +1,38 @@
+{
+  "name": "force-core-dev",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": "24.23.0" },
+  "packageManager": "npm@10.8.2",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint app src tests scripts/*.mjs *.ts *.mjs --no-warn-ignored",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:integration": "node --env-file=.env.test --import tsx node_modules/vitest/vitest.mjs run tests/integration",
+    "test:e2e": "node --env-file=.env.test node_modules/@playwright/test/cli.js test",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "db:seed": "node --env-file=.env.local scripts/seed.mjs",
+    "db:test:setup": "node --env-file=.env.test scripts/migrate.mjs --test && node --env-file=.env.test scripts/seed.mjs --test"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.15.6",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.4.6",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vitest": "4.0.14"
+  }
+}

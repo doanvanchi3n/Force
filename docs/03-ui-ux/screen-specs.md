@@ -71,6 +71,14 @@ US-01…05/10/11 có mô phỏng nhưng lệch phạm vi; US-07…09 chỉ fixtu
 
 ## Bốn bài thử và cách ghi nhận
 
+Core dev US-01/02 đã triển khai riêng tại `/events/force-dev` và `/events/force-dev/register`; HTML archive/prototype không được đổi logic hoặc đóng DX. DX-01/02/04/07/08 liên quan create được tránh bằng form tên/email, không capacity/waitlist, duplicate an toàn, thời điểm server và PostgreSQL thật. Kết quả chỉ cho lượt gửi vừa commit, nhãn trung tính “Đã đăng ký”, không giả chức năng tra cứu/hủy của US-03/04/05.
+
+`tests/e2e/registration.spec.ts` là bằng chứng thực thi cho focus h1/summary/link lỗi, giữ form, disabled khi đóng, offline trước gửi, mất phản hồi sau commit, reload/replay cùng command,429 giữ pending và timeout/double click. Kiểm tra reflow360px và khung640px (tương đương giảm viewport1280px ở zoom200%); không coi đây là kiểm chứng mọi browser/thiết bị hoặc chứng nhận WCAG. Token/contrast và màn hình cụ thể tiếp tục kiểm tra khi render.
+
+Điều hướng qua link S01/S02 có live status “Đang tải trang…” khi Next đang chờ RSC; không thêm loading boundary làm mất404 thật. Hai trường form có required semantics, giữ noValidate để summary và liên kết trường xử lý lỗi nhất quán.
+
+Pending command chỉ ở sessionStorage của tab; lỗi đọc pending phải chặn lượt mới, không tự bỏ qua kết quả chưa xác định. POST503,403/STATE_CONFLICT và receipt sai cấu trúc giữ nguyên lượt để đối soát. Rời form khi phản hồi chưa về không xóa pending; quay lại/reload vẫn replay được, kể cả khi sự kiện đã đóng nhận. Kết quả và thông báo luôn nêu giới hạn người dùng cần biết, không đưa tên story hoặc chi tiết workflow vào hành trình.
+
 1. UJ-01: S01→S02 gửi trống/sai rồi tên/email giả; S03 phân biệt đăng ký/tham dự; thử lại email chuẩn hóa. Fixture hiện đủ chỗ nên lượt mới vào waitlist; dùng dữ liệu rỗng để quan sát nhánh khác, không gọi đó là core đã đúng.
 2. UJ-02: tìm FORCE-001 trong demo→S03; mở hủy, Escape, mở lại xác nhận; xem cùng state trên danh sách; cancelled không check-in. Quyền demo khác quyền sản phẩm.
 3. UJ-03: S05/S06 tìm registered, đối chiếu rồi check-in hai lần; thử FORCE-004 đã hủy/không tên/mất mạng/quyền; FORCE-002 đã checked để undo lý do trống/hợp lệ. Quét chỉ chọn mẫu, không thử tốc độ camera hoặc nhiều máy.

@@ -8,7 +8,21 @@ tags: [force, contracts]
 
 # Dữ liệu và hợp đồng ứng dụng
 
-Kế thừa candidate kiến trúc 27/11, **chưa có schema/SQL/API chạy thật**. Đây là nơi duy nhất định nghĩa model, chuyển trạng thái và semantics dùng chung. HTTP route/server action, DTO schema cụ thể và auth adapter còn phải chốt theo [[docs/02-architecture/tech-stack-and-adr|OQ-02 và AD]]. Quy tắc nghiệp vụ có ID tại [[docs/01-product/acceptance-criteria|BR-01…14]].
+Kế thừa candidate kiến trúc 27/11; US-01/02 đã có schema/SQL/API core dev dùng dữ liệu giả theo D-07. Đây là nơi duy nhất định nghĩa model, chuyển trạng thái và semantics dùng chung. Các use case còn lại và auth adapter vẫn phải chốt theo [[docs/02-architecture/tech-stack-and-adr|OQ-02 và AD]]. Quy tắc nghiệp vụ có ID tại [[docs/01-product/acceptance-criteria|BR-01…14]].
+
+## Transport đã triển khai cho US-01/02 · chỉ core dev
+
+- `GET /api/events/{eventCode}` trả `{ data: EventDto, requestId }`: ID chuỗi, publicCode, name, description, startsAt/endsAt ISO UTC, timezone, location, acceptingRegistrations. Không tìm thấy trả404 thật, lỗi DB503; không dùng fixture fallback.
+- `POST /api/events/{eventCode}/registrations` nhận JSON `{ name, email, requestKey, accessSecret }`. Server lấy event ID từ publicCode; không lấy role/quyền từ body. Tên/email dùng BR-02, key là UUIDv4, secret64 ký tự hex từ32 byte mật mã của browser. Body tối đa8192 byte; JSON/cross-origin sai bị từ chối. Browser Origin và HTTP Host phải khớp `APP_ORIGIN` cấu hình server (HTTP loopback dev); không tin X-Forwarded-Host/Proto, proxy/hosting chưa thuộc scope.
+- Thành công/replay trả201 `{ data: { registrationId, displayCode, status: "registered", version: 1, createdAt }, requestId }` sau commit. Đây là snapshot kết quả create; không là quyền đọc hoặc trạng thái hiện tại của US-03/04. Lỗi chung `{ code, message, fieldErrors?, requestId }`; không PII/secret/hash/stack.
+- Đóng nhận mới trả409 `REGISTRATION_CLOSED`. Receipt khớp vẫn replay được sau đóng nhận. API dùng `Cache-Control: no-store, private`; secret không URL/log/kết quả công khai.
+- App PostgreSQL chỉ SELECT Event/Registration/receipt, INSERT Registration/audit/receipt và USAGE các sequence tương ứng; không UPDATE/DELETE/DDL. Migration admin/credential và DB dev/test tách biệt. Schema hiện có ở `db/migrations/001_event.sql`, `002_registration.sql`; fixtures chỉ một event giả.
+- Giao dịch READ COMMITTED ngắn: advisory lock theo eventCode/create/hash/key → đọc Event và receipt → `INSERT…SELECT` chỉ khi Event đang nhận tại snapshot của câu ghi → audit → receipt → commit. Unique event/email quyết định cạnh tranh; cờ đóng đã commit trước câu ghi sẽ chặn lượt mới. Cùng key chờ lượt thắng rồi đọc receipt tại snapshot mới, trước kiểm cờ đóng. Không ghi plaintext secret; fingerprint SHA-256 theo DTO chuẩn hóa/thứ tự khóa cố định.
+- Cap kỹ thuật dev:120 POST/phút trên toàn tiến trình, bộ nhớ hai bộ đếm,429 kèm Retry-After giây. Chưa là policy/distributed limiter cho pilot. Không dùng key làm quyền hoặc tự xóa pending khi429.
+- Browser giữ command chưa xác định trong `sessionStorage` riêng của tab trước khi gửi, gồm key/secret và tên/email giả. Timeout8 giây, lỗi503/mất phản hồi,403/STATE_CONFLICT hoặc receipt sai cấu trúc giữ đúng command, khóa sửa và chỉ cho đối soát thủ công cùng lượt. Reload khôi phục, kể cả sau khi đóng nhận; không queue/offline auto retry. Chỉ xóa pending khi có receipt hợp lệ để hiển thị hoặc lỗi xác định VALIDATION/DUPLICATE_REGISTRATION/REGISTRATION_CLOSED/NOT_FOUND. Nếu rời form trong lúc gửi, component cũ không xóa lượt đang giữ. Dữ liệu lưu hỏng chặn lượt mới; không áp expiry tùy ý cho receipt/secret.
+- POST thành công và replay đều log requestId/action/result/registrationId để nối lượt gọi với hồ sơ; không log tên/email, payload, key hoặc secret. `db:test:setup` kiểm TEST_DATABASE=true và cả hai URL cùng DB `_test` trước mở kết nối; script chạy trực tiếp với TEST_DATABASE=true cũng phải qua guard.
+
+Contract các use case phía dưới tiếp tục là candidate nếu chưa có story triển khai. Setup/lệnh thực tế tại [README](../../README.md).
 
 ## Thực thể và ràng buộc đề xuất
 
@@ -20,10 +34,10 @@ Kế thừa candidate kiến trúc 27/11, **chưa có schema/SQL/API chạy th�
 | EventMembership | principalId từ adapter auth, eventId, tập quyền | Principal + event xác định read/check_in/undo_check_in/report/export; không tin role/event từ client | US-06 |
 | AuditEntry | eventId, registrationId, actorId, action, trạng thái trước/sau, timestamp, requestId, reason khi undo | FK hồ sơ/sự kiện; nhiều entry mỗi hồ sơ; không cascade xóa lịch sử cho tiện | Từ create US-02, mở rộng US-05/08/09 |
 
-Seed cũ đề xuất ID DB `bigint identity`, timestamp `timestamptz`, state có constraint; FK có index phục vụ truy vấn event/registration. API serialize ID thành **chuỗi** để không mất chính xác số nguyên JavaScript. Đây chưa phải migration đã duyệt; chọn chi tiết theo story và kiểm tra DB thật.
+Core dev US-01/02 đã dùng ID DB `bigint identity`, timestamp `timestamptz`, state có constraint và index theo migration ở trên. API serialize ID thành **chuỗi** để không mất chính xác số nguyên JavaScript. Phần membership và mutation story sau còn là đề xuất; khóa chi tiết trước khi mở rộng schema.
 
 - Thời điểm do server tạo UTC; API ISO 8601; UI `Asia/Ho_Chi_Minh`. Version tăng đơn điệu, không dùng giờ máy client làm phiên bản.
-- Tên trim rồi gộp chuỗi khoảng trắng; 2–80 Unicode code point. Email `trim().toLowerCase()`, tối đa 254 ký tự, validate định dạng; lưu/xuất giá trị chuẩn hóa. Không bỏ dấu chấm, `+tag`, dấu tiếng Việt hoặc suy alias là một người. `"  LAN@Example.test  "` → `lan@example.test`; `lan+clb@example.test` là địa chỉ khác. Đây là quy ước sản phẩm nháp, không khẳng định mọi nhà cung cấp coi email hoa/thường giống nhau, không chứng minh sở hữu email.
+- Tên trim rồi gộp chuỗi khoảng trắng; 2–80 Unicode code point, không NUL. Email `trim().toLowerCase()`, tối đa 254 ký tự, kiểm định dạng unquoted thông dụng: phần trước @ không có đoạn chấm rỗng, domain có các nhãn hợp lệ; không nhận NUL/ký tự cú pháp sai. Giữ Unicode, dấu chấm và `+tag`, không suy alias là một người. `"  LAN@Example.test  "` → `lan@example.test`; `lan+clb@example.test` là địa chỉ khác. Đây là quy ước dev của sản phẩm, không là parser toàn bộ RFC, không khẳng định mọi nhà cung cấp coi email hoa/thường giống nhau hoặc chứng minh sở hữu email.
 - Display code seed: `FORCE-` + ID pad tối thiểu 3 chữ số, không cắt khi dài hơn: 1 → FORCE-001, 1000 → FORCE-1000. Mã để đối chiếu, không là secret.
 - Secret ngẫu nhiên mật mã 256 bit sinh trước gửi theo candidate AD-5; chỉ hash lưu DB. Không trả hash/secret trong list, log, CSV hoặc lỗi duplicate. Không dùng request key như bằng chứng quyền.
 - Receipt/secret/session không tự đặt thời hạn ngẫu nhiên; phải chốt retention cùng OQ-06/08/10 để retry không thành command mới.
@@ -62,6 +76,7 @@ Mutation không qua GET. Transport phải bổ sung cơ chế xác thực/quyề
 | VALIDATION | 422 | Giữ dữ liệu, lỗi trường/summary |
 | DUPLICATE_REGISTRATION | 409 | Thông báo chung/hỗ trợ; không trả tên/mã/token/link của hồ sơ cũ |
 | STATE_CONFLICT | 409 | Đọc/đối soát trạng thái hiện tại; cùng key khác payload cũng xung đột |
+| REGISTRATION_CLOSED | 409 | Không nhận lượt mới; về thông tin sự kiện; giữ khả năng replay lượt đã commit |
 | NOT_AUTHENTICATED | 401 | Yêu cầu phiên hợp lệ; không tự gửi lại mutation cũ sau đổi principal |
 | FORBIDDEN | 403 | Nêu thiếu quyền; không tự tăng quyền |
 | NOT_FOUND | 404 | Hướng thử lại/hỗ trợ; chưa có quyền không phân biệt chủ thể tồn tại |

@@ -25,7 +25,7 @@ tags: [force, engineering]
 | UI/e2e | Surface story đã hiện thực | Thành công/lỗi/empty/loading/disabled, dữ liệu còn khi lỗi, timeout sau commit, keyboard/focus/dialog/mobile360px/zoom200% |
 | Vận hành | Trước pilot | Migration trên môi trường thử, backup/restore thật, credential tách, chủ vận hành và ngưỡng đã thống nhất |
 
-Lệnh hiện có cho **tài liệu**: `python3 scripts/check-doc-links.py`, `git diff --check`. Script link không kiểm tra URL ngoài/heading hoặc logic ứng dụng. Chưa có `npm test`/build core đã được xác minh. Sau bootstrap ghi lệnh từ manifest thực tế và chạy lint/typecheck/test/build phù hợp; báo lệnh, kết quả, AC đạt/chưa đạt và giới hạn. Fixture một tab không thay DB/API/concurrency thật. Thay đổi tài liệu đơn thuần không cần tạo test sản phẩm.
+Lệnh cho **tài liệu**: `python3 scripts/check-doc-links.py`, `git diff --check`. Script link không kiểm tra URL ngoài/heading hoặc logic ứng dụng. Core dev US-01/02 đã có `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration`, `npm run build`, `npm run test:e2e` trong manifest thật; setup/runtime theo [README](../../README.md), bằng chứng tại AC. Integration/e2e dùng DB `_test` riêng và chạy tuần tự vì xóa fixture giữa các ca. Fixture một tab không thay DB/API/concurrency thật. Thay đổi tài liệu đơn thuần không cần tạo test sản phẩm.
 
 ## Phối hợp BMAD và UI UX Pro Max
 

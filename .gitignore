@@ -18,6 +18,10 @@ Thumbs.db
 .codex/
 .agents/
 node_modules/
+.next/
+*.tsbuildinfo
+test-results/
+playwright-report/
 __pycache__/
 
 # Local source checkouts, backups, and temporary machine state.

@@ -10,7 +10,7 @@ tags: [force, product]
 
 ## Bài toán và người dùng
 
-Nhóm Force gồm 10 thành viên, chọn đề tài website đăng ký và quản lý tham dự sự kiện CLB sinh viên từ tuần 2. CLB Kỹ năng VKU (VSC) là **client tiềm năng**, chưa xác nhận hợp tác hoặc người duyệt nghiệp vụ. Kho hiện có tài liệu và prototype HTML, chưa có ứng dụng core, manifest, lockfile hay migration sản phẩm.
+Nhóm Force gồm 10 thành viên, chọn đề tài website đăng ký và quản lý tham dự sự kiện CLB sinh viên từ tuần 2. CLB Kỹ năng VKU (VSC) là **client tiềm năng**, chưa xác nhận hợp tác hoặc người duyệt nghiệp vụ. Kho hiện có Knowledge Vault, prototype HTML và core dev US-01/02 trên Next.js/TypeScript/PostgreSQL theo D-05…07, kèm manifest, lockfile, migration và kiểm thử. Core dev dùng dữ liệu hư cấu; chưa mở pilot hoặc hoàn thành các story còn lại.
 
 Giả thuyết giá trị: BTC đối chiếu đăng ký, hủy và tham dự trên cùng một hồ sơ; sinh viên biết kết quả đăng ký và tìm lại trạng thái riêng. Chưa có baseline để hứa giảm thời gian hoặc no-show. [[docs/01-product/evidence-and-traceability|Bằng chứng]] giữ mẫu khảo sát, giới hạn và các cách diễn giải không được kế thừa.
 

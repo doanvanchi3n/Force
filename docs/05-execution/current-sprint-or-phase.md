@@ -7,7 +7,7 @@ tags: [force, execution]
 
 # Pha hiện tại
 
-**Pre-implementation: hợp nhất tri thức, chọn lát cắt và chốt đầu vào.** Chưa có sprint implementation được nhóm cam kết, ngày hoàn thành, estimate, app core hoặc story đã nghiệm thu. Đợt01/12 chỉ tinh gọn kho; không bootstrap/deploy hoặc tự chấp nhận nghiệp vụ.
+**Core dev US-01/02 trên nhánh `feat/force-core-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap và luồng xem sự kiện→gửi một đăng ký theo spec, qua kiểm chứng và review kỹ thuật; chờ người dùng xem bản bàn giao, chưa nghiệm thu client hoặc merge. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. D-07, manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
 
 ## Ba mức công việc
 
@@ -27,8 +27,8 @@ tags: [force, execution]
 
 ## Việc cần chốt tiếp
 
-1. TV01 điều phối quyết định scope vòng dev, stack/starter/auth và AD được chấp nhận; vai trò này theo hồ sơ cũ, không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
-2. Với story đầu tiên, chốt OQ-04 cho cơ chế nhận đăng ký hoặc giới hạn fixture; không dùng ngày 26/11/CAPACITY6 làm cấu hình thật. Chọn US-01, không “code toàn bộ vault”.
+1. Lát cắt US-01/02 đã được người dùng chọn cho dev theo D-07 và qua review kỹ thuật; tiếp theo xem bản bàn giao/merge theo bằng chứng, rồi chọn lát cắt tiếp. Vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
+2. OQ-03/04/05 vẫn chặn dùng thật; cờ nhận đăng ký và dữ liệu hư cấu của dev không thay quyết định nghiệp vụ. Không dùng ngày 26/11/CAPACITY6 làm cấu hình thật hoặc mở toàn bộ backlog cùng lúc.
 3. Trước mở các story riêng/quyền, hoàn thiện UX trao đổi/cấp lại quyền và đăng nhập BTC; khóa Data/API trước chia lane. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
 
 Owner OQ hiện là đề nghị, chưa lời nhận việc. Hồ sơ10 thành viên ở archive (`docs/team/Members.md`); phân công implementation/lane hiện **chưa có**, không suy từ nhiệm vụ nghiên cứu tuần2. Không tự cập nhật GitHub Board.

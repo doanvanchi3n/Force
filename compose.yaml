@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: force_admin
+      POSTGRES_PASSWORD: force_dev_admin
+      POSTGRES_DB: force_dev
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["force_dev:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U force_admin -d force_dev"]
+      interval: 2s
+      retries: 20
+  db-test:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: force_admin
+      POSTGRES_PASSWORD: force_test_admin
+      POSTGRES_DB: force_test
+    ports: ["127.0.0.1:55433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U force_admin -d force_test"]
+      interval: 2s
+      retries: 20
+volumes:
+  force_dev:

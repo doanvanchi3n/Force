@@ -87,6 +87,8 @@ Các đề xuất chờ duyệt/sức chứa/email/QR vẫn ở backlog khám ph
 
 Các bảng sau là liên kết yêu cầu, không chứng nhận client approval hoặc test pass.
 
+Ngày01/12/2026, FR-01…03 đã có core dev US-01/02 riêng với PostgreSQL thật và dữ liệu hư cấu. Bằng chứng chạy theo từng AC nằm tại [[docs/01-product/acceptance-criteria|AC-01.1…3 và AC-02.1…5]]; quyết định kỹ thuật tại D-07. Cột “Tình trạng prototype” phía dưới tiếp tục mô tả HTML cũ, không thay bằng chứng triển khai hoặc nâng độ tin cậy nghiên cứu VSC. Các story còn lại chưa được nhận nghiệm thu bởi thay đổi này.
+
 | FR | Nguồn / giới hạn | Rule | Epic / story / AC | Journey / surface | AD | Tình trạng prototype |
 | --- | --- | --- | --- | --- | --- | --- |
 | FR-01 | W1-TV01, P-04; thông tin sự kiện là giả định thử | BR-01 | E-01 / US-01 / AC-01.1…3 | UJ-01 / S01 | AD-1/6/8 | Có chi tiết; chưa có hạn mở/đóng đúng core |
