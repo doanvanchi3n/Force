@@ -2,7 +2,7 @@
 title: Force — Luồng và điều hướng
 status: active
 approval: pending
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, flows]
 ---
 
@@ -21,7 +21,9 @@ Namespace: `force-core-2026-11-27`. Bảng định nghĩa thứ tự tác vụ; 
 | S07 | Tổng hợp/preview/xuất — `#report` | US-10/11 |
 | S08 | Thư viện thành phần — `components.html` | Công cụ thiết kế, không phải tính năng sản phẩm |
 
-US-06 cần bề mặt đăng nhập/phiên hết hạn/chưa được phân công; US-04 cần luồng trao đổi quyền riêng và hỗ trợ khi mất quyền. Hai phần này chưa được dựng. Không đặt ID màn hình mới như thể đã có UX được duyệt.
+US-06 vẫn cần bề mặt đăng nhập/phiên hết hạn/chưa được phân công. US-03/04 đã có luồng core dev theo D-08; mất mã chưa hỗ trợ cấp lại. Không đặt ID màn hình mới như thể đã có UX được duyệt.
+
+Core dev US-01/02 có S01 tại `/events/force-dev` và S02 tại `/events/force-dev/register`. Kết quả create hiển thị ngay trong trang form sau commit, không tạo URL chứa secret hoặc giả route tra cứu. US-03/04 có S04 tại `/events/force-dev/lookup`, S03 đọc hiện tại tại `/events/force-dev/registration`; cookie và mã riêng không trong URL. Bàn giao mã sau create/replay được giữ trong tab qua reload, xác nhận đã lưu ngoài tab rồi exchange thành công mới bỏ bản giữ. Chưa có route BTC; route prototype ở bảng trên tiếp tục là tham khảo hình thức.
 
 ## UJ-01 — Đăng ký và biết kết quả
 
@@ -34,7 +36,7 @@ S01 đọc lịch/địa điểm/điều kiện → CTA tới S02 → nhập tê
 
 ## UJ-02 — Tìm lại và hủy
 
-S04 cung cấp bằng chứng truy cập riêng → trao đổi lấy phiên chủ đúng một hồ sơ → S03 đọc trạng thái hiện tại → với registered, mở dialog → giữ đăng ký/Escape hoặc xác nhận hủy → S03 và dữ liệu BTC cùng cancelled.
+S04 nhập toàn bộ mã riêng đã lưu → exchange event/ID/secret lấy cookie8 giờ → S03 đọc trạng thái hiện tại, có đọc lại/đăng xuất. Đổi thiết bị nhập lại mã; mất mã chưa cấp lại trong dev. Phần hủy của US-05 còn backlog: với registered, mở dialog → giữ đăng ký/Escape hoặc xác nhận hủy → S03 và dữ liệu BTC cùng cancelled.
 
 - Trống/sai/hết hiệu lực: giữ trường, hướng sửa/hỗ trợ, không tiết lộ tên/email hoặc xác nhận hồ sơ của người khác. Không có fallback vượt quyền từ email/MSSV/mã tuần tự.
 - checked/cancelled: không hủy tiếp. Nếu máy khác vừa đổi trạng thái: đọc lại/đối soát, không ghi đè. Đóng dialog không mutation.

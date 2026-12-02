@@ -2,26 +2,26 @@
 title: Force — Checklist triển khai
 status: active
 namespace: force-core-2026-11-27
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, tasks]
 ---
 
 # Checklist theo story
 
-Đây là backlog đề xuất, **chưa nhận sprint/owner/deadline**. Mọi checkbox story còn trống vì chưa hiện thực. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
+US-01/02 đã hiện thực, kiểm chứng và qua review kỹ thuật core dev theo D-07; chờ người dùng xem bản bàn giao/merge, checkbox story giữ trống đến khi hoàn tất quy trình này. US-03/04 đã được chọn core dev theo D-08, đang kiểm chứng và chờ review; US-05 trở đi còn backlog đề xuất; chưa có sprint/deadline nhóm cam kết. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
 
 ## Trước khởi công
 
-- [ ] **T-00 — Khóa lát cắt:** chọn US, mức fixture/core dev/pilot, BR/AD được chấp nhận và OQ đã đóng/còn mở có nguồn. Pass: quyết định ghi rõ phạm vi, không suy approval từ tài liệu active.
-- [ ] **T-01 — Bootstrap tối thiểu trong US-01:** sau OQ-02 chọn starter/runtime/dependency/auth hướng đi, manifest/lockfile và lệnh kiểm tra thật. Pass: skeleton chạy/kiểm tra được; chỉ Event cần cho story, chưa tạo toàn bộ schema.
+- [x] **T-00 — Khóa lát cắt US-01/02:** core dev dữ liệu giả, BR/AD và giới hạn OQ theo quyết định trực tiếp D-05/07; chưa pilot.
+- [x] **T-01 — Bootstrap US-01/02:** manifest/lockfile/Compose và lệnh setup/kiểm tra thật trong README; hai migration Event rồi Registration/audit/receipt. Auth BTC chờ US-06; không tạo schema story sau.
 - [ ] **T-02 — Khóa phần dùng chung trước chia lane:** owner tích hợp chốt DTO/lỗi/quyền, file boundaries, fixture và trạng thái UX của story. Pass: không hai lane tự đổi contract; US-04/06 không thiếu UX quyền/login.
 
 ## E-01 — Đăng ký và theo dõi
 
 - [ ] **US-01 — Xem sự kiện.** Dependency: không. Surface S01; BR-01; AD-1/6/8. OQ-02 trước bootstrap, OQ-04 trước nhận thật. Phạm vi: Event query/DTO, AppShell/EventPanel/CTA. Pass: AC-01.1…3, gồm đóng nhận server và360px/zoom200%; không catalogue/tạo event.
 - [ ] **US-02 — Một đăng ký hợp lệ.** Dependency: US-01. S02; BR-01/02/03/10/11/14; AD-1/2/3/5/6/8. OQ-03/04/05. Phạm vi: Registration/create/receipt/audit/migration tối thiểu và form. Pass: AC-02.1…5, kiểm tra DB cạnh tranh/replay/timeout, không lộ hồ sơ cũ; DX-01/02/04/08 được xử lý cho scope.
-- [ ] **US-03 — Kết quả và quyền riêng.** Dependency: US-02. S03; BR-04/05/11/14; AD-2/5/6. OQ-06. Phạm vi: receipt/status/timeline và cách giữ quyền truy cập. Pass: AC-03.1…3, persist qua reload khi là core; không email/QR thật, không gọi mã tuần tự là secret.
-- [ ] **US-04 — Tìm lại riêng.** Dependency: US-03. S04→03; BR-05/11/14; AD-4/5/6. OQ-06. Phạm vi: OwnerAccess exchange/session/query, UI chưa hoàn thiện. Pass: AC-04.1…3, sai quyền/dò tìm không lộ người; DX-03/04 không được kế thừa.
+- [ ] **US-03 — Kết quả và quyền riêng.** Dependency: US-02. S03; BR-04/05/11/14; AD-2/5/6. OQ-06. Đã triển khai dev theo D-08 và qua kiểm chứng độc lập/review kỹ thuật: receipt/status/mốc thật, handoff mã riêng qua reload, xác nhận đã lưu ngoài tab rồi mở phiên8 giờ. Chờ nhóm tiếp nhận/merge, chưa nghiệm thu client. Pass: AC-03.1…3, persist qua reload khi là core; không email/QR thật, không gọi mã tuần tự là secret.
+- [ ] **US-04 — Tìm lại riêng.** Dependency: US-03. S04→03; BR-05/11/14; AD-4/5/6. OQ-06. Đã triển khai dev theo D-08 và qua kiểm chứng độc lập/review kỹ thuật: OwnerAccess exchange/session/query/logout và UI S04→S03; mất mã chưa cấp lại. Chờ nhóm tiếp nhận/merge, chưa nghiệm thu client. Pass: AC-04.1…3, sai quyền/dò tìm không lộ người; DX-03/04 không được kế thừa.
 - [ ] **US-05 — Hủy đăng ký.** Dependency: US-04. S03/dialog; BR-05/06/10/11; AD-2/3/5. OQ-05. Phạm vi: owner cancel/audit/version và dialog. Pass: AC-05.1…3, đóng/Escape không mutation, race với check-in, không đôn chỗ/đăng ký lại; DX-02.
 
 ## E-02 — Đối chiếu tại cửa
@@ -47,7 +47,7 @@ tags: [force, tasks]
 | D — Miền/dữ liệu | `src/domain/**`, `src/application/**`, `src/infrastructure/**`, migration đã chọn, `tests/domain/**`, `tests/integration/**` | Rule/state/quyền/transaction/receipt/audit đạt kiểm tra thật; không tự đổi contract chung |
 | Q — Kiểm chứng luồng | `tests/api/**`, `tests/e2e/**` | Ca quyền/lỗi/đồng thời/luồng AC dựa contract đã khóa; fixture/harness chung chỉ đề nghị I thay |
 
-Các đường dẫn trên chưa tồn tại, sẽ được điều chỉnh cùng seed sau chọn stack; `src/ui/` chỉ là vị trí tách component đề xuất. Lane U/D/Q không sửa `app/`, contracts, manifest hoặc cùng fixture chung. Thay shared contract phải dừng phần phụ thuộc, owner I ghi quyết định/cập nhật trước tiếp tục. Task checklist và decision log chỉ owner I cập nhật trong đợt, tránh xung đột trạng thái.
+`app/`, `src/`, `tests/unit/`, `tests/integration/` và `tests/e2e/` đã tồn tại cho US-01/02; `tests/ui/`, `tests/api/`, `tests/domain/` ở bảng chỉ là vị trí dự kiến khi thực sự cần. Lane U/D/Q không sửa `app/`, contracts, manifest hoặc cùng fixture chung. Thay shared contract phải dừng phần phụ thuộc, owner I ghi quyết định/cập nhật trước tiếp tục. Task checklist và decision log chỉ owner I cập nhật trong đợt, tránh xung đột trạng thái.
 
 ## Sau mỗi lát cắt
 

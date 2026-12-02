@@ -2,7 +2,7 @@
 title: Force — Bằng chứng và truy vết
 status: active
 evidence_status: imported-unverified
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, evidence, traceability]
 ---
 
@@ -86,6 +86,11 @@ Các đề xuất chờ duyệt/sức chứa/email/QR vẫn ở backlog khám ph
 ## Traceability của core đề xuất
 
 Các bảng sau là liên kết yêu cầu, không chứng nhận client approval hoặc test pass.
+
+Ngày01/12/2026, FR-01…03 đã có core dev US-01/02 riêng với PostgreSQL thật và dữ liệu hư cấu. Bằng chứng chạy theo từng AC nằm tại [[docs/01-product/acceptance-criteria|AC-01.1…3 và AC-02.1…5]]; quyết định kỹ thuật tại D-07. Cột “Tình trạng prototype” phía dưới tiếp tục mô tả HTML cũ, không thay bằng chứng triển khai hoặc nâng độ tin cậy nghiên cứu VSC. Các story còn lại chưa được nhận nghiệm thu bởi thay đổi này.
+
+
+Ngày02/12/2026, FR-04/05 có core dev US-03/04 theo D-08: tự giữ mã riêng, exchange lấy cookie8 giờ, query trạng thái hiện tại và logout thu hồi. Bằng chứng theo từng AC ở [[docs/01-product/acceptance-criteria|AC-03.1…3/04.1…3]], contract ở [[docs/02-architecture/data-and-api-contracts|Data/API]], UX ở [[docs/03-ui-ux/screen-specs|Screen specs]]. Đã qua review3 lớp và kiểm chứng độc lập sau sửa lỗi; chờ nhóm tiếp nhận/merge. Đây là bằng chứng phần mềm với dữ liệu giả; không xác minh thêm RD-A04/07/10 hoặc nhu cầu VSC, không sửa nghĩa cột HTML prototype bên dưới, không là nghiệm thu client/pilot.
 
 | FR | Nguồn / giới hạn | Rule | Epic / story / AC | Journey / surface | AD | Tình trạng prototype |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 title: Force — Stack và quyết định kiến trúc
 status: active
 approval: pending
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, architecture, adr]
 ---
 
@@ -10,15 +10,15 @@ tags: [force, architecture, adr]
 
 ## Trạng thái công nghệ
 
-Ngày 27/11 người dùng cho biết chưa chọn stack và muốn đề xuất đơn giản. **Next.js App Router + TypeScript + PostgreSQL** là candidate kế thừa bản nháp đó. Chưa có phiên bản ứng dụng, manifest, lockfile, framework, ORM/driver, auth provider hoặc hosting được chốt. Node/Python/uv của tooling BMAD không phải stack sản phẩm.
+Ngày 01/12 người dùng đã chọn **Next.js + TypeScript + PostgreSQL cho core dev với dữ liệu giả**, triển khai tuần tự story (D-05 trong [[docs/05-execution/decision-log|Decision log]]). US-01/02 bootstrap App Router với Node24.23.0/npm10.8.2, Next16.4.6/React19.3.1/TypeScript5.9.3, driver pg8.23.1 và PostgreSQL16.16-alpine; manifest/lockfile/Compose là phiên bản thật theo D-07. Auth provider/hosting chưa chốt. Node/Python/uv của tooling BMAD không tự là stack sản phẩm.
 
 Lý do đề xuất: UI/server cùng TypeScript chia sẻ DTO; một server và một DB giảm phối hợp vận hành; DB có unique/transaction cho cạnh tranh. Đây là lý do thiết kế, không phải dữ kiện năng lực nhóm hoặc kết quả khảo sát. SPA + backend riêng vẫn hợp lý nếu nhóm có kinh nghiệm phù hợp; phải cân nhắc thêm API/auth/deploy. Chưa chọn microservices, browser ghi DB trực tiếp hay static export cho nghiệp vụ server.
 
-Nguồn kỹ thuật được bản kiến trúc cũ ghi đã đọc ngày 27/11, **chưa kiểm tra lại trong lần tinh gọn**: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [authentication](https://nextjs.org/docs/app/guides/authentication), [deployment](https://nextjs.org/docs/app/getting-started/deploying), [Node release](https://nodejs.org/en/about/previous-releases), [PostgreSQL constraints](https://www.postgresql.org/docs/18/ddl-constraints.html), [isolation](https://www.postgresql.org/docs/18/transaction-iso.html), [version policy](https://www.postgresql.org/support/versioning/). Khi đóng OQ-02 phải kiểm tra nguồn chính thức hiện hành, chọn nhánh được hỗ trợ/tương thích và pin phiên bản thật; chưa gọi candidate là build tái lập được.
+Bootstrap ngày01/12 đã kiểm tra lại [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [Node release](https://nodejs.org/en/about/previous-releases) và [PostgreSQL version policy](https://www.postgresql.org/support/versioning/), rồi pin các nhánh được hỗ trợ vào manifest/lockfile/Compose. [Authentication](https://nextjs.org/docs/app/guides/authentication) và [deployment](https://nextjs.org/docs/app/getting-started/deploying) tiếp tục là tham khảo cho OQ-02 chưa chốt; [constraints](https://www.postgresql.org/docs/16/ddl-constraints.html) và [isolation](https://www.postgresql.org/docs/16/transaction-iso.html) tương ứng nhánh DB đang dùng. Việc build dev thành công không xác nhận sẵn sàng pilot.
 
-## AD-1…8 — Toàn bộ vẫn là đề xuất
+## AD-1…8 — Phạm vi áp dụng theo story
 
-Mỗi AD giữ ID và bất biến; trạng thái “được chấp nhận cho story nào” phải ghi vào [[docs/05-execution/decision-log|Decision log]]. Lý do “tránh” dưới đây giải thích phương án không dùng trong candidate, không phải quyết định loại bỏ đã được nhóm duyệt.
+Mỗi AD giữ ID và bất biến. Spec US-01/02 chọn AD-1/2/3/5/6/8 cho core dev dữ liệu giả (D-07); owner session/exchange của AD-5 đã được chọn cho dev US-03/04 theo D-08; auth BTC vẫn chưa triển khai. AD-4/7 và áp dụng cho story/pilot khác còn là đề xuất. Lý do “tránh” dưới đây giải thích phương án không dùng trong candidate, không phải phê duyệt client.
 
 | ID / áp dụng | Quy tắc đề xuất | Lý do / phương án tránh |
 | --- | --- | --- |
@@ -35,6 +35,6 @@ Contract chi tiết có thẩm quyền tại [[docs/02-architecture/data-and-api
 
 ## Điều kiện bootstrap
 
-Đóng OQ-02 và chọn scope/story/rule/AD cho vòng dev → chọn starter tối thiểu → pin runtime/dependency vào manifest và lockfile → khai báo và chạy lệnh lint/typecheck/test/build thực tế → ghi kết quả/giới hạn. Không tạo toàn bộ schema trước US-01. Auth library và cấp membership chờ OQ-02/07 trước US-06; không tự xây hệ thống mật khẩu.
+US-01/02 đã chọn scope/rule/AD và stack dev theo D-05/07, pin manifest/lockfile rồi chạy các lệnh trong README. Chỉ tạo Event, Registration, audit và receipt cần cho lát cắt này. Auth library và cấp membership vẫn chờ phần auth của OQ-02/07 trước US-06; không tự xây hệ thống mật khẩu. Story tiếp theo phải khóa phần contract/UX/quyết định còn thiếu trước khi áp dụng.
 
-ORM, index phụ trợ, phân trang và ngưỡng hiệu năng được chọn theo truy vấn/quy mô tại story cần chúng; không trì hoãn uniqueness, quyền hoặc tính nguyên tử để chờ tối ưu. Retention receipt/secret/session, backup cadence/RPO/RTO, SLO, chi phí và hosting vẫn chờ OQ-06/08/09/10.
+ORM, index phụ trợ, phân trang và ngưỡng hiệu năng được chọn theo truy vấn/quy mô tại story cần chúng; không trì hoãn uniqueness, quyền hoặc tính nguyên tử để chờ tối ưu. D-08 chốt mã dev dùng lại đến reset DB và phiên8 giờ không gia hạn; không áp cho pilot. Retention receipt/pilot, backup cadence/RPO/RTO, SLO, chi phí và hosting vẫn chờ OQ-06/08/09/10.
