@@ -2,7 +2,7 @@
 title: Force — Stack và quyết định kiến trúc
 status: active
 approval: pending
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, architecture, adr]
 ---
 
@@ -18,7 +18,7 @@ Bootstrap ngày01/12 đã kiểm tra lại [Next.js installation](https://nextjs
 
 ## AD-1…8 — Phạm vi áp dụng theo story
 
-Mỗi AD giữ ID và bất biến. Spec US-01/02 chọn AD-1/2/3/5/6/8 cho core dev dữ liệu giả (D-07); các phần owner session/exchange của AD-5 và auth BTC vẫn chưa triển khai. AD-4/7 và áp dụng cho story/pilot khác còn là đề xuất. Lý do “tránh” dưới đây giải thích phương án không dùng trong candidate, không phải phê duyệt client.
+Mỗi AD giữ ID và bất biến. Spec US-01/02 chọn AD-1/2/3/5/6/8 cho core dev dữ liệu giả (D-07); owner session/exchange của AD-5 đã được chọn cho dev US-03/04 theo D-08; auth BTC vẫn chưa triển khai. AD-4/7 và áp dụng cho story/pilot khác còn là đề xuất. Lý do “tránh” dưới đây giải thích phương án không dùng trong candidate, không phải phê duyệt client.
 
 | ID / áp dụng | Quy tắc đề xuất | Lý do / phương án tránh |
 | --- | --- | --- |
@@ -37,4 +37,4 @@ Contract chi tiết có thẩm quyền tại [[docs/02-architecture/data-and-api
 
 US-01/02 đã chọn scope/rule/AD và stack dev theo D-05/07, pin manifest/lockfile rồi chạy các lệnh trong README. Chỉ tạo Event, Registration, audit và receipt cần cho lát cắt này. Auth library và cấp membership vẫn chờ phần auth của OQ-02/07 trước US-06; không tự xây hệ thống mật khẩu. Story tiếp theo phải khóa phần contract/UX/quyết định còn thiếu trước khi áp dụng.
 
-ORM, index phụ trợ, phân trang và ngưỡng hiệu năng được chọn theo truy vấn/quy mô tại story cần chúng; không trì hoãn uniqueness, quyền hoặc tính nguyên tử để chờ tối ưu. Retention receipt/secret/session, backup cadence/RPO/RTO, SLO, chi phí và hosting vẫn chờ OQ-06/08/09/10.
+ORM, index phụ trợ, phân trang và ngưỡng hiệu năng được chọn theo truy vấn/quy mô tại story cần chúng; không trì hoãn uniqueness, quyền hoặc tính nguyên tử để chờ tối ưu. D-08 chốt mã dev dùng lại đến reset DB và phiên8 giờ không gia hạn; không áp cho pilot. Retention receipt/pilot, backup cadence/RPO/RTO, SLO, chi phí và hosting vẫn chờ OQ-06/08/09/10.

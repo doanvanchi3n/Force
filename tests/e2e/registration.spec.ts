@@ -5,7 +5,7 @@ const adminUrl = new URL(process.env.MIGRATION_DATABASE_URL!);
 if (process.env.TEST_DATABASE !== "true" || !adminUrl.pathname.endsWith("_test") || appUrl.host !== adminUrl.host || appUrl.pathname !== adminUrl.pathname) throw new Error("E2E chỉ được phép chạy khi cả app/admin cùng trỏ DB _test.");
 const admin = new pg.Pool({ connectionString: process.env.MIGRATION_DATABASE_URL });
 test.beforeEach(async () => {
-  await admin.query("TRUNCATE audit_entries, command_receipts, registrations RESTART IDENTITY");
+  await admin.query("TRUNCATE owner_sessions, audit_entries, command_receipts, registrations RESTART IDENTITY");
   await admin.query("UPDATE events SET accepting_registrations=true WHERE public_code='force-dev'");
 });
 test.afterAll(async () => { await admin.end(); });
@@ -90,7 +90,8 @@ test("offline trước gửi giữ form, không queue; mất phản hồi sau co
   await expect(page.getByRole("heading", { name: "Đăng ký đã được ghi nhận" })).toBeVisible();
   expect(bodies).toHaveLength(3); expect(bodies.every((body) => body === bodies[0])).toBe(true);
   for (const table of ["registrations", "audit_entries", "command_receipts"]) expect((await admin.query(`SELECT count(*) FROM ${table}`)).rows[0].count).toBe("1");
-  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(await page.evaluate(() => sessionStorage.getItem("force:pending:force-dev"))).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem("force:handoff:force-dev"))).toBeTruthy();
 });
 test("timeout giữ lượt; double click chỉ một request; duplicate không lộ hồ sơ cũ", async ({ page }) => {
   await page.goto("/events/force-dev/register");
@@ -107,6 +108,9 @@ test("timeout giữ lượt; double click chỉ một request; duplicate không 
   expect(attempts).toBe(1);
   await page.getByRole("button", { name: "Đối soát cùng lượt gửi" }).click();
   await expect(page.getByRole("heading", { name: "Đăng ký đã được ghi nhận" })).toBeVisible();
+  await page.getByLabel("Tôi đã lưu mã riêng ngoài tab này").check();
+  await page.getByRole("button", { name: "Đã lưu, xem hồ sơ" }).click();
+  await expect(page).toHaveURL(/\/registration$/);
   await page.goto("/events/force-dev/register");
   await page.getByLabel("Tên của bạn").fill("Nguoi Khac");
   await page.getByLabel("Email", { exact: false }).fill("ban@example.test");

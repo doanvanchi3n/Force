@@ -1,7 +1,7 @@
 ---
 title: Force — Quyết định, giả định và câu hỏi mở
 status: active
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, decisions]
 ---
 
@@ -20,6 +20,7 @@ Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active l
 | D-05 ·01/12/2026 | Người dùng trả lời “Dùng Next.js + TypeScript + PostgreSQL (đề xuất)” cho câu hỏi bắt đầu core dev bằng dữ liệu giả, triển khai tuần tự story | Chốt ba công nghệ cho core dev; starter/version/driver được pin khi bootstrap. Auth BTC/hosting và pilot vẫn chưa được chốt |
 | D-06 ·01/12/2026 | Người dùng đồng ý tạo nhánh dev và giữ thay đổi Obsidian; nhánh `feat/force-core-dev` đã được tạo từ main `0947989686af5976cafd0d6e20f62bcd90991bf1` | Triển khai trên nhánh này; không sửa hoặc đưa `.obsidian/appearance.json`, `.obsidian/graph.json` vào commit ứng dụng |
 | D-07 ·01/12/2026 | Người dùng chọn “Duyệt và triển khai ngay” spec US-01/02 cho core dev dữ liệu giả, BR-01/02/03/10/11/14 và AD-1/2/3/5/6/8. Coding agent pin starter/runtime/driver tại bootstrap: Node24.23.0, npm10.8.2, Next16.4.6 App Router, React19.3.1, TypeScript5.9.3, pg8.23.1, PostgreSQL16.16-alpine | Một event seed, cờ mở/đóng server, tên/email, transaction audit/receipt/256bit secret hash; chỉ kết quả create. Không chốt auth/pilot/retention. Nguồn: câu trả lời checkpoint trong phiên, `_bmad-output/implementation-artifacts/spec-us-01-02-dang-ky-core-dev.md`, manifest/lockfile/Compose; lệnh setup/check tại README |
+| D-08 ·02/12/2026 | Người dùng chốt và yêu cầu triển khai spec US-03/04: tự lưu mã riêng ngoài tab, xác nhận trước khi bỏ bản giữ; nhập mã trên thiết bị khác, mất mã chưa cấp lại; phiên8 giờ cố định, đăng xuất thu hồi phiên hiện tại, mã dùng lại đến reset DB dev | Chỉ core dev dữ liệu giả; BR-04/05/11/14, AD-1/2/5/6/8; exchange/event+ID+secret, session hash DB, S04→S03 đọc trạng thái hiện tại. Nguồn: phần intent đã duyệt trong `_bmad-output/implementation-artifacts/spec-us-03-04-truy-cap-ho-so-rieng-core-dev.md`. Không áp vòng đời này cho pilot, OQ-06 dùng thật vẫn mở |
 
 D-04 chỉ quyết định tổ chức tri thức; không chốt scope/stack/BR/AD/OQ, không sửa demo, không chấp thuận pilot. Bản gốc cùng thay đổi chưa commit có sẵn của BUSINESS_RULES được giữ trong archive; `.obsidian/graph.json` của người dùng được giữ nguyên.
 
@@ -49,7 +50,7 @@ Owner là **đề nghị theo phân công cũ**, chưa lời nhận việc hoặ
 | OQ-03 | Định danh email/MSSV, trường thực sự cần | TV03/04 + người xác nhận nghiệp vụ | Quy tắc/mục đích từng trường; chặn form thật US-02 |
 | OQ-04 | Xác nhận ngay hay duyệt; mở/đóng/sức chứa/hàng chờ | TV01/04 + BTC được xác nhận | Chọn biến thể và cách xử lý cạnh tranh; chặn nhận đăng ký thật |
 | OQ-05 | Hạn hủy/đăng ký lại/đi thay/hủy hộ | TV03/04 + BTC | Chốt chuyển trạng thái; chặn US-05 dùng thật |
-| OQ-06 | Tìm lại quyền khi mất mã/đổi thiết bị | TV05/06 + nhóm kỹ thuật | Chọn kênh chứng minh quyền, kiểm chống dò hồ sơ; chặn US-04 dùng thật và cơ chế cấp quyền US-03 |
+| OQ-06 | Tìm lại quyền khi mất mã/đổi thiết bị | TV05/06 + nhóm kỹ thuật | D-08 đã chốt cách giữ/đổi thiết bị/phiên cho dev. Kênh chứng minh và cấp lại quyền dùng thật còn mở; chặn US-03/04 pilot |
 | OQ-07 | Ai check-in/undo, lý do/audit cần lưu | TV03/04 + BTC | Xác nhận quyền/ngoại lệ tại cửa; chặn US-08/09 dùng thật, cấp membership US-06 |
 | OQ-08 | Cột/phạm vi báo cáo, người nhận/mục đích/retention | TV01/04 + người quản lý dữ liệu | Mẫu báo cáo và thời hạn được đồng ý; chặn export thật US-11 |
 | OQ-09 | Quy mô/thiết bị/mạng/mục tiêu thời gian | TV04/05/07 | Đo baseline rồi ghi ngưỡng; chặn tuyên bố hiệu năng/SLA |
@@ -60,7 +61,7 @@ Q học phần cũ được giữ: **Q01** yêu cầu công cụ vault chưa xá
 ## Điểm chưa hoàn thiện cần giữ trong mọi bàn giao
 
 - Stack/version/driver và lệnh core dev US-01/02 đã pin theo D-07; auth/hosting chưa chốt. Bootstrap đã đối chiếu nguồn chính thức Next installation, Node releases và PostgreSQL versioning ngày01/12; Node24/PostgreSQL16 là nhánh được hỗ trợ, không áp phiên bản Node20 có sẵn cho sản phẩm.
-- US-04 quyền riêng/US-06 login cần UX chi tiết trước code. API route, schema DTO transport, retention receipt/session, role cụ thể, phân trang/index phụ trợ chưa khóa.
+- US-03/04 quyền riêng có UX/route/DTO/session dev theo D-08 và Data/API; không áp cho pilot. US-06 login vẫn cần UX/auth; retention receipt/pilot, role BTC và phân trang chưa khóa.
 - DX-01…08 của HTML còn mở tại [[docs/03-ui-ux/screen-specs|Screen specs]]. Review cũ yêu cầu thêm MSSV/waitlist/QR/Storage hoặc latency giả không tự là quyết định; không gọi các nhận xét đã lỗi thời là lỗi hiện tại.
 - Nhu cầu VSC, causality, baseline/KPI và dữ liệu khảo sát gốc chưa xác minh độc lập. Gói tài liệu tốt hơn không làm tăng trạng thái chứng cứ.
 

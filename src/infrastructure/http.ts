@@ -12,3 +12,37 @@ export async function handle<T>(operation: (requestId: string) => Promise<T>, st
   try { return Response.json({ data: await operation(requestId), requestId }, { status, headers: noStore }); }
   catch (error) { return errorResponse(error, requestId); }
 }
+export function checkOwnerRequest(request: Request, mutation = false) {
+  const expected = new URL(process.env.APP_ORIGIN ?? "http://127.0.0.1:3000");
+  const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(expected.hostname);
+  const origin = request.headers.get("origin");
+  if (!(expected.protocol === "https:" || (expected.protocol === "http:" && loopback))
+    || request.headers.get("host") !== expected.host || (mutation && origin !== expected.origin)
+    || (origin !== null && origin !== expected.origin) || request.headers.get("sec-fetch-site") === "cross-site") {
+    throw new AppError("FORBIDDEN", 403, "Yêu cầu không hợp lệ.");
+  }
+  return expected.protocol === "https:";
+}
+export async function readJson(request: Request) {
+  if (request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json") throw new AppError("VALIDATION", 422, "Yêu cầu cần dữ liệu JSON.");
+  const reader = request.body?.getReader();
+  if (!reader) throw new AppError("VALIDATION", 422, "Thiếu thông tin.");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 8_192) { await reader.cancel(); throw new AppError("VALIDATION", 422, "Thông tin quá dài."); }
+    chunks.push(value);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown; }
+  catch { throw new AppError("VALIDATION", 422, "Thông tin không hợp lệ."); }
+}
+export function ownerToken(request: Request) {
+  const values = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim()).filter((part) => part.startsWith("force_owner="));
+  return values.length === 1 ? values[0].slice("force_owner=".length) : null;
+}
+export function setOwnerCookie(response: Response, token: string, secure: boolean) {
+  response.headers.set("Set-Cookie", `force_owner=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${token ? 28_800 : 0}${secure ? "; Secure" : ""}`);
+}

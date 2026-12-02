@@ -1,7 +1,7 @@
 ---
 title: Force — Bảo mật và Definition of Done
 status: active
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, security, quality]
 ---
 
@@ -12,7 +12,7 @@ Quy tắc dưới đây giữ yêu cầu core đề xuất từ NFR/AD; chưa l�
 ## Quyền, đầu vào và dữ liệu
 
 - BTC có principal tin cậy từ auth adapter và membership sự kiện. Kiểm quyền ở **server trước mỗi đọc/ghi/preview/export/replay**, không chỉ route guard/ẩn nút. Thay event ID/sai quyền read/check_in/undo/report/export phải bị chặn. Đổi principal không tự chạy mutation cũ.
-- Owner chỉ một hồ sơ; email/MSSV/mã tuần tự/ID/requestKey không tự là quyền. Candidate secret/cookie theo AD-5 cần chốt trước US-03/04; không fallback mở hồ sơ cũ khi duplicate. Giới hạn dò/tần suất, response không tiết lộ chủ thể cho người chưa có quyền.
+- Owner chỉ một hồ sơ; email/MSSV/mã tuần tự/ID/requestKey không tự là quyền. Secret/cookie theo AD-5 đã chốt cho dev US-03/04 ở D-08, policy pilot vẫn mở; không fallback mở hồ sơ cũ khi duplicate. Giới hạn dò/tần suất, response không tiết lộ chủ thể cho người chưa có quyền.
 - Validate kiểu/độ dài/chuẩn hóa ở server; UI hỗ trợ sửa lỗi. Render input dưới dạng text/escape theo ngữ cảnh; CSV neutralize công thức và escape đúng; không lấy “lọc ký tự lạ” thay kiểm tra quyền/output escaping. Mutation không GET, chống CSRF theo cookie session, HTTPS và cookie HttpOnly/Secure.
 - Không secret/hash/token trong URL, log, CSV, public cache hoặc JS bundle; hồ sơ/report không cache công khai. Env/credential không vào Git; dùng môi trường và DB riêng cho dev/test/pilot, quyền DB tối thiểu, TLS/pool theo khả năng hạ tầng.
 - Tên/email là trường core đề xuất; MSSV/điện thoại/email trường phải có mục đích/quyết định trước thu. Dữ liệu thật chỉ lưu/xuất theo mục đích, người nhận, quyền, thời hạn lưu/xóa đã chốt. Câu tự do có thể nhận diện dù form ẩn danh; rà/ẩn danh trước chia sẻ. Fixture không mang dữ liệu cá nhân thật.

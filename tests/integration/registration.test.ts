@@ -18,7 +18,7 @@ async function create(value = input(), code = "force-dev") { return createRegist
 function post(value: unknown, headers = {}) { return POST(new Request("http://localhost/api/events/force-dev/registrations", { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(value) }), context); }
 beforeEach(async () => {
   await admin.query("DROP TRIGGER IF EXISTS fail_audit ON audit_entries; DROP TRIGGER IF EXISTS fail_receipt ON command_receipts");
-  await admin.query("TRUNCATE audit_entries, command_receipts, registrations RESTART IDENTITY");
+  await admin.query("TRUNCATE owner_sessions, audit_entries, command_receipts, registrations RESTART IDENTITY");
   await admin.query("UPDATE events SET accepting_registrations = true WHERE public_code = 'force-dev'");
 });
 afterAll(async () => { await admin.end(); await pool.end(); });

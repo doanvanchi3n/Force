@@ -4,13 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import type { CreateRegistrationInput, EventDto, FieldErrors, RegistrationReceipt } from "../contracts/registration";
 import { parseCreate, validateFields } from "../domain/registration";
 import { PageHeading } from "./PageHeading";
+import { OwnerHandoff } from "./OwnerHandoff";
+import { validRegistrationId } from "../domain/owner-access";
 
 type FormState = { name: string; email: string; pending: CreateRegistrationInput | null; unknown: boolean };
 const empty: FormState = { name: "", email: "", pending: null, unknown: false };
 function isReceipt(value: unknown): value is RegistrationReceipt {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const receipt = value as Record<string, unknown>;
-  return typeof receipt.registrationId === "string" && /^[1-9]\d*$/.test(receipt.registrationId)
+  return validRegistrationId(receipt.registrationId)
     && receipt.displayCode === `FORCE-${receipt.registrationId.padStart(3, "0")}`
     && receipt.status === "registered" && receipt.version === 1
     && typeof receipt.createdAt === "string" && Number.isFinite(Date.parse(receipt.createdAt))
@@ -18,16 +20,16 @@ function isReceipt(value: unknown): value is RegistrationReceipt {
 }
 export function RegistrationForm({ event }: { event: EventDto }) {
   const storageKey = `force:pending:${event.publicCode}`;
+  const handoffKey = `force:handoff:${event.publicCode}`;
   const [form, setForm] = useState<FormState>(empty);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
-  const [result, setResult] = useState<RegistrationReceipt | null>(null);
+  const [result, setResult] = useState<{ receipt: RegistrationReceipt; command: CreateRegistrationInput } | null>(null);
   const [closed, setClosed] = useState(!event.acceptingRegistrations);
   const [storageError, setStorageError] = useState(false);
   const errorSummary = useRef<HTMLDivElement>(null);
-  const resultHeading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   const mounted = useRef(false);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -36,6 +38,15 @@ export function RegistrationForm({ event }: { event: EventDto }) {
   useEffect(() => {
     // Đồng bộ lượt chưa xác định từ bộ nhớ riêng của tab sau hydration.
     try {
+      const handoff = sessionStorage.getItem(handoffKey);
+      if (handoff) {
+        const stored = JSON.parse(handoff);
+        const command = parseCreate(stored.command);
+        if (!isReceipt(stored.receipt)) throw new Error("Invalid handoff");
+        setResult({ receipt: stored.receipt, command });
+        setReady(true);
+        return;
+      }
       const stored = sessionStorage.getItem(storageKey);
       if (stored) {
         const pending = parseCreate(JSON.parse(stored));
@@ -44,10 +55,9 @@ export function RegistrationForm({ event }: { event: EventDto }) {
       }
     } catch { setStorageError(true); setMessage("Không đọc được lượt gửi đang giữ trong tab. Hãy giữ tab này và liên hệ người phụ trách bản thử nếu trước đó đã gửi."); }
     setReady(true);
-  }, [storageKey]);
+  }, [storageKey, handoffKey]);
   /* eslint-enable react-hooks/set-state-in-effect */
   useEffect(() => { if (message || Object.keys(errors).length) errorSummary.current?.focus(); }, [message, errors]);
-  useEffect(() => { if (result) resultHeading.current?.focus(); }, [result]);
 
   async function submit() {
     if (inFlight.current || !ready || storageError) return;
@@ -81,8 +91,9 @@ export function RegistrationForm({ event }: { event: EventDto }) {
       const envelope = body as Record<string, unknown>;
       if (response.ok) {
         if (!isReceipt(envelope.data) || typeof envelope.requestId !== "string" || !envelope.requestId) throw new Error("Invalid receipt");
+        sessionStorage.setItem(handoffKey, JSON.stringify({ receipt: envelope.data, command }));
         sessionStorage.removeItem(storageKey);
-        setResult(envelope.data);
+        setResult({ receipt: envelope.data, command });
         setForm((current) => ({ ...current, pending: null, unknown: false }));
       } else if (response.status === 429) {
         setForm((current) => ({ ...current, unknown: true }));
@@ -110,14 +121,7 @@ export function RegistrationForm({ event }: { event: EventDto }) {
       setMessage("Chưa xác định kết quả. Thông tin và lượt gửi đang được giữ trong tab này. Kết nối lại rồi đối soát cùng lượt gửi; không tạo lượt mới.");
     } finally { window.clearTimeout(timeout); inFlight.current = false; if (mounted.current) setBusy(false); }
   }
-  if (result) return <section className="panel narrow">
-    <p className="eyebrow">Kết quả lượt gửi</p>
-    <h1 ref={resultHeading} tabIndex={-1}>Đăng ký đã được ghi nhận</h1>
-    <p>{event.name}</p><span className="badge">Đã đăng ký</span>
-    <dl><dt>Mã đối chiếu</dt><dd className="display-code">{result.displayCode}</dd><dt>Thời điểm ghi nhận</dt><dd>{new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone }).format(new Date(result.createdAt))} · {event.timezone}</dd></dl>
-    <div className="notice info"><p>Đây là kết quả của lượt gửi vừa lưu, chưa phải trạng thái được tra cứu lại. Mã đối chiếu không cấp quyền xem hoặc hủy hồ sơ. Bản thử này chưa hỗ trợ tra cứu hoặc hủy đăng ký.</p></div>
-    <Link className="button secondary" href={`/events/${event.publicCode}`}>Về thông tin sự kiện</Link>
-  </section>;
+  if (result) return <OwnerHandoff event={event} receipt={result.receipt} command={result.command} />;
   const locked = busy || form.unknown || !ready || storageError;
   return <section className="panel narrow">
     <Link className="back-link" href={`/events/${event.publicCode}`}>← Thông tin sự kiện</Link>

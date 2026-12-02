@@ -29,5 +29,9 @@ try {
   await db.query("GRANT SELECT ON events, registrations, command_receipts TO force_app");
   await db.query("GRANT INSERT ON registrations, audit_entries, command_receipts TO force_app");
   await db.query("GRANT USAGE ON SEQUENCE registrations_id_seq, audit_entries_id_seq, command_receipts_id_seq TO force_app");
+  await db.query("REVOKE INSERT ON owner_sessions FROM force_app");
+  await db.query("GRANT SELECT ON owner_sessions TO force_app");
+  await db.query("GRANT INSERT (token_hash, registration_id) ON owner_sessions TO force_app");
+  await db.query("GRANT UPDATE (revoked_at) ON owner_sessions TO force_app");
   console.log("Migration và quyền app role đã sẵn sàng.");
 } finally { await db.end(); }

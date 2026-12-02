@@ -26,6 +26,7 @@ export function EventPanel({ event }: { event: EventDto }) {
       </dl>
       <div className="notice info"><strong>Điều kiện bản thử</strong><p>Chỉ dùng tên và email hư cấu. Đăng ký được ghi nhận ngay khi lưu; không có duyệt hoặc hàng chờ.</p></div>
       {event.acceptingRegistrations ? <Link className="button primary" href={`/events/${event.publicCode}/register`}>Đăng ký tham gia</Link> : <><button className="button primary" disabled>Đã ngừng nhận đăng ký</button><p>Chưa thể nhận lượt mới. Bạn vẫn có thể đọc thông tin sự kiện tại đây.</p></>}
+      <Link className="button secondary" href={`/events/${event.publicCode}/lookup`}>Tìm lại hồ sơ riêng</Link>
     </section>
   </div>;
 }

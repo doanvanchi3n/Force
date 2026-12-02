@@ -3,13 +3,13 @@ title: Force — Stories, acceptance criteria và business rules
 status: active
 approval: pending
 namespace: force-core-2026-11-27
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, requirements]
 ---
 
 # Story, AC và quy tắc nghiệp vụ
 
-Giữ nguyên **3 epic, 11 story, 36 AC và 14 BR** của bộ core 27/11. US-01/02 được người dùng chọn cho core dev dữ liệu giả theo D-07; bằng chứng thực thi nằm dưới hai story này. Các story còn lại là draft; chưa có client approval. AC mô tả hành vi phải đạt, không chứng nhận HTML prototype đã đạt. Chỉ đọc story được giao, dependency và BR liên quan. [[docs/01-product/overview|Overview]] sở hữu FR/NFR; [[docs/01-product/evidence-and-traceability|Traceability]] nối nguồn/AD/UX; [[docs/05-execution/decision-log|Decision log]] sở hữu OQ.
+Giữ nguyên **3 epic, 11 story, 36 AC và 14 BR** của bộ core 27/11. US-01/02 được người dùng chọn cho core dev dữ liệu giả theo D-07; bằng chứng thực thi nằm dưới hai story này. US-03/04 được chọn core dev dữ liệu giả theo D-08; US-05 trở đi còn draft, chưa có client approval. AC mô tả hành vi phải đạt, không chứng nhận HTML prototype đã đạt. Chỉ đọc story được giao, dependency và BR liên quan. [[docs/01-product/overview|Overview]] sở hữu FR/NFR; [[docs/01-product/evidence-and-traceability|Traceability]] nối nguồn/AD/UX; [[docs/05-execution/decision-log|Decision log]] sở hữu OQ.
 
 P1/P2 và S/M là đề xuất, không phải estimate hay deadline: S là hành vi tập trung, M là lát cắt UI/miền/lưu trữ cần kiểm tra cùng nhau. Khi cần tách story giữ mã FR/AC và truy vết. US-01…04 trong BID cũ thuộc namespace riêng; US-04 cũ là email, US-04 ở đây là tìm lại riêng.
 
@@ -69,6 +69,20 @@ Là sinh viên, tôi muốn dùng cách truy cập đã được cấp để tì
 - **AC-04.1:** Cho trước quyền truy cập hợp lệ, khi tìm lại, thì chỉ mở đúng hồ sơ/sự kiện thuộc quyền đó; đọc trạng thái hiện tại từ máy chủ.
 - **AC-04.2:** Cho trước giá trị trống/sai/hết hiệu lực, khi tra cứu, thì nêu cách thử lại/hỗ trợ, giữ trường và focus lỗi; không trả tên/email hoặc xác nhận chủ thể cho người chưa có quyền.
 - **AC-04.3:** Cho trước người chỉ biết email, MSSV hoặc mã hiển thị của người khác, khi thử truy cập hoặc gọi API trực tiếp, thì không xem/hủy được hồ sơ. Áp giới hạn dò tìm và phản hồi phù hợp; mất mã đi qua quy trình hỗ trợ đã chốt, không có nút vượt quyền.
+
+
+**Bằng chứng core dev US-03/04 ngày02/12/2026 — đã kiểm chứng độc lập/review kỹ thuật; chưa nghiệm thu client hoặc merge:**
+
+[Unit owner access](../../tests/unit/owner-access.test.ts)21 ca kiểm mã/ID bigint/secret/cổng quyền; [PostgreSQL/API owner](../../tests/integration/owner-access.test.ts)13 ca kiểm quyền thật và migration; [E2E owner](../../tests/e2e/owner-access.spec.ts)18 ca trên production server Chromium. Sau sửa review đã chạy độc lập toàn bộ:60 unit,33 integration và32 E2E đều qua; lint, typecheck và production build cũng qua. Bộ hồi quy US-01/02 chạy cùng suite, không sửa nghiệp vụ create/replay. Dữ liệu giả, DB `_test` riêng; OQ pilot vẫn mở.
+
+- AC-03.1: create/replay hiển thị event/mã/“Đã đăng ký”, receipt vẫn là snapshot lượt tạo. Handoff giữ mã gốc trước khi xóa pending; lỗi ghi handoff giữ pending để reload/replay, không mất quyền phục hồi lượt gửi.
+- AC-03.2: fixture DB chuyển checked/cancelled, GET và S03 hiển thị state hiện tại; chỉ checked có checkedAt, không dựng cancelledAt hoặc ghi thêm Registration/audit/receipt. Receipt cũ vẫn registered trong DB.
+- AC-03.3: mã riêng ID+secret256bit có hướng giữ bí mật, hiện/sao chép và clipboard success/failure; reload trước xác nhận giữ nguyên mã. Chỉ sau xác nhận đã lưu ngoài tab và exchange thành công mới bỏ bản giữ. Cookie HttpOnly/SameSite=Strict,8 giờ; query không gia hạn; logout thu hồi, mã dùng lại trên browser context khác.
+- AC-04.1: exchange bắt buộc event+ID+hash, query phiên chỉ đúng hồ sơ, kể cả hai hồ sơ có cùng hash secret; sai event bị401. S03 reload/quay tab đọc DB qua phiên; GET401 cũ không xóa cookie phiên mới của tab khác. Rời S04/handoff khi POST còn chờ không bị điều hướng ngược hoặc mất bản handoff.
+- AC-04.2: trường trống/sai giữ giá trị, focus summary cả khi submit cùng lỗi nhiều lần; link lỗi focus input. Mạng/503/mất phản hồi/429 không báo mở quyền xong, giữ mã;429 có Retry-After/disabled, retry không ghi thêm Registration/audit/receipt. Mất/hết/thu hồi cookie dọn nội dung riêng và hướng nhập lại. Focus lúc DELETE đang chờ không gọi GET hoặc hiện lại hồ sơ sau logout; DELETE503 vẫn cho thử lại, chỉ báo thu hồi sau thành công.
+- AC-04.3: email/MSSV/ID/FORCE-ID đơn lẻ không cấp quyền; API trực tiếp thiếu/sai/hết/thu hồi/sai event trả401. Origin+Host chặn CSRF, JSON media type chính xác/body cap với mã thật + padding, cap30/phút hữu hạn; DTO/cache/log không PII/secret/token. App role chỉ INSERT token_hash/registration_id, không chèn hạn tùy ý, không sửa registration_id/token_hash/expires_at hoặc xóa session; migration003 nâng002 giữ hồ sơ/audit/receipt.
+
+Bàn phím/focus và reflow360px/640px đã chạy cho S04/S03/handoff; ảnh S03 ở360px được kiểm bằng mắt. Khung640px chỉ kiểm reflow tương đương viewport1280px ở zoom200%, chưa là kiểm mọi browser/thiết bị hoặc chứng nhận WCAG. Không có pilot, BTC, hủy/check-in hoặc email/QR thật; mất mã chưa cấp lại theo D-08.
 
 ### US-05 — Hủy khi không thể tham gia
 

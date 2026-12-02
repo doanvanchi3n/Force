@@ -2,13 +2,13 @@
 title: Force — Dữ liệu và hợp đồng ứng dụng
 status: active
 approval: pending
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, contracts]
 ---
 
 # Dữ liệu và hợp đồng ứng dụng
 
-Kế thừa candidate kiến trúc 27/11; US-01/02 đã có schema/SQL/API core dev dùng dữ liệu giả theo D-07. Đây là nơi duy nhất định nghĩa model, chuyển trạng thái và semantics dùng chung. Các use case còn lại và auth adapter vẫn phải chốt theo [[docs/02-architecture/tech-stack-and-adr|OQ-02 và AD]]. Quy tắc nghiệp vụ có ID tại [[docs/01-product/acceptance-criteria|BR-01…14]].
+Kế thừa candidate kiến trúc 27/11; US-01…04 đã có schema/SQL/API core dev dùng dữ liệu giả theo D-07/08. Đây là nơi duy nhất định nghĩa model, chuyển trạng thái và semantics dùng chung. Các use case còn lại và auth adapter vẫn phải chốt theo [[docs/02-architecture/tech-stack-and-adr|OQ-02 và AD]]. Quy tắc nghiệp vụ có ID tại [[docs/01-product/acceptance-criteria|BR-01…14]].
 
 ## Transport đã triển khai cho US-01/02 · chỉ core dev
 
@@ -16,13 +16,25 @@ Kế thừa candidate kiến trúc 27/11; US-01/02 đã có schema/SQL/API core 
 - `POST /api/events/{eventCode}/registrations` nhận JSON `{ name, email, requestKey, accessSecret }`. Server lấy event ID từ publicCode; không lấy role/quyền từ body. Tên/email dùng BR-02, key là UUIDv4, secret64 ký tự hex từ32 byte mật mã của browser. Body tối đa8192 byte; JSON/cross-origin sai bị từ chối. Browser Origin và HTTP Host phải khớp `APP_ORIGIN` cấu hình server (HTTP loopback dev); không tin X-Forwarded-Host/Proto, proxy/hosting chưa thuộc scope.
 - Thành công/replay trả201 `{ data: { registrationId, displayCode, status: "registered", version: 1, createdAt }, requestId }` sau commit. Đây là snapshot kết quả create; không là quyền đọc hoặc trạng thái hiện tại của US-03/04. Lỗi chung `{ code, message, fieldErrors?, requestId }`; không PII/secret/hash/stack.
 - Đóng nhận mới trả409 `REGISTRATION_CLOSED`. Receipt khớp vẫn replay được sau đóng nhận. API dùng `Cache-Control: no-store, private`; secret không URL/log/kết quả công khai.
-- App PostgreSQL chỉ SELECT Event/Registration/receipt, INSERT Registration/audit/receipt và USAGE các sequence tương ứng; không UPDATE/DELETE/DDL. Migration admin/credential và DB dev/test tách biệt. Schema hiện có ở `db/migrations/001_event.sql`, `002_registration.sql`; fixtures chỉ một event giả.
+- Với các bảng US-01/02, app PostgreSQL chỉ SELECT Event/Registration/receipt, INSERT Registration/audit/receipt và USAGE các sequence tương ứng; không UPDATE/DELETE/DDL. Quyền hẹp cho owner_sessions nằm ở phần US-03/04 bên dưới. Migration admin/credential và DB dev/test tách biệt. Schema hiện có ở `db/migrations/001_event.sql`, `002_registration.sql`; fixtures chỉ một event giả.
 - Giao dịch READ COMMITTED ngắn: advisory lock theo eventCode/create/hash/key → đọc Event và receipt → `INSERT…SELECT` chỉ khi Event đang nhận tại snapshot của câu ghi → audit → receipt → commit. Unique event/email quyết định cạnh tranh; cờ đóng đã commit trước câu ghi sẽ chặn lượt mới. Cùng key chờ lượt thắng rồi đọc receipt tại snapshot mới, trước kiểm cờ đóng. Không ghi plaintext secret; fingerprint SHA-256 theo DTO chuẩn hóa/thứ tự khóa cố định.
 - Cap kỹ thuật dev:120 POST/phút trên toàn tiến trình, bộ nhớ hai bộ đếm,429 kèm Retry-After giây. Chưa là policy/distributed limiter cho pilot. Không dùng key làm quyền hoặc tự xóa pending khi429.
-- Browser giữ command chưa xác định trong `sessionStorage` riêng của tab trước khi gửi, gồm key/secret và tên/email giả. Timeout8 giây, lỗi503/mất phản hồi,403/STATE_CONFLICT hoặc receipt sai cấu trúc giữ đúng command, khóa sửa và chỉ cho đối soát thủ công cùng lượt. Reload khôi phục, kể cả sau khi đóng nhận; không queue/offline auto retry. Chỉ xóa pending khi có receipt hợp lệ để hiển thị hoặc lỗi xác định VALIDATION/DUPLICATE_REGISTRATION/REGISTRATION_CLOSED/NOT_FOUND. Nếu rời form trong lúc gửi, component cũ không xóa lượt đang giữ. Dữ liệu lưu hỏng chặn lượt mới; không áp expiry tùy ý cho receipt/secret.
+- Browser giữ command chưa xác định trong `sessionStorage` riêng của tab trước khi gửi, gồm key/secret và tên/email giả. Timeout8 giây, lỗi503/mất phản hồi,403/STATE_CONFLICT hoặc receipt sai cấu trúc giữ đúng command, khóa sửa và chỉ cho đối soát thủ công cùng lượt. Reload khôi phục, kể cả sau khi đóng nhận; không queue/offline auto retry. Khi có receipt hợp lệ, ghi handoff gồm command/receipt vào sessionStorage trước khi xóa pending; handoff giữ mã riêng qua reload cho đến khi người dùng xác nhận đã lưu và mở phiên thành công. Chỉ xóa pending sau bước giữ handoff này hoặc lỗi xác định VALIDATION/DUPLICATE_REGISTRATION/REGISTRATION_CLOSED/NOT_FOUND. Nếu rời form trong lúc gửi, component cũ không xóa lượt đang giữ. Dữ liệu lưu hỏng chặn lượt mới; không áp expiry tùy ý cho receipt/secret.
 - POST thành công và replay đều log requestId/action/result/registrationId để nối lượt gọi với hồ sơ; không log tên/email, payload, key hoặc secret. `db:test:setup` kiểm TEST_DATABASE=true và cả hai URL cùng DB `_test` trước mở kết nối; script chạy trực tiếp với TEST_DATABASE=true cũng phải qua guard.
 
 Contract các use case phía dưới tiếp tục là candidate nếu chưa có story triển khai. Setup/lệnh thực tế tại [README](../../README.md).
+
+## Transport quyền riêng US-03/04 · chỉ core dev
+
+Quyết định D-08 ngày02/12/2026 chọn mã riêng `<registrationId>.<accessSecret>`: ID là chuỗi thập phân1…9223372036854775807, không số0 đầu; secret64 ký tự hex thường từ32 byte mật mã. Tổng độ dài tối đa84, cho trim khoảng trắng ngoài. ID chỉ định vị; exchange bắt buộc khớp cả publicCode sự kiện, ID và SHA-256 secret. Hash secret không unique và không được dùng làm khóa tra cứu duy nhất. Hồ sơ cũ mất secret không phục hồi; không đổi migration002 hoặc trả quyền từ email/MSSV/FORCE-ID.
+
+- `POST /api/events/{eventCode}/owner-access`: JSON `{ accessCode }`, body tối đa8192 byte; kiểm Origin đúng `APP_ORIGIN` và Host đúng cấu hình, không tin Forwarded. Trống/sai định dạng422 `VALIDATION` với `fieldErrors.accessCode`; mã đúng định dạng nhưng sai quyền/sự kiện đều401 `NOT_AUTHENTICATED`, thông điệp chung. Cap30 exchange/phút toàn tiến trình dev, bộ nhớ hữu hạn,429/Retry-After; chưa là policy pilot.
+- Thành công200 `{ data: { authenticated: true }, requestId }`; cookie `force_owner` là token256bit mới, HttpOnly, SameSite=Strict, Path=/, Max-Age=28800, không Domain; Secure trên HTTPS, ngoại lệ HTTP chỉ loopback dev. Token/secret không trả JSON, URL hoặc log. `owner_sessions` chỉ giữ SHA-256 token, FK hồ sơ, created_at/expires_at/revoked_at; hạn DB cố định8 giờ, query không gia hạn. Exchange thành công tạo phiên và thu hồi phiên cookie trước trong cùng transaction; thất bại giữ quyền cũ.
+- `GET /api/events/{eventCode}/registration`: cookie hợp lệ trong DB và đúng event mới trả `{ data: { registrationId, displayCode, eventCode, status, createdAt, checkedAt }, requestId }`. Không tên/email/hash/secret/receipt. Thiếu/sai/hết hạn/thu hồi/sai event đều401 và hết hạn cookie; GET chỉ đọc, state/thời điểm lấy hiện tại từ Registration. Không có cancelledAt vì chưa có dữ liệu đó. Tất cả response thành công/lỗi đều `Cache-Control: no-store, private`.
+- `DELETE /api/events/{eventCode}/owner-access`: kiểm Origin+Host, thu hồi phiên hiện tại trong đúng event, hết hạn cookie;200 `{ data: { authenticated: false }, requestId }`. Mã riêng vẫn dùng lại tới reset DB dev. Cookie không là secret gốc; thất bại DB503 không báo đăng xuất xong.
+- App role chỉ thêm SELECT owner_sessions, INSERT hai cột token_hash/registration_id và UPDATE cột revoked_at; created_at/expires_at dùng default DB, không INSERT hạn tùy ý/DELETE hoặc đổi registration_id/token_hash/expires_at. Migration003 thêm bảng/index FK, không xóa hoặc đổi hồ sơ/audit/receipt cũ. Reset fixture test cần truncate owner_sessions trước FK Registration. GET401 không phát Set-Cookie xóa phiên để tránh phản hồi cũ xóa cookie exchange mới; UI vẫn bỏ nội dung riêng. DELETE là đường thu hồi và xóa cookie.
+
+Browser giữ bản handoff trong tab trước bỏ pending create; reload khôi phục handoff. Người dùng xem/sao chép mã, xác nhận đã lưu ngoài tab; chỉ sau exchange thành công mới bỏ bản mã trong tab và sang S03. Clipboard lỗi có hướng sao chép thủ công, xác nhận không là chứng cứ đã lưu ngoài tab. Mất phản hồi/DB503/429 giữ mã và không báo mở quyền xong. S03 bỏ nội dung riêng khi tải lại/mất quyền, yêu cầu mã riêng khi401. S04 không phục hồi mã bằng email/MSSV/mã đối chiếu; mất mã chưa cấp lại. Đây là giới hạn dev, OQ-06 cho pilot vẫn mở.
 
 ## Thực thể và ràng buộc đề xuất
 
@@ -40,7 +52,7 @@ Core dev US-01/02 đã dùng ID DB `bigint identity`, timestamp `timestamptz`, s
 - Tên trim rồi gộp chuỗi khoảng trắng; 2–80 Unicode code point, không NUL. Email `trim().toLowerCase()`, tối đa 254 ký tự, kiểm định dạng unquoted thông dụng: phần trước @ không có đoạn chấm rỗng, domain có các nhãn hợp lệ; không nhận NUL/ký tự cú pháp sai. Giữ Unicode, dấu chấm và `+tag`, không suy alias là một người. `"  LAN@Example.test  "` → `lan@example.test`; `lan+clb@example.test` là địa chỉ khác. Đây là quy ước dev của sản phẩm, không là parser toàn bộ RFC, không khẳng định mọi nhà cung cấp coi email hoa/thường giống nhau hoặc chứng minh sở hữu email.
 - Display code seed: `FORCE-` + ID pad tối thiểu 3 chữ số, không cắt khi dài hơn: 1 → FORCE-001, 1000 → FORCE-1000. Mã để đối chiếu, không là secret.
 - Secret ngẫu nhiên mật mã 256 bit sinh trước gửi theo candidate AD-5; chỉ hash lưu DB. Không trả hash/secret trong list, log, CSV hoặc lỗi duplicate. Không dùng request key như bằng chứng quyền.
-- Receipt/secret/session không tự đặt thời hạn ngẫu nhiên; phải chốt retention cùng OQ-06/08/10 để retry không thành command mới.
+- Secret dev dùng lại đến reset DB và phiên8 giờ cố định theo D-08; retention receipt và chính sách pilot vẫn phải chốt cùng OQ-06/08/10 để retry không thành command mới.
 
 ## Actor và quyền
 
@@ -60,7 +72,7 @@ DTO dùng camelCase, enum/mã lỗi chung. Thành công có `data` tối thiểu
 | --- | --- | --- |
 | GetEvent | eventId | Thông tin công khai và tình trạng nhận đăng ký; không danh sách |
 | CreateRegistration | eventId, name, email, requestKey, accessSecret | Receipt của lượt gửi, registrationId/displayCode/status/version; validate/chuẩn hóa server; replay khớp secret gốc |
-| ExchangeOwnerAccess | accessSecret | Phiên giới hạn một hồ sơ; sai không tiết lộ chủ thể; rate limit |
+| ExchangeOwnerAccess | accessCode (ID chuỗi + secret) | Phiên giới hạn một hồ sơ; sai không tiết lộ chủ thể; rate limit |
 | GetOwnRegistration | Phiên chủ hồ sơ | Đúng một hồ sơ thuộc phiên, trạng thái hiện tại; không query email/MSSV để vượt quyền |
 | CancelRegistration | registrationId, expectedVersion, requestKey | cancelled + version hoặc lỗi; phiên chủ đúng hồ sơ |
 | ListRegistrations | eventId, query, status | Projection tối thiểu registrationId/displayCode/name/email/status/version; read; query tên/email/mã, ba trạng thái; không hash/secret |

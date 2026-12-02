@@ -2,7 +2,7 @@
 title: Force — Đặc tả màn hình và giới hạn prototype
 status: active
 approval: pending
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, ux, screens]
 ---
 
@@ -17,7 +17,7 @@ tags: [force, ux, screens]
 | S01 | AppShell, EventPanel bento, Button | GetEvent: tên, mô tả, lịch/múi giờ, địa điểm, nhận đăng ký; CTA đăng ký/tra cứu; không catalogue |
 | S02 | Một cột giữ tên sự kiện, FormField tên/email, ErrorSummary, Notice, Button | CreateRegistration; chỉ hai trường core; chặn bấm lặp trong lúc cùng lượt xử lý |
 | S03 | Mã/StatusBadge/Notice/StatusTimeline và sự kiện; ConfirmationDialog hủy | Kết quả create hoặc GetOwnRegistration; hiển thị state hiện tại/mốc có thật; chỉ registered được hủy |
-| S04 | Một cột với FormField, ErrorSummary và hướng hỗ trợ | ExchangeOwnerAccess rồi GetOwnRegistration; bề mặt cấp/giữ/cấp lại quyền riêng chưa hoàn thiện; mã demo không phải quyền |
+| S04 | Một cột với FormField, ErrorSummary và hướng hỗ trợ | ExchangeOwnerAccess rồi GetOwnRegistration; mã riêng đã lưu → cookie8 giờ → đúng hồ sơ; mất mã dev chưa cấp lại, mã demo không phải quyền |
 | S05 | AppShell BTC, StatCard bento, FilterBar, ParticipantList, EmptyState | ListRegistrations theo quyền read; tên/email/mã/status; chọn sang S06 giữ filter; không tự ghi nhận |
 | S06 | Tìm/chọn trước, chi tiết sau; hai phần desktop/xếp dọc mobile; StatusBadge, Notice, ConfirmationDialog | Cùng hồ sơ S05; CheckIn/UndoCheckIn theo quyền riêng; undo reason; không tên không tự tạo |
 | S07 | StatCard, ReportTable, tỷ lệ có mẫu số, preview, Button xuất | GetSummary theo report; PrepareExport theo export; số đếm/state và bốn cột đã định nghĩa ở Data/API |
@@ -39,6 +39,14 @@ tags: [force, ux, screens]
 | S08 | Tệp tĩnh nạp ngay, không spinner giả | Mẫu empty có nhãn | Mẫu error có nhãn | Mẫu disabled có lý do | Component minh họa, link về prototype |
 
 Đăng nhập BTC US-06 là **khoảng trống UX**, cần đặc tả trước code: loading xác minh phiên; empty/chưa phân công event; error đăng nhập/phiên hết hạn; disabled khi đang xử lý/không quyền; active chỉ dữ liệu sự kiện được server cấp. Chưa chọn provider, route hoặc cơ chế khôi phục. Đây là checklist cần hoàn thiện, không tuyên bố đã có mockup.
+
+## UX US-03/04 đã chọn cho core dev · D-08
+
+Sau create/replay, S02 bàn giao snapshot receipt và mã riêng gồm ID+secret. Snapshot chỉ là kết quả lượt gửi, không giả trạng thái hiện tại. Mã hiện trong ô có label, có sao chép; clipboard bị từ chối thì hướng chọn toàn bộ/sao chép thủ công. Bản giữ trong tab tồn tại qua reload. Checkbox “Tôi đã lưu mã riêng ngoài tab này” mở nút “Đã lưu, xem hồ sơ”; thông báo rõ việc xác nhận không kiểm chứng nơi lưu. Chỉ exchange thành công mới bỏ bản giữ và sang S03. Chưa lưu/đang xử lý/429 thì nút bị khóa với lý do; lỗi mạng/DB giữ mã và focus summary.
+
+S04 `/events/{eventCode}/lookup` là một cột cùng tên sự kiện, một trường password mã riêng (label/helper/error), ErrorSummary và hướng mất mã chưa cấp lại. Trống/sai định dạng có link focus trường; sai quyền thông điệp chung, giữ mã; đang xác minh không gửi lặp,429 khóa trong Retry-After. S01 có link “Tìm lại hồ sơ riêng” kể cả khi đóng nhận; S04 có link xem phiên hiện tại. Chỉ mở S03 sau response exchange hợp lệ.
+
+S03 `/events/{eventCode}/registration` tải GET có cookie và đọc lại sau reload/trở về tab. Hiện event, mã, badge3 state, thời điểm đăng ký và checkedAt nếu có; cancelled không dựng mốc hủy. Nội dung riêng bị bỏ khi tải lại và khi401, có link nhập lại mã riêng. Nút đọc lại/đăng xuất có loading/disabled; lỗi DB/mạng không giả trạng thái hoặc báo đăng xuất xong. Phiên8 giờ không gia hạn khi đọc, đăng xuất thu hồi; mã dùng lại đến reset DB dev. Chưa hủy/check-in/BTC/email/QR thật; không có cấp lại mã cũ.
 
 ## Tương tác và microcopy chung
 
@@ -71,13 +79,13 @@ US-01…05/10/11 có mô phỏng nhưng lệch phạm vi; US-07…09 chỉ fixtu
 
 ## Bốn bài thử và cách ghi nhận
 
-Core dev US-01/02 đã triển khai riêng tại `/events/force-dev` và `/events/force-dev/register`; HTML archive/prototype không được đổi logic hoặc đóng DX. DX-01/02/04/07/08 liên quan create được tránh bằng form tên/email, không capacity/waitlist, duplicate an toàn, thời điểm server và PostgreSQL thật. Kết quả chỉ cho lượt gửi vừa commit, nhãn trung tính “Đã đăng ký”, không giả chức năng tra cứu/hủy của US-03/04/05.
+Core dev US-01/02 đã triển khai riêng tại `/events/force-dev` và `/events/force-dev/register`; HTML archive/prototype không được đổi logic hoặc đóng DX. DX-01/02/04/07/08 liên quan create được tránh bằng form tên/email, không capacity/waitlist, duplicate an toàn, thời điểm server và PostgreSQL thật. Kết quả create giữ nhãn trung tính “Đã đăng ký”; US-03/04 đọc lại có quyền theo phần UX D-08 ở trên, chưa hủy US-05.
 
 `tests/e2e/registration.spec.ts` là bằng chứng thực thi cho focus h1/summary/link lỗi, giữ form, disabled khi đóng, offline trước gửi, mất phản hồi sau commit, reload/replay cùng command,429 giữ pending và timeout/double click. Kiểm tra reflow360px và khung640px (tương đương giảm viewport1280px ở zoom200%); không coi đây là kiểm chứng mọi browser/thiết bị hoặc chứng nhận WCAG. Token/contrast và màn hình cụ thể tiếp tục kiểm tra khi render.
 
 Điều hướng qua link S01/S02 có live status “Đang tải trang…” khi Next đang chờ RSC; không thêm loading boundary làm mất404 thật. Hai trường form có required semantics, giữ noValidate để summary và liên kết trường xử lý lỗi nhất quán.
 
-Pending command chỉ ở sessionStorage của tab; lỗi đọc pending phải chặn lượt mới, không tự bỏ qua kết quả chưa xác định. POST503,403/STATE_CONFLICT và receipt sai cấu trúc giữ nguyên lượt để đối soát. Rời form khi phản hồi chưa về không xóa pending; quay lại/reload vẫn replay được, kể cả khi sự kiện đã đóng nhận. Kết quả và thông báo luôn nêu giới hạn người dùng cần biết, không đưa tên story hoặc chi tiết workflow vào hành trình.
+Pending command chỉ ở sessionStorage của tab; lỗi đọc pending phải chặn lượt mới, không tự bỏ qua kết quả chưa xác định. POST503,403/STATE_CONFLICT và receipt sai cấu trúc giữ nguyên lượt để đối soát. Rời form khi phản hồi chưa về không xóa pending; quay lại/reload vẫn replay được, kể cả khi sự kiện đã đóng nhận. Receipt hợp lệ được giữ cùng command dưới handoff trước bỏ pending; lỗi lưu handoff giữ pending để replay. Chỉ sau xác nhận đã lưu mã ngoài tab và exchange thành công mới bỏ handoff. Kết quả và thông báo luôn nêu giới hạn người dùng cần biết, không đưa tên story hoặc chi tiết workflow vào hành trình.
 
 1. UJ-01: S01→S02 gửi trống/sai rồi tên/email giả; S03 phân biệt đăng ký/tham dự; thử lại email chuẩn hóa. Fixture hiện đủ chỗ nên lượt mới vào waitlist; dùng dữ liệu rỗng để quan sát nhánh khác, không gọi đó là core đã đúng.
 2. UJ-02: tìm FORCE-001 trong demo→S03; mở hủy, Escape, mở lại xác nhận; xem cùng state trên danh sách; cancelled không check-in. Quyền demo khác quyền sản phẩm.

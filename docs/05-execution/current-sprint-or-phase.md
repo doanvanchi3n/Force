@@ -1,13 +1,13 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [force, execution]
 ---
 
 # Pha hiện tại
 
-**Core dev US-01/02 trên nhánh `feat/force-core-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap và luồng xem sự kiện→gửi một đăng ký theo spec, qua kiểm chứng và review kỹ thuật; chờ người dùng xem bản bàn giao, chưa nghiệm thu client hoặc merge. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. D-07, manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
+**Core dev US-01…04 trên nhánh `feat/force-core-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap, xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie8 giờ→S03 đọc hiện tại/logout theo D-07/08. Đã review3 lớp và sửa các lỗi xác nhận được; kiểm chứng cuối ngày02/12/2026: lint/typecheck/build,60 unit,33 DB/API và32 E2E đều qua, không skip. Chưa nghiệm thu client hoặc merge. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
 
 ## Ba mức công việc
 
@@ -27,9 +27,9 @@ tags: [force, execution]
 
 ## Việc cần chốt tiếp
 
-1. Lát cắt US-01/02 đã được người dùng chọn cho dev theo D-07 và qua review kỹ thuật; tiếp theo xem bản bàn giao/merge theo bằng chứng, rồi chọn lát cắt tiếp. Vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
+1. US-01…04 đã qua kiểm chứng/review kỹ thuật; nhóm tiếp nhận nhánh dev và quyết định PR/merge theo bằng chứng. Story tiếp theo theo dependency là US-05, còn backlog: chốt scope dev/BR-06/OQ-05 và spec trước triển khai; không bootstrap lại ứng dụng. Vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
 2. OQ-03/04/05 vẫn chặn dùng thật; cờ nhận đăng ký và dữ liệu hư cấu của dev không thay quyết định nghiệp vụ. Không dùng ngày 26/11/CAPACITY6 làm cấu hình thật hoặc mở toàn bộ backlog cùng lúc.
-3. Trước mở các story riêng/quyền, hoàn thiện UX trao đổi/cấp lại quyền và đăng nhập BTC; khóa Data/API trước chia lane. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
+3. US-03/04 đã khóa UX/Data/API dev theo D-08: tự lưu mã, mất mã chưa cấp lại, phiên8 giờ/đăng xuất thu hồi. Trước US-06 hoàn thiện đăng nhập BTC và contract/quyền; không áp vòng đời owner dev cho pilot. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
 
 Owner OQ hiện là đề nghị, chưa lời nhận việc. Hồ sơ10 thành viên ở archive (`docs/team/Members.md`); phân công implementation/lane hiện **chưa có**, không suy từ nhiệm vụ nghiên cứu tuần2. Không tự cập nhật GitHub Board.
 
