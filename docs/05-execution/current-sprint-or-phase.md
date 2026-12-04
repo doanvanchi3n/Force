@@ -1,13 +1,13 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-02
+updated: 2026-12-04
 tags: [force, execution]
 ---
 
 # Pha hiện tại
 
-**Core dev US-01…04 trên nhánh `feat/force-core-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap, xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie8 giờ→S03 đọc hiện tại/logout theo D-07/08. Đã review3 lớp và sửa các lỗi xác nhận được; kiểm chứng cuối ngày02/12/2026: lint/typecheck/build,60 unit,33 DB/API và32 E2E đều qua, không skip. Chưa nghiệm thu client hoặc merge. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
+**Core dev US-01…05 trên nhánh `feat/force-core-dev` và `feat/us-05-cancel-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap, xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie8 giờ→S03 đọc hiện tại/logout theo D-07/08. Đã review3 lớp và sửa các lỗi xác nhận được; kiểm chứng cuối ngày02/12/2026: lint/typecheck/build,60 unit,33 DB/API và32 E2E đều qua, không skip. US-05 (hủy đăng ký) đã triển khai trên nhánh riêng (TV04, 04/12/2026): tổng75 unit,47 integration,37 E2E; chờ review chéo và merge theo CORE-T02. T-02 đã thực hiện 04/12/2026: contracts khóa, lane I/U/D/Q ghi phạm vi, migration 005+ reserved. Chưa nghiệm thu client hoặc merge US-01…05. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
 
 ## Ba mức công việc
 
@@ -27,9 +27,10 @@ tags: [force, execution]
 
 ## Việc cần chốt tiếp
 
-1. US-01…04 đã qua kiểm chứng/review kỹ thuật; nhóm tiếp nhận nhánh dev và quyết định PR/merge theo bằng chứng. Story tiếp theo theo dependency là US-05, còn backlog: chốt scope dev/BR-06/OQ-05 và spec trước triển khai; không bootstrap lại ứng dụng. Vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
+1. US-01…04 đã qua kiểm chứng/review kỹ thuật; nhóm tiếp nhận nhánh dev và quyết định PR/merge theo bằng chứng. US-05 đã triển khai trên nhánh riêng, cần review chéo và owner tích hợp xác nhận trước merge theo CORE-T02. Story tiếp theo theo dependency là US-06, còn backlog: chốt OQ-02/07 (auth BTC), scope dev/BR-09/UX trước spec; không bootstrap lại ứng dụng. Vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
 2. OQ-03/04/05 vẫn chặn dùng thật; cờ nhận đăng ký và dữ liệu hư cấu của dev không thay quyết định nghiệp vụ. Không dùng ngày 26/11/CAPACITY6 làm cấu hình thật hoặc mở toàn bộ backlog cùng lúc.
-3. US-03/04 đã khóa UX/Data/API dev theo D-08: tự lưu mã, mất mã chưa cấp lại, phiên8 giờ/đăng xuất thu hồi. Trước US-06 hoàn thiện đăng nhập BTC và contract/quyền; không áp vòng đời owner dev cho pilot. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
+3. T-02 đã thực hiện 04/12/2026 (D-09): contracts `src/contracts/*.ts` khóa; lane I/U/D/Q ghi phạm vi và tiêu chí; migration 001–004 đã áp; tiếp theo ≥005. Owner tích hợp đề nghị qa5011 (chờ xác nhận). Lane không được mở trừ khi owner I xác nhận và T-02 Pass hoàn toàn. Chi tiết: [CORE-T02-locked-contracts-and-lanes.md](CORE-T02-locked-contracts-and-lanes.md).
+4. US-06 cần OQ-02/07: auth adapter chưa chọn, bề mặt login chưa dựng, membership table migration ≥005 chưa có spec. Không chia lane US-07…11 trước US-06 xong. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
 
 Owner OQ hiện là đề nghị, chưa lời nhận việc. Hồ sơ10 thành viên ở archive (`docs/team/Members.md`); phân công implementation/lane hiện **chưa có**, không suy từ nhiệm vụ nghiên cứu tuần2. Không tự cập nhật GitHub Board.
 

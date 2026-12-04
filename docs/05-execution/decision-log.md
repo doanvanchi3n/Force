@@ -1,7 +1,7 @@
 ---
 title: Force — Quyết định, giả định và câu hỏi mở
 status: active
-updated: 2026-12-02
+updated: 2026-12-04
 tags: [force, decisions]
 ---
 
@@ -77,3 +77,36 @@ Kiểm chứng thực hiện và điều vẫn chưa biết:
 ```
 
 Ghi sự kiện mới, giữ ID cũ hoặc retired; không sửa snapshot để tạo lịch sử phê duyệt. Cập nhật tệp sở hữu trong cùng thay đổi, không chép nguyên spec vào nhật ký.
+
+## D-09 — Khóa contract và phân công lane (T-02)
+
+**ID:** D-09  
+**Ngày:** 04/12/2026  
+**Người thực hiện:** Agent theo yêu cầu issue #56 checklist T-02 (assignee qa5011)  
+**Scope:** Chuẩn bị triển khai song song, dữ liệu giả
+
+**Quyết định:**
+Thực hiện toàn bộ checklist T-02 (issue #56): khóa contract dùng chung, ghi phân công lane và phạm vi file trước khi bắt đầu triển khai song song US-05 trở đi. Nội dung chi tiết tại `docs/05-execution/CORE-T02-locked-contracts-and-lanes.md`.
+
+**Nội dung chốt:**
+- Contracts đã khóa: `src/contracts/registration.ts` và `src/contracts/owner-access.ts` giữ nguyên signature; lane U/D/Q không tự đổi.
+- State machine Registration: registered/checked/cancelled; chuyển trạng thái hợp lệ đã liệt kê; BR-10 transaction không thay đổi.
+- Migration đã áp dụng: 001–004. Tiếp theo phải ≥005; owner tích hợp ghi số migration trước lane D tạo file.
+- Owner tích hợp đề nghị: qa5011 (chờ xác nhận nhận việc bằng comment/commit).
+- Lane U/D/Q chưa giao; không bắt đầu lane trừ khi owner I xác nhận và T-02 Pass hoàn toàn.
+- US-05 đã có trên nhánh `feat/us-05-cancel-dev`, chờ review chéo và merge; migration 004 đã có.
+- US-06 cần OQ-02/07 trước spec/implementation; auth adapter/membership chưa chốt.
+- DB dev/test đã có guard riêng (TEST_DATABASE env flag và URL `_test`); không dùng chung DB test.
+- Chỉ đưa story vào Doing khi owner nhận việc và spec/dependency sẵn sàng (đã thành văn bản).
+
+**Phương án bỏ:** không chia lane (một người làm tuần tự) vẫn hợp lệ nếu chỉ một thành viên nhận story; checklist này chỉ cần thiết khi song song.
+
+**Nguồn có thể kiểm tra:** issue #56 label `force-core-dev`, assignee qa5011; file tạo mới `docs/05-execution/CORE-T02-locked-contracts-and-lanes.md`; `docs/05-execution/tasks-checklist.md` cập nhật T-02 checked.
+
+**File bị ảnh hưởng:**
+- `docs/05-execution/tasks-checklist.md` — T-02 đánh dấu, lane table cập nhật, US-05 cập nhật trạng thái
+- `docs/05-execution/CORE-T02-locked-contracts-and-lanes.md` — tạo mới
+- `docs/05-execution/decision-log.md` — ghi D-09
+- `docs/05-execution/current-sprint-or-phase.md` — cập nhật trạng thái pha
+
+**Điều vẫn chưa biết:** qa5011 có nhận việc owner tích hợp không; bao giờ US-01…04 được merge; OQ-02/07 đóng khi nào.
