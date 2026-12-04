@@ -67,8 +67,11 @@ AC, Data/API, Screen specs và Decision log (D-09).
 
 - `/btc/login`: một ô mã (password, autocomplete off), lỗi trường + summary có focus,
   trạng thái đang xác minh, chờ khi 429; thành công sang `/btc`.
-- Giao diện theo prototype S05: thanh điều hướng tối có tab Tổng quan/Danh sách/Check-in/Báo cáo
-  (tab chưa có hiện mờ kèm mã story) và tài khoản kèm vai trò.
+- Khu BTC tách khỏi header/footer người tham dự; AppShell sidebar 224px (design system) gồm Sự kiện,
+  tab Tổng quan/Danh sách/Check-in/Báo cáo của sự kiện đang mở (tab chưa có hiện mờ kèm mã story),
+  thẻ tài khoản kèm vai trò và Đăng xuất. Đăng nhập toàn màn hai cột.
+- Luồng: đã có phiên mở `/btc/login` → vào thẳng `/btc`; 401 → tự về `/btc/login?reason=expired`;
+  đăng xuất → `/btc/login?reason=logged_out`.
 - `/btc`: loading “Đang xác minh phiên…”; 401 → bỏ dữ liệu, notice + nút đăng nhập;
   rỗng → “chưa được phân công sự kiện”; lưới thẻ sự kiện + quyền.
 - `/btc/events/{eventCode}` (Tổng quan): 401 như trên; 403 → “không có quyền với sự kiện này”,

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { parseBtcAccess } from "../domain/btc-access";
 import { AppError } from "../domain/registration";
 import { PageHeading } from "./PageHeading";
+import { PendingLink as Link } from "./PendingLink";
 
 async function requestBtcSession(accessCode: string) {
   const controller = new AbortController();
@@ -27,7 +28,19 @@ export function BtcLoginForm() {
   const sending = useRef(false);
   const mounted = useRef(false);
   const summary = useRef<HTMLDivElement>(null);
+  const [notice, setNotice] = useState<"expired" | "logged_out" | null>(null);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => {
+    // Đã có phiên hợp lệ thì vào thẳng danh sách sự kiện; lý do chuyển về chỉ là nhãn hiển thị, không là quyền.
+    const reason = new URLSearchParams(window.location.search).get("reason");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Đọc query sau hydration.
+    setNotice(reason === "expired" || reason === "logged_out" ? reason : null);
+    const controller = new AbortController();
+    fetch("/api/btc/events", { cache: "no-store", signal: controller.signal })
+      .then((response) => { if (response.ok && mounted.current) router.replace("/btc"); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [router]);
   useEffect(() => { if (message) summary.current?.focus(); }, [message]);
   useEffect(() => { if (!waitSeconds) return; const timer = window.setTimeout(() => setWaitSeconds(0), waitSeconds * 1_000); return () => window.clearTimeout(timer); }, [waitSeconds]);
   async function submit() {
@@ -44,26 +57,32 @@ export function BtcLoginForm() {
       if (error instanceof AppError && error.retryAfter) setWaitSeconds(error.retryAfter);
     } finally { sending.current = false; if (mounted.current) setBusy(false); }
   }
-  return <div className="btc-login">
+  return <main id="main" className="btc-login">
     <section className="btc-login-intro" aria-labelledby="btc-intro-title">
-      <p className="eyebrow">Force · Ban tổ chức</p>
-      <h2 id="btc-intro-title">Đón đúng người, ghi nhận đúng sự kiện.</h2>
-      <div className="letter-art" aria-hidden="true"><span>B</span><span>T</span><span>C</span></div>
-      <ul className="btc-login-points">
-        <li><strong>Chỉ sự kiện được phân công</strong>Mỗi mã mở đúng các sự kiện và quyền đã cấp.</li>
-        <li><strong>Phiên 8 giờ</strong>Hết hạn hoặc đăng xuất là phải nhập lại mã.</li>
-        <li><strong>Kiểm tại máy chủ</strong>Đổi đường dẫn sang sự kiện khác cũng bị chặn.</li>
-      </ul>
+      <p className="btc-logo"><span className="btc-logo-mark" aria-hidden="true">f</span><span className="btc-logo-text">force<em>.</em></span></p>
+      <div className="btc-login-copy">
+        <p className="btc-sidebar-tag">Ban tổ chức</p>
+        <h2 id="btc-intro-title">Đón đúng người,<br />ghi nhận đúng sự kiện.</h2>
+        <ul className="btc-login-points">
+          <li><strong>Một nơi cho mọi sự kiện</strong>Quản trị thấy mọi sự kiện; thành viên thấy sự kiện được phân công.</li>
+          <li><strong>Phiên 8 giờ</strong>Hết hạn hoặc đăng xuất là phải nhập lại mã.</li>
+          <li><strong>Kiểm tại máy chủ</strong>Đổi đường dẫn sang sự kiện khác cũng bị chặn.</li>
+        </ul>
+      </div>
+      <p className="btc-login-foot">Bản phát triển · Chỉ dữ liệu hư cấu</p>
     </section>
-    <section className="panel btc-login-form">
-      <p className="eyebrow">Đăng nhập</p><PageHeading>Vào không gian BTC</PageHeading>
-      <p id="btc-login-help">Dùng mã BTC do người phụ trách bản thử cấp. Mã đăng ký của người tham dự không dùng được ở đây.</p>
-      <form noValidate aria-describedby="btc-login-help" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-        {message && <div ref={summary} role="alert" tabIndex={-1} className="notice danger" aria-labelledby="btc-login-error-title"><h2 id="btc-login-error-title">Chưa đăng nhập được</h2><p>{message}</p>{fieldError && <p><a href="#accessCode">{fieldError}</a></p>}</div>}
-        <div className="field"><label htmlFor="accessCode">Mã truy cập BTC <span>(bắt buộc)</span></label><input id="accessCode" name="accessCode" type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" required value={accessCode} onChange={(e) => setAccessCode(e.target.value)} disabled={busy || !!waitSeconds} aria-invalid={!!fieldError} aria-describedby={`btc-code-help${fieldError ? " btc-code-error" : ""}`} /><p id="btc-code-help" className="helper">Nhập toàn bộ mã gồm số tài khoản, dấu chấm và phần bí mật.</p>{fieldError && <p id="btc-code-error" className="field-error">{fieldError}</p>}</div>
-        <button className="button primary" disabled={busy || !!waitSeconds}>{busy ? "Đang xác minh…" : "Đăng nhập"}</button><p role="status">{busy ? "Đang chờ máy chủ xác minh mã BTC." : waitSeconds ? `Chờ ${waitSeconds} giây trước lần thử tiếp theo.` : "Phiên dùng tối đa 8 giờ; đăng xuất sẽ thu hồi phiên hiện tại."}</p>
-      </form>
-      <p className="helper btc-dev-note">Bản phát triển: đăng nhập BTC thật (OQ-02) chưa chốt; mã chỉ dành cho dữ liệu hư cấu.</p>
+    <section className="btc-login-panel">
+      <div className="btc-login-form">
+        <PageHeading>Đăng nhập BTC</PageHeading>
+        <p id="btc-login-help" className="btc-login-lead">Nhập mã BTC do người phụ trách cấp để vào không gian quản lý sự kiện.</p>
+        {notice && !message && <div className="notice info" role="status"><h2>{notice === "logged_out" ? "Đã đăng xuất" : "Cần đăng nhập BTC"}</h2><p>{notice === "logged_out" ? "Phiên BTC trên trình duyệt này đã được thu hồi." : "Phiên BTC chưa có, đã hết hạn hoặc đã bị thu hồi. Đăng nhập lại để tiếp tục."}</p></div>}
+        <form noValidate aria-describedby="btc-login-help" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          {message && <div ref={summary} role="alert" tabIndex={-1} className="notice danger" aria-labelledby="btc-login-error-title"><h2 id="btc-login-error-title">Chưa đăng nhập được</h2><p>{message}</p>{fieldError && <p><a href="#accessCode">{fieldError}</a></p>}</div>}
+          <div className="field"><label htmlFor="accessCode">Mã truy cập BTC <span>(bắt buộc)</span></label><input id="accessCode" name="accessCode" type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" required placeholder="Ví dụ: 12.a1b2c3…" value={accessCode} onChange={(e) => setAccessCode(e.target.value)} disabled={busy || !!waitSeconds} aria-invalid={!!fieldError} aria-describedby={`btc-code-help${fieldError ? " btc-code-error" : ""}`} /><p id="btc-code-help" className="helper">Gồm số tài khoản, dấu chấm và phần bí mật. Mã của người tham dự không dùng được ở đây.</p>{fieldError && <p id="btc-code-error" className="field-error">{fieldError}</p>}</div>
+          <button className="button primary" disabled={busy || !!waitSeconds}>{busy ? "Đang xác minh…" : "Đăng nhập"}</button><p role="status">{busy ? "Đang chờ máy chủ xác minh mã BTC." : waitSeconds ? `Chờ ${waitSeconds} giây trước lần thử tiếp theo.` : "Phiên dùng tối đa 8 giờ; đăng xuất sẽ thu hồi phiên hiện tại."}</p>
+        </form>
+        <p className="btc-login-alt"><Link href="/">← Về trang sự kiện cho người tham dự</Link></p>
+      </div>
     </section>
-  </div>;
+  </main>;
 }
