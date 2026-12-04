@@ -94,6 +94,14 @@ Là sinh viên đã đăng ký, tôi muốn xác nhận hủy hồ sơ của mì
 - **AC-05.2:** Cho trước dialog hủy đang mở, khi chọn giữ hoặc Escape, thì trạng thái giữ nguyên và focus về nơi mở. Không có mutation chỉ vì mở/đóng dialog.
 - **AC-05.3:** Cho trước checked/cancelled hoặc trạng thái đã đổi bởi máy khác, khi gửi hủy, thì giữ trạng thái hợp lệ hiện tại và yêu cầu đối soát; lỗi quyền/kết nối không giả báo hủy xong. Không cho đăng ký lại tự động.
 
+**Bằng chứng core dev US-05 ngày04/12/2026 — TV04 thực hiện trên nhánh `feat/us-05-cancel-dev`; chưa review chéo, chưa merge, chưa nghiệm thu client:**
+
+[Unit](../../tests/unit/owner-access.test.ts) thêm15 ca hủy (tổng75), [PostgreSQL/API hủy](../../tests/integration/cancel.test.ts)14 ca (tổng47 integration), [E2E hủy](../../tests/e2e/cancel.spec.ts)5 ca trên production server với Chrome (tổng37 E2E). Lint, typecheck, build qua; toàn bộ suite US-01…04 chạy lại cùng lượt. Giả định dev chờ OQ-05 ghi trong [spec US-05](../../_bmad-output/implementation-artifacts/spec-us-05-huy-dang-ky-core-dev.md).
+
+- AC-05.1: registered→cancelled, version+1, một audit `cancel` và một receipt cùng commit; hồ sơ không bị xóa, GET đọc lại `cancelled`. Lỗi ghi audit hoặc receipt rollback cả trạng thái. E2E reload vẫn “Đã hủy”, không còn nút hủy.
+- AC-05.2: dialog “Hủy đăng ký này?” focus “Giữ đăng ký”; Escape/“Giữ đăng ký” không gửi request, trạng thái giữ nguyên, focus về nút mở; 360px không tràn ngang, thao tác được bằng bàn phím.
+- AC-05.3: checked/cancelled/version cũ trả409, không mutation; UI đọc lại và báo xung đột. 10 lượt khác key đồng thời chỉ một thắng; cùng key replay/đồng thời trả cùng kết quả, không thêm audit. Mất phản hồi sau commit hoặc503 → “Chưa xác định kết quả hủy”, giữ lượt qua reload, “Đối soát lượt hủy” gửi lại đúng lượt. Phiên thiếu/sai/thu hồi/hết hạn/sai event401; phiên người khác chỉ chạm hồ sơ của chính phiên đó. Hủy xong không đăng ký lại được cùng email (DUPLICATE_REGISTRATION). Origin lạ/thiếu403; app role không UPDATE cột khác hoặc DELETE.
+
 ## E-02 — Đối chiếu tại cửa
 
 ### US-06 — Vào đúng không gian BTC được phân công

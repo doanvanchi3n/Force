@@ -1,3 +1,4 @@
+import type { CancelRegistrationInput } from "../contracts/owner-access";
 import { AppError } from "./registration";
 
 export function validRegistrationId(value: unknown): value is string {
@@ -12,4 +13,14 @@ export function parseOwnerAccess(input: unknown) {
     throw new AppError("VALIDATION", 422, "Kiểm tra lại mã truy cập riêng.", { accessCode: "Nhập đầy đủ mã truy cập riêng đã lưu khi đăng ký." });
   }
   return { registrationId, accessSecret };
+}
+export function parseCancel(input: unknown): CancelRegistrationInput {
+  const value = input && typeof input === "object" && !Array.isArray(input) ? input as Record<string, unknown> : null;
+  const version = value?.expectedVersion;
+  const key = value?.requestKey;
+  if (typeof version !== "number" || !Number.isSafeInteger(version) || version < 1 || version > 2_147_483_647
+    || typeof key !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) {
+    throw new AppError("VALIDATION", 422, "Lượt hủy không hợp lệ. Hãy đọc lại trạng thái rồi thử lại.");
+  }
+  return { expectedVersion: version, requestKey: key.toLowerCase() };
 }
