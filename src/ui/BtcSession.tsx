@@ -104,8 +104,19 @@ function FailureNotice({ failure }: { failure: Failure }) {
   </div>;
 }
 function eventTime(event: BtcEvent) {
-  const format = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
-  return `${format.format(new Date(event.startsAt))} – ${format.format(new Date(event.endsAt))}`;
+  const day = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: event.timezone });
+  const time = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: event.timezone });
+  const start = new Date(event.startsAt), end = new Date(event.endsAt);
+  const sameDay = day.format(start) === day.format(end);
+  const text = `${day.format(start)} · ${time.format(start)}–${sameDay ? time.format(end) : `${time.format(end)} ${day.format(end)}`}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+function isPast(event: BtcEvent) { return Date.parse(event.endsAt) < Date.now(); }
+/** Sắp diễn ra lên trước (gần nhất trước), đã diễn ra xuống sau (mới nhất trước). */
+function ordered(events: BtcEvent[]) {
+  const upcoming = events.filter((event) => !isPast(event)).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const past = events.filter(isPast).sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
+  return [...upcoming, ...past];
 }
 function eventDay(event: BtcEvent) {
   const parts = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "short", timeZone: event.timezone }).formatToParts(new Date(event.startsAt));
@@ -167,14 +178,14 @@ export function BtcEventListView() {
         <p>{data.principal.role === "admin" ? "Bạn thấy mọi sự kiện với đủ quyền. Chọn một sự kiện để xem tổng quan." : "Bạn chỉ thấy sự kiện đã được phân công. Chọn một sự kiện để xem tổng quan."}</p>
       </section>
       {data.events.length === 0
-        ? <div className="btc-empty"><h2>Chưa được phân công sự kiện</h2><p>Tài khoản này chưa có sự kiện nào. Liên hệ người phụ trách để được phân công.</p></div>
+        ? <div className="btc-empty"><h2>Chưa được phân công sự kiện</h2><p>Tài khoản này chưa có sự kiện nào. Liên hệ quản trị viên để được phân công.</p></div>
         : <><h2 className="btc-section-title">Sự kiện <span>{data.events.length}</span></h2>
-          <ul className="btc-event-grid">{data.events.map((event) => { const date = eventDay(event); return <li key={event.eventCode} className="btc-event-card">
+          <ul className="btc-event-grid">{ordered(data.events).map((event) => { const date = eventDay(event); return <li key={event.eventCode} className={`btc-event-card${isPast(event) ? " past" : ""}`}>
             <div className="btc-date" aria-hidden="true"><strong>{date.day}</strong><span>{date.month}</span></div>
             <div className="btc-event-body">
               <h3><Link href={`/btc/events/${event.eventCode}`}>{event.name}</Link></h3>
               <p className="btc-event-meta">{eventTime(event)}</p><p className="btc-event-meta">{event.location}</p>
-              <p className="btc-event-perm">{event.permissions.length === BTC_PERMISSIONS.length ? "Đủ quyền" : event.permissions.map((item) => permissionLabels[item]).join(" · ")}</p>
+              {isPast(event) && <span className="btc-past-tag">Đã diễn ra</span>}<p className="btc-event-perm">{event.permissions.length === BTC_PERMISSIONS.length ? "Đủ quyền" : event.permissions.map((item) => permissionLabels[item]).join(" · ")}</p>
             </div>
             <span className="btc-card-arrow" aria-hidden="true">→</span>
           </li>; })}</ul></>}
@@ -194,7 +205,7 @@ export function BtcWorkspaceView({ eventCode }: { eventCode: string }) {
   const accept = useCallback((value: unknown): value is BtcWorkspace => isWorkspace(value, eventCode), [eventCode]);
   const { data, failure, busy, leaving, reload, logout } = useBtcResource(`/api/btc/events/${encodeURIComponent(eventCode)}`, accept);
   const can = (permission: BtcPermission) => !!data?.event.permissions.includes(permission);
-  const nav: NavItem[] = [{ label: "Tổng quan", icon: "◎", href: `/btc/events/${eventCode}`, current: true }, { label: "Danh sách", icon: "☰", story: "US-07" }, { label: "Check-in", icon: "✓", story: "US-08" }, { label: "Báo cáo", icon: "▤", story: "US-10" }];
+  const nav: NavItem[] = [{ label: "Tổng quan", icon: "◎", href: `/btc/events/${eventCode}`, current: true }, { label: "Danh sách", icon: "☰", story: "Sắp có" }, { label: "Check-in", icon: "✓", story: "Sắp có" }, { label: "Báo cáo", icon: "▤", story: "Sắp có" }];
   return <BtcShell principal={data?.principal} event={data?.event} nav={nav} crumbs={[{ label: "Sự kiện", href: "/btc" }, { label: data?.event.name ?? "Tổng quan" }]} busy={busy} onReload={data ? () => void reload() : undefined} onLogout={data ? () => void logout() : undefined}>
     {!data && !failure && <Checking leaving={leaving} text="Đang xác minh phiên và quyền với sự kiện này…" />}
     {failure && <FailureNotice failure={failure} />}
@@ -203,16 +214,17 @@ export function BtcWorkspaceView({ eventCode }: { eventCode: string }) {
         <p className="eyebrow">Tổng quan sự kiện</p><PageHeading>{data.event.name}</PageHeading>
         <p className="btc-hero-meta"><span>{eventTime(data.event)} · {data.event.timezone}</span><span>{data.event.location}</span></p>
       </section>
-      {can("report") ? <StatCards eventCode={eventCode} /> : <p className="btc-stat-note">Số liệu tổng quan cần quyền <strong>Xem báo cáo</strong>. Liên hệ người phụ trách nếu bạn cần.</p>}
+      {can("report") ? <StatCards eventCode={eventCode} /> : <p className="btc-stat-note">Số liệu tổng quan cần quyền <strong>Xem báo cáo</strong>. Liên hệ quản trị viên nếu bạn cần.</p>}
       <div className="btc-bento">
         <section className="btc-card btc-next" aria-labelledby="btc-next-title">
           <p className="btc-card-label">Đón tiếp tại cửa</p><h2 id="btc-next-title">Danh sách người tham dự</h2>
-          <p>Tìm theo tên, email hoặc mã đăng ký, lọc theo trạng thái và ghi nhận tham dự sẽ nằm ở đây.</p>
-          <ul className="btc-roadmap"><li><span>US-07</span>Tìm và lọc người tham dự</li><li><span>US-08</span>Check-in một lần{can("check_in") ? "" : " · bạn chưa có quyền"}</li><li><span>US-09</span>Hoàn tác có lý do{can("undo_check_in") ? "" : " · bạn chưa có quyền"}</li></ul>
+          <p>Tìm người tham dự theo tên, email hoặc mã đăng ký, đối chiếu thông tin và ghi nhận tham dự ngay tại cửa.</p>
+          <ul className="btc-roadmap"><li><span>1</span>Tìm và lọc theo trạng thái</li><li><span>2</span>Đối chiếu rồi ghi nhận tham dự{can("check_in") ? "" : " · bạn chưa có quyền"}</li><li><span>3</span>Hoàn tác khi ghi nhận nhầm, kèm lý do{can("undo_check_in") ? "" : " · bạn chưa có quyền"}</li></ul>
+          <button className="button primary" disabled title="Sắp có">Mở danh sách người tham dự</button>
         </section>
         <section className="btc-card accent" aria-labelledby="btc-perm-title">
           <p className="btc-card-label">Tài khoản</p><h2 id="btc-perm-title">Quyền của bạn</h2><PermissionGrid permissions={data.event.permissions} />
-          <p className="helper">Máy chủ kiểm quyền ở từng thao tác, không dựa vào nút hiển thị.</p>
+          <p className="helper">Quyền do quản trị viên cấp riêng cho từng sự kiện.</p>
         </section>
       </div>
     </>}

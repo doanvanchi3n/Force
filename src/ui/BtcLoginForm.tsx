@@ -13,7 +13,7 @@ async function requestBtcSession(accessCode: string) {
     const response = await fetch("/api/btc/session", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessCode }), signal: controller.signal });
     const body = await response.json();
     if (response.status === 429) throw new AppError("RATE_LIMITED", 429, "Đã đạt giới hạn thử đăng nhập. Hãy chờ rồi thử lại.", undefined, Math.min(60, Math.max(1, Number(response.headers.get("retry-after")) || 60)));
-    if (response.status === 401 || response.status === 422) throw new AppError("NOT_AUTHENTICATED", response.status, "Chưa đăng nhập được. Kiểm tra mã BTC được cấp hoặc liên hệ người phụ trách bản thử.");
+    if (response.status === 401 || response.status === 422) throw new AppError("NOT_AUTHENTICATED", response.status, "Chưa đăng nhập được. Kiểm tra mã BTC được cấp hoặc liên hệ quản trị viên.");
     if (!response.ok) throw new Error("Unavailable");
     if (body?.data?.authenticated !== true || typeof body.requestId !== "string") throw new Error("Invalid login");
   } finally { window.clearTimeout(timeout); }
@@ -64,17 +64,17 @@ export function BtcLoginForm() {
         <p className="btc-sidebar-tag">Ban tổ chức</p>
         <h2 id="btc-intro-title">Đón đúng người,<br />ghi nhận đúng sự kiện.</h2>
         <ul className="btc-login-points">
-          <li><strong>Một nơi cho mọi sự kiện</strong>Quản trị thấy mọi sự kiện; thành viên thấy sự kiện được phân công.</li>
-          <li><strong>Phiên 8 giờ</strong>Hết hạn hoặc đăng xuất là phải nhập lại mã.</li>
-          <li><strong>Kiểm tại máy chủ</strong>Đổi đường dẫn sang sự kiện khác cũng bị chặn.</li>
+          <li><strong>Một nơi cho mọi sự kiện</strong>Theo dõi số đăng ký và người tham dự của từng sự kiện CLB.</li>
+          <li><strong>Đón tiếp nhanh tại cửa</strong>Tra cứu, đối chiếu và ghi nhận tham dự trên cùng một màn hình.</li>
+          <li><strong>Bảo mật theo sự kiện</strong>Mỗi tài khoản chỉ thao tác trên đúng sự kiện được giao.</li>
         </ul>
       </div>
-      <p className="btc-login-foot">Bản phát triển · Chỉ dữ liệu hư cấu</p>
+      <p className="btc-login-foot">© 2026 Force · Nền tảng sự kiện CLB</p>
     </section>
     <section className="btc-login-panel">
       <div className="btc-login-form">
         <PageHeading>Đăng nhập BTC</PageHeading>
-        <p id="btc-login-help" className="btc-login-lead">Nhập mã BTC do người phụ trách cấp để vào không gian quản lý sự kiện.</p>
+        <p id="btc-login-help" className="btc-login-lead">Nhập mã truy cập do quản trị viên cấp để vào không gian quản lý sự kiện.</p>
         {notice && !message && <div className="notice info" role="status"><h2>{notice === "logged_out" ? "Đã đăng xuất" : "Cần đăng nhập BTC"}</h2><p>{notice === "logged_out" ? "Phiên BTC trên trình duyệt này đã được thu hồi." : "Phiên BTC chưa có, đã hết hạn hoặc đã bị thu hồi. Đăng nhập lại để tiếp tục."}</p></div>}
         <form noValidate aria-describedby="btc-login-help" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
           {message && <div ref={summary} role="alert" tabIndex={-1} className="notice danger" aria-labelledby="btc-login-error-title"><h2 id="btc-login-error-title">Chưa đăng nhập được</h2><p>{message}</p>{fieldError && <p><a href="#accessCode">{fieldError}</a></p>}</div>}

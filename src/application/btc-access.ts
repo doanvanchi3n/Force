@@ -26,7 +26,7 @@ export async function exchangeBtcAccess(store: BtcAccessStore, input: unknown, p
   const { principalId, accessSecret } = parseBtcAccess(input);
   const token = randomBytes(32).toString("hex");
   if (!await store.exchange(principalId, hashToken(accessSecret), hashToken(token), sessionHash(previousToken))) {
-    throw new AppError("NOT_AUTHENTICATED", 401, "Chưa đăng nhập được. Kiểm tra mã BTC được cấp hoặc liên hệ người phụ trách bản thử.");
+    throw new AppError("NOT_AUTHENTICATED", 401, "Chưa đăng nhập được. Kiểm tra mã BTC được cấp hoặc liên hệ quản trị viên.");
   }
   return token;
 }

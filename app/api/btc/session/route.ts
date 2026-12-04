@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   try {
     const secure = checkOwnerRequest(request, true);
     const retryAfter = btcLimiter.take();
-    if (retryAfter) throw new AppError("RATE_LIMITED", 429, "Đã đạt giới hạn thử đăng nhập của bản dev. Hãy chờ rồi thử lại.", undefined, retryAfter);
+    if (retryAfter) throw new AppError("RATE_LIMITED", 429, "Bạn đã thử đăng nhập quá nhiều lần. Hãy chờ rồi thử lại.", undefined, retryAfter);
     const token = await exchangeBtcAccess(btcStore, await readJson(request), btcToken(request));
     const response = Response.json({ data: { authenticated: true }, requestId }, { headers: noStore });
     setBtcCookie(response, token, secure);

@@ -56,6 +56,12 @@ npm run db:btc:grant -- --name "BTC trực cửa" --events force-dev --permissio
 
 Đăng nhập tại `/btc/login` → `/btc` chọn sự kiện → Tổng quan. Không commit hoặc chia sẻ mã công khai.
 
+Nạp dữ liệu trình bày cho DB dev (D-11): đổi nội dung `force-dev`, thêm hai sự kiện CLB và khoảng 100 lượt đăng ký mẫu với email `@example.com`; chạy lại không tạo trùng, script từ chối DB test:
+
+```bash
+npm run db:demo
+```
+
 ## Kiểm thử
 
 Tạo `.env.test` riêng từ mẫu đã theo dõi; `.env.local`/`.env.test` thật được gitignore:
