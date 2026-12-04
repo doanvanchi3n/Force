@@ -26,7 +26,7 @@ Chiều gọi: UI/transport → application → domain và cổng. Infrastructur
 
 - **Event:** dữ liệu công khai và cấu hình nhận đăng ký; US-01. Chưa có quản trị/tạo sự kiện.
 - **Registration:** nơi duy nhất giữ danh tính trong sự kiện, state/version và mọi chuyển trạng thái; US-02…05/08/09. Attendance thao tác cùng Registration qua use case, không có danh sách hoặc trạng thái độc lập.
-- **Identity/EventMembership/OwnerAccess:** principal tin cậy, scope một sự kiện hoặc một hồ sơ, quyền read/check_in/undo_check_in/report/export; US-03/04/06. OwnerAccess đã có exchange/query/logout và bảng phiên tối thiểu cho US-03/04 dev theo D-08; auth BTC/membership vẫn chờ OQ.
+- **Identity/EventMembership/OwnerAccess:** principal tin cậy, scope một sự kiện hoặc một hồ sơ, quyền read/check_in/undo_check_in/report/export; US-03/04/06. OwnerAccess đã có exchange/query/logout và bảng phiên tối thiểu cho US-03/04 dev theo D-08; BtcAccess (principal/membership/phiên, guard `authorizeBtcRequest`) cho US-06 dev theo D-09, auth BTC thật vẫn chờ OQ-02/07.
 - **Reporting:** chỉ đọc Registration; tính tổng hợp và tạo snapshot export; US-10/11. Không mutation để sửa số báo cáo.
 - **Audit/CommandReceipt:** cùng transaction với mutation đầu tiên từ US-02; không là dịch vụ/queue riêng. Scope, fingerprint và replay tại [[docs/02-architecture/data-and-api-contracts|Data/API]].
 

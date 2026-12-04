@@ -42,6 +42,20 @@ docker compose exec db psql -U force_admin -d force_dev -c "UPDATE events SET ac
 
 Đổi `false` thành `true` để mở lại. App role không có quyền đổi cờ. Một kết quả đã commit vẫn được replay bằng cùng key/secret dù sau đó đóng nhận.
 
+Cấp mã BTC hư cấu (US-06, D-09/D-10); mã chỉ in một lần, DB giữ hash. Quản trị BTC thấy mọi sự kiện với đủ quyền:
+
+```bash
+npm run db:btc:grant -- --name "Quản trị thử" --role admin
+```
+
+Thành viên BTC chỉ thấy sự kiện được gán, quyền luôn gồm `read`:
+
+```bash
+npm run db:btc:grant -- --name "BTC trực cửa" --events force-dev --permissions read,check_in
+```
+
+Đăng nhập tại `/btc/login` → `/btc` chọn sự kiện → Tổng quan. Không commit hoặc chia sẻ mã công khai.
+
 ## Kiểm thử
 
 Tạo `.env.test` riêng từ mẫu đã theo dõi; `.env.local`/`.env.test` thật được gitignore:

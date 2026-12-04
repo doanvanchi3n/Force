@@ -33,5 +33,11 @@ try {
   await db.query("GRANT SELECT ON owner_sessions TO force_app");
   await db.query("GRANT INSERT (token_hash, registration_id) ON owner_sessions TO force_app");
   await db.query("GRANT UPDATE (revoked_at) ON owner_sessions TO force_app");
+  // BTC: principal/membership chỉ do script admin cấp; app chỉ đọc và mở/thu hồi phiên.
+  await db.query("REVOKE ALL ON btc_principals, event_memberships, btc_sessions FROM force_app");
+  await db.query("GRANT SELECT (id, display_name, role, access_secret_hash, disabled_at) ON btc_principals TO force_app");
+  await db.query("GRANT SELECT ON event_memberships, btc_sessions TO force_app");
+  await db.query("GRANT INSERT (token_hash, principal_id) ON btc_sessions TO force_app");
+  await db.query("GRANT UPDATE (revoked_at) ON btc_sessions TO force_app");
   console.log("Migration và quyền app role đã sẵn sàng.");
 } finally { await db.end(); }

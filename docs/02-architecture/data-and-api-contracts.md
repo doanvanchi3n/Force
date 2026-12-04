@@ -36,6 +36,17 @@ Quyết định D-08 ngày02/12/2026 chọn mã riêng `<registrationId>.<access
 
 Browser giữ bản handoff trong tab trước bỏ pending create; reload khôi phục handoff. Người dùng xem/sao chép mã, xác nhận đã lưu ngoài tab; chỉ sau exchange thành công mới bỏ bản mã trong tab và sang S03. Clipboard lỗi có hướng sao chép thủ công, xác nhận không là chứng cứ đã lưu ngoài tab. Mất phản hồi/DB503/429 giữ mã và không báo mở quyền xong. S03 bỏ nội dung riêng khi tải lại/mất quyền, yêu cầu mã riêng khi401. S04 không phục hồi mã bằng email/MSSV/mã đối chiếu; mất mã chưa cấp lại. Đây là giới hạn dev, OQ-06 cho pilot vẫn mở.
 
+## Transport quyền BTC US-06 · chỉ core dev
+
+Quyết định D-09 ngày04/12/2026 chọn adapter dev: mã BTC `<principalId>.<secret>` cùng định dạng/giới hạn với mã riêng D-08, do script admin `npm run db:btc:grant` cấp và in một lần; DB chỉ giữ SHA-256. Không có mật khẩu, đăng ký tài khoản hay cấp lại mã. OQ-02/07 vẫn mở; pilot phải thay adapter, không kế thừa mã dev.
+
+- D-10 ngày04/12/2026: hai vai trò. `admin` (quản trị BTC, dự kiến 1–2 tài khoản) thấy mọi event, kể cả event thêm sau, với đủ năm quyền; `member` (thành viên BTC) chỉ event có membership. Vai trò đọc từ DB theo phiên, không từ client.
+- Bảng `btc_principals` (display_name, role admin/member, access_secret_hash, disabled_at), `event_memberships` (PK principal+event; permissions không rỗng, bắt buộc `read`, chỉ read/check_in/undo_check_in/report/export) và `btc_sessions` (token_hash, principal, hạn mặc định8 giờ, revoked_at) ở migration005; 004 chừa cho US-05. App role chỉ SELECT principal (không created_at)/membership/phiên, INSERT token_hash+principal_id và UPDATE revoked_at; không tự cấp hoặc sửa quyền.
+- `POST /api/btc/session` `{ accessCode }`: Origin+Host như owner, body8192 byte, cap30/phút toàn tiến trình dev. Sai định dạng422 `VALIDATION`; sai mã/principal bị khóa401; thành công200 `{ data: { authenticated: true } }`, cookie `force_btc` cùng thuộc tính `force_owner`. Đăng nhập mới thu hồi phiên BTC trước trên trình duyệt trong cùng transaction; thất bại không đụng phiên cũ.
+- `DELETE /api/btc/session`: thu hồi phiên hiện tại, hết hạn cookie,200 `{ data: { authenticated: false } }`.
+- `GET /api/btc/events`: phiên hợp lệ → `{ principal: { displayName, role }, events: [{ eventCode, name, startsAt, endsAt, timezone, location, permissions }] }` admin thấy mọi event, member chỉ event có membership. `GET /api/btc/events/{eventCode}` cần `read` → `{ principal, event }`. `GET /api/btc/events/{eventCode}/summary` cần `report` → `{ total, registered, checked, cancelled }` đếm Registration hiện tại của event; US-10 mở rộng báo cáo/xuất trên cùng guard.
+- Guard dùng chung `authorizeBtcRequest(request, eventCode, permission, mutation)` cho US-07…11: Origin/Host → phiên → membership đúng event và quyền, trước mọi truy vấn dữ liệu. Thiếu/sai/hết hạn/thu hồi phiên401 `NOT_AUTHENTICATED`; event khác, không tồn tại hoặc thiếu quyền cùng403 `FORBIDDEN`, không lộ event tồn tại. Receipt BTC dùng principalId từ guard, không từ body.
+
 ## Thực thể và ràng buộc đề xuất
 
 | Entity | Trường/trách nhiệm tối thiểu | Quan hệ/ràng buộc | Tạo khi |
@@ -43,7 +54,7 @@ Browser giữ bản handoff trong tab trước bỏ pending create; reload khôi
 | Event | id, publicCode, name/description, startsAt/endsAt, timezone, location, nhận đăng ký | Một Event có nhiều Registration và EventMembership; thông tin công khai không kèm danh sách | US-01, cấu hình trước |
 | Registration | id, eventId, displayCode, name, normalizedEmail, accessSecretHash, status, version, createdAt, checkedAt hiện tại | FK Event; unique `(event_id, normalized_email)` **gồm cancelled** và `(event_id, display_code)`; status chỉ ba giá trị | US-02 |
 | CommandReceipt | Scope event/principal/command, requestKey, payload fingerprint, result ID/snapshot | Unique scope + key; cùng transaction với mutation, giữ kết quả lần đầu để đối soát | US-02, dùng lại cho các mutation |
-| EventMembership | principalId từ adapter auth, eventId, tập quyền | Principal + event xác định read/check_in/undo_check_in/report/export; không tin role/event từ client | US-06 |
+| EventMembership | principalId từ adapter auth, eventId, tập quyền | Principal + event xác định read/check_in/undo_check_in/report/export; không tin role/event từ client. Dev: `event_memberships` theo D-09 | US-06 |
 | AuditEntry | eventId, registrationId, actorId, action, trạng thái trước/sau, timestamp, requestId, reason khi undo | FK hồ sơ/sự kiện; nhiều entry mỗi hồ sơ; không cascade xóa lịch sử cho tiện | Từ create US-02, mở rộng US-05/08/09 |
 
 Core dev US-01/02 đã dùng ID DB `bigint identity`, timestamp `timestamptz`, state có constraint và index theo migration ở trên. API serialize ID thành **chuỗi** để không mất chính xác số nguyên JavaScript. Phần membership và mutation story sau còn là đề xuất; khóa chi tiết trước khi mở rộng schema.

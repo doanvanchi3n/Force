@@ -39,10 +39,15 @@ export async function readJson(request: Request) {
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown; }
   catch { throw new AppError("VALIDATION", 422, "Thông tin không hợp lệ."); }
 }
-export function ownerToken(request: Request) {
-  const values = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim()).filter((part) => part.startsWith("force_owner="));
-  return values.length === 1 ? values[0].slice("force_owner=".length) : null;
+type SessionCookie = "force_owner" | "force_btc";
+export function sessionToken(request: Request, name: SessionCookie) {
+  const values = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim()).filter((part) => part.startsWith(`${name}=`));
+  return values.length === 1 ? values[0].slice(name.length + 1) : null;
 }
-export function setOwnerCookie(response: Response, token: string, secure: boolean) {
-  response.headers.set("Set-Cookie", `force_owner=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${token ? 28_800 : 0}${secure ? "; Secure" : ""}`);
+export function setSessionCookie(response: Response, name: SessionCookie, token: string, secure: boolean) {
+  response.headers.set("Set-Cookie", `${name}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${token ? 28_800 : 0}${secure ? "; Secure" : ""}`);
 }
+export const ownerToken = (request: Request) => sessionToken(request, "force_owner");
+export const setOwnerCookie = (response: Response, token: string, secure: boolean) => setSessionCookie(response, "force_owner", token, secure);
+export const btcToken = (request: Request) => sessionToken(request, "force_btc");
+export const setBtcCookie = (response: Response, token: string, secure: boolean) => setSessionCookie(response, "force_btc", token, secure);

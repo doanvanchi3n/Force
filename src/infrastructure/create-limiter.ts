@@ -13,3 +13,4 @@ export function fixedWindowLimiter(limit = 120, windowMs = 60_000) {
 }
 export const createLimiter = fixedWindowLimiter();
 export const ownerLimiter = fixedWindowLimiter(30);
+export const btcLimiter = fixedWindowLimiter(30);

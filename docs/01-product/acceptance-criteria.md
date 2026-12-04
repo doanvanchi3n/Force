@@ -106,6 +106,14 @@ Là BTC, tôi muốn đăng nhập và chỉ vào sự kiện mình được ph�
 - **AC-06.2:** Cho trước chưa đăng nhập/phiên hết hạn, khi đọc danh sách hoặc gọi endpoint ghi/xuất trực tiếp, thì từ chối hoặc dẫn đăng nhập, không lộ dữ liệu; không gửi thao tác đang chờ tự động sau đổi người đăng nhập.
 - **AC-06.3:** Cho trước BTC chỉ có quyền sự kiện A, khi thay event ID sang B, thì mọi đọc/ghi/preview/export B bị từ chối. Đổi vai trò ở toolbar demo không được tính là đăng nhập.
 
+**Bằng chứng core dev US-06 ngày04/12/2026 — theo D-09, dữ liệu hư cấu; chưa nghiệm thu client hoặc merge, OQ-02/07 vẫn mở:**
+
+[Unit BTC](../../tests/unit/btc-access.test.ts)7 ca kiểm mã/quyền/guard/số liệu; [PostgreSQL/API BTC](../../tests/integration/btc-access.test.ts)11 ca kiểm phiên, quản trị/thành viên, membership, số liệu, privilege app role và script cấp mã; [E2E BTC](../../tests/e2e/btc-access.spec.ts)5 ca trên production server. Hồi quy cùng lần: unit67, integration44, E2E37 đều qua.
+
+- AC-06.1: mã BTC đổi thành cookie `force_btc` 8 giờ; `GET /api/btc/events` trả mọi event cho quản trị BTC (D-10) và chỉ event có membership cho thành viên, kèm quyền; workspace event cần `read`, số liệu tổng quan cần `report`. Không trả principalId/hash/token.
+- AC-06.2: không cookie, cookie sai/trùng, hết hạn, đã đăng xuất hoặc principal bị khóa đều401 trước khi đọc membership; UI bỏ dữ liệu, dẫn tới `/btc/login`, không tự gửi lại thao tác.
+- AC-06.3: với thành viên BTC, guard `authorizeBtcRequest` kiểm phiên rồi membership của đúng eventCode và từng quyền read/check_in/undo_check_in/report/export; event khác, event không tồn tại và thiếu quyền cùng403 một thông điệp. Core dev không có toolbar đổi vai trò.
+
 ### US-07 — Tìm đúng người trước khi ghi nhận
 
 Là BTC, tôi muốn tìm và lọc đăng ký theo trạng thái để đối chiếu người đang đến bàn.
