@@ -146,7 +146,7 @@ test("S03 focus khi DELETE logout đang chờ không đọc lại hoặc hiện 
   let reads = 0;
   await page.route("**/api/events/force-dev/registration", async (route) => {
     reads++;
-    await route.fulfill({ json: { data: { registrationId: "7", displayCode: "FORCE-007", eventCode: "force-dev", status: "registered", createdAt: "2026-12-02T00:00:00.000Z", checkedAt: null }, requestId: "fixture" } });
+    await route.fulfill({ json: { data: { registrationId: "7", displayCode: "FORCE-007", eventCode: "force-dev", status: "registered", version: 1, createdAt: "2026-12-02T00:00:00.000Z", checkedAt: null }, requestId: "fixture" } });
   });
   let release!: () => void; let pendingLogout = false;
   const held = new Promise<void>((resolve) => { release = resolve; });
@@ -182,7 +182,7 @@ test("S03 focus khi DELETE logout đang chờ không đọc lại hoặc hiện 
   expect(reads).toBe(before);
 });
 test("S03 logout lỗi vẫn cho thử lại và chỉ báo thu hồi sau DELETE thành công", async ({ page }) => {
-  await page.route("**/api/events/force-dev/registration", (route) => route.fulfill({ json: { data: { registrationId: "7", displayCode: "FORCE-007", eventCode: "force-dev", status: "registered", createdAt: "2026-12-02T00:00:00.000Z", checkedAt: null }, requestId: "fixture" } }));
+  await page.route("**/api/events/force-dev/registration", (route) => route.fulfill({ json: { data: { registrationId: "7", displayCode: "FORCE-007", eventCode: "force-dev", status: "registered", version: 1, createdAt: "2026-12-02T00:00:00.000Z", checkedAt: null }, requestId: "fixture" } }));
   let attempts = 0;
   await page.route("**/api/events/force-dev/owner-access", async (route) => {
     attempts++;

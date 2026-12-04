@@ -33,5 +33,7 @@ try {
   await db.query("GRANT SELECT ON owner_sessions TO force_app");
   await db.query("GRANT INSERT (token_hash, registration_id) ON owner_sessions TO force_app");
   await db.query("GRANT UPDATE (revoked_at) ON owner_sessions TO force_app");
+  // US-05: chỉ đổi trạng thái/phiên bản; không UPDATE cột khác hoặc DELETE hồ sơ.
+  await db.query("GRANT UPDATE (status, version) ON registrations TO force_app");
   console.log("Migration và quyền app role đã sẵn sàng.");
 } finally { await db.end(); }
