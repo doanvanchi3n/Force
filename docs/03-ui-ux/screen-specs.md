@@ -46,7 +46,7 @@ Sau create/replay, S02 bàn giao snapshot receipt và mã riêng gồm ID+secret
 
 S04 `/events/{eventCode}/lookup` là một cột cùng tên sự kiện, một trường password mã riêng (label/helper/error), ErrorSummary và hướng mất mã chưa cấp lại. Trống/sai định dạng có link focus trường; sai quyền thông điệp chung, giữ mã; đang xác minh không gửi lặp,429 khóa trong Retry-After. S01 có link “Tìm lại hồ sơ riêng” kể cả khi đóng nhận; S04 có link xem phiên hiện tại. Chỉ mở S03 sau response exchange hợp lệ.
 
-S03 `/events/{eventCode}/registration` tải GET có cookie và đọc lại sau reload/trở về tab. Hiện event, mã, badge3 state, thời điểm đăng ký và checkedAt nếu có; cancelled không dựng mốc hủy. Nội dung riêng bị bỏ khi tải lại và khi401, có link nhập lại mã riêng. Nút đọc lại/đăng xuất có loading/disabled; lỗi DB/mạng không giả trạng thái hoặc báo đăng xuất xong. Phiên8 giờ không gia hạn khi đọc, đăng xuất thu hồi; mã dùng lại đến reset DB dev. Chưa hủy/check-in/BTC/email/QR thật; không có cấp lại mã cũ.
+S03 `/events/{eventCode}/registration` tải GET có cookie và đọc lại sau reload/trở về tab. Hiện event, mã, badge3 state, thời điểm đăng ký và checkedAt nếu có; cancelled không dựng mốc hủy. Nội dung riêng bị bỏ khi tải lại và khi401, có link nhập lại mã riêng. Nút đọc lại/đăng xuất có loading/disabled; lỗi DB/mạng không giả trạng thái hoặc báo đăng xuất xong. Phiên8 giờ không gia hạn khi đọc, đăng xuất thu hồi; mã dùng lại đến reset DB dev. Chưa check-in/BTC/email/QR thật; không có cấp lại mã cũ. Hủy của chủ hồ sơ theo US-05 (dialog xác nhận, đối soát lượt chưa xác định) nằm trong spec US-05.
 
 ## Tương tác và microcopy chung
 

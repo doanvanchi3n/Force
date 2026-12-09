@@ -109,7 +109,7 @@ bằng `useWorkspace()`; gọi API bằng `useBtcResource(url, validator)` (401 
 quyền `read`). Đây là phần xem của AC-07.1/07.2 (D-13). US-07 còn thiếu AC-07.3 (chi tiết hồ sơ,
 chọn bằng bàn phím); US-08 thêm nút check-in vào cùng bảng thay vì làm bảng mới.
 
-**DB**: thêm migration mới `006_…sql` (004 đang chừa cho US-05), không sửa 005. Cấp quyền
+**DB**: thêm migration mới `006_…sql` (004 là hủy đăng ký US-05), không sửa 004–005. Cấp quyền
 cột cho `force_app` trong `scripts/migrate.mjs`, theo nguyên tắc chỉ cột cần thiết.
 
 ## 5. Test

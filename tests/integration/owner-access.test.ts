@@ -46,7 +46,7 @@ describe("US-03/04 quyền qua PostgreSQL và API trực tiếp", () => {
     expect(JSON.stringify(json)).not.toContain(first.token);
     const response = await GET(request("GET", undefined, first.token), context());
     expect(response.headers.get("cache-control")).toBe("no-store, private");
-    expect((await response.json()).data).toEqual({ registrationId: owner.registrationId, displayCode: owner.displayCode, eventCode: "force-dev", status: "registered", createdAt: owner.createdAt, checkedAt: null });
+    expect((await response.json()).data).toEqual({ registrationId: owner.registrationId, displayCode: owner.displayCode, eventCode: "force-dev", status: "registered", version: 1, createdAt: owner.createdAt, checkedAt: null });
     const sessions = (await admin.query("SELECT * FROM owner_sessions")).rows;
     expect(sessions[0].token_hash).toBe(hashToken(first.token));
     expect((sessions[0].expires_at - sessions[0].created_at) / 3_600_000).toBeCloseTo(8, 3);
