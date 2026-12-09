@@ -2,7 +2,7 @@
 title: Force — Checklist triển khai
 status: active
 namespace: force-core-2026-11-27
-updated: 2026-12-02
+updated: 2026-12-09
 tags: [force, tasks]
 ---
 
@@ -26,7 +26,7 @@ US-01/02 đã hiện thực, kiểm chứng và qua review kỹ thuật core dev
 
 ## E-02 — Đối chiếu tại cửa
 
-- [ ] **US-06 — Quyền BTC.** Dependency: US-02. Bề mặt login/phiên chưa dựng; BR-09/14; AD-4/6/8. OQ-02/07. Phạm vi: auth adapter/membership/guards và UX quyền. Pass: AC-06.1…3 qua API trực tiếp, phiên hết hạn/sai event; toolbar không là auth.
+- [ ] **US-06 — Quyền BTC.** Dependency: US-02. **Đã hiện thực core dev** trên `feat/us-06-btc-access-dev` (D-09…14, [hướng dẫn](btc-guide.md)); chờ review nhóm/merge nên chưa đánh dấu; BR-09/14; AD-4/6/8. OQ-02/07. Phạm vi: auth adapter/membership/guards và UX quyền. Pass: AC-06.1…3 qua API trực tiếp, phiên hết hạn/sai event; toolbar không là auth.
 - [ ] **US-07 — Tìm và lọc.** Dependency: US-06. S05/06; BR-09/11/14; AD-1/4/6. Phạm vi: list/search/filter và selected detail từ cùng Registration. Pass: AC-07.1…3, phân biệt empty/no match, giữ filter, chọn không check-in; DX-01/02/08 liên quan.
 - [ ] **US-08 — Check-in một lần.** Dependency: US-07. S06; BR-07/09/10/11; AD-1/2/3/4/6. OQ-07/09 trước cửa thật. Phạm vi: CheckIn/version/receipt/audit và xác nhận. Pass: AC-08.1…4, hai request và hủy cạnh tranh chỉ một thắng, timeout đối soát; không camera/offline từ DX-06/08.
 - [ ] **US-09 — Hoàn tác có dấu vết.** Dependency: US-08. S06/dialog; BR-08/09/10/11; AD-2/3/4. OQ-07. Phạm vi: UndoCheckIn/reason/audit, quyền riêng. Pass: AC-09.1…3, lý do 1–300, rollback khi audit lỗi, giữ lịch sử; DX-07/08.

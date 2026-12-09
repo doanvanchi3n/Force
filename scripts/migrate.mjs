@@ -29,10 +29,27 @@ try {
   await db.query("GRANT SELECT ON events, registrations, command_receipts TO force_app");
   await db.query("GRANT INSERT ON registrations, audit_entries, command_receipts TO force_app");
   await db.query("GRANT USAGE ON SEQUENCE registrations_id_seq, audit_entries_id_seq, command_receipts_id_seq TO force_app");
+  // D-14: Ban tổ chức tạo sự kiện qua app; app chỉ thêm, không sửa/xóa sự kiện hay đổi cờ nhận đăng ký sau khi tạo.
+  await db.query("GRANT INSERT (public_code, name, description, starts_at, ends_at, timezone, location, accepting_registrations) ON events TO force_app");
+  await db.query("GRANT USAGE ON SEQUENCE events_id_seq TO force_app");
   await db.query("REVOKE INSERT ON owner_sessions FROM force_app");
   await db.query("GRANT SELECT ON owner_sessions TO force_app");
   await db.query("GRANT INSERT (token_hash, registration_id) ON owner_sessions TO force_app");
   await db.query("GRANT UPDATE (revoked_at) ON owner_sessions TO force_app");
+  // BTC: quản trị thêm/sửa người dùng và phân công qua app; app không xóa người dùng, không đổi email/hạn phiên/mã.
+  await db.query("REVOKE ALL ON btc_principals, event_memberships, btc_login_codes, btc_sessions FROM force_app");
+  await db.query("GRANT SELECT (id, email, display_name, role, created_at, disabled_at) ON btc_principals TO force_app");
+  await db.query("GRANT INSERT (email, display_name, role) ON btc_principals TO force_app");
+  await db.query("GRANT UPDATE (display_name, role, disabled_at) ON btc_principals TO force_app");
+  await db.query("GRANT SELECT, DELETE ON event_memberships TO force_app");
+  await db.query("GRANT INSERT (principal_id, event_id, permissions) ON event_memberships TO force_app");
+  await db.query("GRANT UPDATE (permissions) ON event_memberships TO force_app");
+  await db.query("GRANT SELECT ON btc_login_codes, btc_sessions TO force_app");
+  await db.query("GRANT INSERT (principal_id, code_hash) ON btc_login_codes TO force_app");
+  await db.query("GRANT UPDATE (attempts, consumed_at) ON btc_login_codes TO force_app");
+  await db.query("GRANT INSERT (token_hash, principal_id) ON btc_sessions TO force_app");
+  await db.query("GRANT UPDATE (revoked_at) ON btc_sessions TO force_app");
+  await db.query("GRANT USAGE ON SEQUENCE btc_principals_id_seq, btc_login_codes_id_seq TO force_app");
   // US-05: chỉ đổi trạng thái/phiên bản; không UPDATE cột khác hoặc DELETE hồ sơ.
   await db.query("GRANT UPDATE (status, version) ON registrations TO force_app");
   console.log("Migration và quyền app role đã sẵn sàng.");

@@ -23,5 +23,9 @@ services:
       test: ["CMD-SHELL", "pg_isready -U force_admin -d force_test"]
       interval: 2s
       retries: 20
+  mail:
+    # Hộp thư thử cho OTP BTC: SMTP 1025, giao diện web http://127.0.0.1:8025; không gửi ra ngoài.
+    image: axllent/mailpit:v1.21
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
 volumes:
   force_dev:

@@ -15,6 +15,7 @@ Force là website hỗ trợ đăng ký và quản lý tham dự sự kiện CLB
 | --- | --- |
 | Bắt đầu một phiên | Trang này → [Pha hiện tại](05-execution/current-sprint-or-phase.md) → chọn đúng task |
 | Thành viên/AI tiếp quản | [Bàn giao và resume](05-execution/team-handoff.md) → [README môi trường](../README.md) |
+| Làm/demo khu Ban tổ chức (US-06…11) | [Hướng dẫn khu BTC](05-execution/btc-guide.md) |
 | Hiểu sản phẩm/phạm vi | [Tổng quan](01-product/overview.md); chỉ mở [Bằng chứng và truy vết](01-product/evidence-and-traceability.md) khi cần kiểm tra căn cứ |
 | Làm một story | [Story, AC và BR](01-product/acceptance-criteria.md): story + dependency; [Luồng](01-product/user-flows-and-screens.md); phần màn hình tương ứng trong [Screen specs](03-ui-ux/screen-specs.md) |
 | Backend/dữ liệu/quyền | [Data/API](02-architecture/data-and-api-contracts.md) + [Ranh giới module](02-architecture/module-boundaries.md) + [Bảo mật và DoD](04-engineering-rules/security-and-dod.md) |
