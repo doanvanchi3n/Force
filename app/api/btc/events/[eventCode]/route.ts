@@ -1,9 +1,10 @@
-import { authorizeBtcRequest } from "../../../../../src/infrastructure/btc-guard";
-import { handle } from "../../../../../src/infrastructure/http";
+import { getBtcWorkspace } from "../../../../../src/application/btc-access";
+import { btcStore } from "../../../../../src/infrastructure/btc-access";
+import { btcToken, checkOwnerRequest, handle } from "../../../../../src/infrastructure/http";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request, context: { params: Promise<{ eventCode: string }> }) {
   return handle(async () => {
-    const { principal, event } = await authorizeBtcRequest(request, (await context.params).eventCode, "read");
-    return { principal: { displayName: principal.displayName, role: principal.role }, event };
+    checkOwnerRequest(request);
+    return getBtcWorkspace(btcStore, btcToken(request), (await context.params).eventCode);
   });
 }

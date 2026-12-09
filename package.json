@@ -15,7 +15,7 @@
     "test:e2e": "node --env-file=.env.test node_modules/@playwright/test/cli.js test",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",
-    "db:btc:grant": "node --env-file=.env.local scripts/btc-grant.mjs",
+    "db:btc:admin": "node --env-file=.env.local scripts/btc-admin.mjs",
     "db:demo": "node --env-file=.env.local scripts/demo-seed.mjs",
     "db:test:setup": "node --env-file=.env.test scripts/migrate.mjs --test && node --env-file=.env.test scripts/seed.mjs --test"
   },

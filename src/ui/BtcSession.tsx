@@ -17,18 +17,22 @@ function isEvent(value: unknown): value is BtcEvent {
 }
 function hasPrincipal(value: Record<string, unknown>) {
   const principal = value.principal as Record<string, unknown> | undefined;
-  return typeof principal?.displayName === "string" && (principal.role === "admin" || principal.role === "member");
+  return typeof principal?.displayName === "string" && typeof principal.email === "string" && (principal.role === "admin" || principal.role === "member");
 }
 export function isEventList(value: unknown): value is BtcEventList {
   return !!value && typeof value === "object" && hasPrincipal(value as Record<string, unknown>) && Array.isArray((value as BtcEventList).events) && (value as BtcEventList).events.every(isEvent);
 }
-function isSummary(value: unknown): value is BtcSummary {
+export function isSummary(value: unknown): value is BtcSummary {
   if (!value || typeof value !== "object") return false;
   const row = value as Record<string, unknown>;
   return ["total", "registered", "checked", "cancelled"].every((key) => Number.isSafeInteger(row[key]) && (row[key] as number) >= 0);
 }
 export function isWorkspace(value: unknown, eventCode: string): value is BtcWorkspace {
-  return !!value && typeof value === "object" && hasPrincipal(value as Record<string, unknown>) && isEvent((value as BtcWorkspace).event) && (value as BtcWorkspace).event.eventCode === eventCode;
+  if (!value || typeof value !== "object" || !hasPrincipal(value as Record<string, unknown>)) return false;
+  const event: unknown = (value as Record<string, unknown>).event;
+  if (!isEvent(event) || event.eventCode !== eventCode) return false;
+  const detail = event as unknown as Record<string, unknown>;
+  return typeof detail.description === "string" && typeof detail.acceptingRegistrations === "boolean";
 }
 type Failure = "forbidden" | "unavailable" | "logout_failed";
 const failureText: Record<Failure, [string, string]> = {
@@ -41,7 +45,7 @@ const failureText: Record<Failure, [string, string]> = {
  * Đọc một tài nguyên BTC. 401 → bỏ dữ liệu và chuyển về đăng nhập; 403 → bỏ dữ liệu.
  * Không tự gửi lại thao tác nào sau khi phiên/principal đổi.
  */
-function useBtcResource<T>(url: string, accept: (value: unknown) => value is T) {
+export function useBtcResource<T>(url: string, accept: (value: unknown) => value is T, { keepOnError = false } = {}) {
   const router = useRouter();
   const [data, setData] = useState<T | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -68,9 +72,9 @@ function useBtcResource<T>(url: string, accept: (value: unknown) => value is T) 
       else if (response.status === 403) { setData(null); setFailure("forbidden"); }
       else if (!response.ok || !accept(body?.data)) throw new Error("Unavailable");
       else { setFailure(null); setData(body.data); }
-    } catch { if (current.current === controller) { setData(null); setFailure("unavailable"); } }
+    } catch { if (current.current === controller) { if (!keepOnError) setData(null); setFailure("unavailable"); } }
     finally { window.clearTimeout(timeout); if (current.current === controller) setBusy(false); }
-  }, [url, accept, leave]);
+  }, [url, accept, leave, keepOnError]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Đọc phiên cookie sau hydration; state đổi khi fetch hoàn tất.
     void load();
@@ -94,7 +98,7 @@ function useBtcResource<T>(url: string, accept: (value: unknown) => value is T) 
   }
   return { data, failure, busy, leaving, reload: load, logout };
 }
-function FailureNotice({ failure }: { failure: Failure }) {
+export function FailureNotice({ failure }: { failure: Failure }) {
   const summary = useRef<HTMLDivElement>(null);
   useEffect(() => { summary.current?.focus(); }, [failure]);
   const [title, text] = failureText[failure];
@@ -103,7 +107,7 @@ function FailureNotice({ failure }: { failure: Failure }) {
     {failure === "forbidden" && <p><Link className="button secondary" href="/btc">Về danh sách sự kiện</Link></p>}
   </div>;
 }
-function eventTime(event: BtcEvent) {
+export function eventTime(event: BtcEvent) {
   const day = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: event.timezone });
   const time = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: event.timezone });
   const start = new Date(event.startsAt), end = new Date(event.endsAt);
@@ -111,7 +115,7 @@ function eventTime(event: BtcEvent) {
   const text = `${day.format(start)} · ${time.format(start)}–${sameDay ? time.format(end) : `${time.format(end)} ${day.format(end)}`}`;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
-function isPast(event: BtcEvent) { return Date.parse(event.endsAt) < Date.now(); }
+export function isPast(event: BtcEvent) { return Date.parse(event.endsAt) < Date.now(); }
 /** Sắp diễn ra lên trước (gần nhất trước), đã diễn ra xuống sau (mới nhất trước). */
 function ordered(events: BtcEvent[]) {
   const upcoming = events.filter((event) => !isPast(event)).sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
@@ -122,29 +126,30 @@ function eventDay(event: BtcEvent) {
   const parts = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "short", timeZone: event.timezone }).formatToParts(new Date(event.startsAt));
   return { day: parts.find((part) => part.type === "day")?.value ?? "", month: parts.find((part) => part.type === "month")?.value ?? "" };
 }
-function initials(name: string) {
+export function initials(name: string) {
   return (name.match(/\p{L}+/gu) ?? []).filter((part) => part !== "BTC").slice(-2).map((part) => [...part][0]).join("").toUpperCase() || "BTC";
 }
-type NavItem = { label: string; icon: string; story?: string; href?: string; current?: boolean };
+export type NavItem = { label: string; icon: string; story?: string; href?: string; current?: boolean };
 type ShellProps = {
-  principal?: BtcPrincipal; event?: BtcEvent; nav?: NavItem[]; crumbs: { label: string; href?: string }[];
+  principal?: BtcPrincipal; event?: BtcEvent; nav?: NavItem[]; area?: "users"; crumbs: { label: string; href?: string }[];
   busy: boolean; onReload?: () => void; onLogout?: () => void; children: React.ReactNode;
 };
 /** Khung quản trị BTC: sidebar 224px trái (design system), nội dung riêng, không dính header công khai. */
-function BtcShell({ principal, event, nav, crumbs, busy, onReload, onLogout, children }: ShellProps) {
+export function BtcShell({ principal, event, nav, area, crumbs, busy, onReload, onLogout, children }: ShellProps) {
   return <div className="btc-app">
     <aside className="btc-sidebar">
       <Link className="btc-logo" href="/btc"><span className="btc-logo-mark" aria-hidden="true">f</span><span className="btc-logo-text">force<em>.</em></span></Link>
       <p className="btc-sidebar-tag">Ban tổ chức</p>
       <nav aria-label="Không gian BTC">
-        <ul><li><Link href="/btc" aria-current={!event ? "page" : undefined}><span className="btc-nav-icon" aria-hidden="true">▦</span>Sự kiện</Link></li></ul>
+        <ul><li><Link href="/btc" aria-current={!event && area !== "users" ? "page" : undefined}><span className="btc-nav-icon" aria-hidden="true">▦</span>Sự kiện</Link></li>
+          {principal?.role === "admin" && <li><Link href="/btc/users" aria-current={area === "users" ? "page" : undefined}><span className="btc-nav-icon" aria-hidden="true">◉</span>Người dùng</Link></li>}</ul>
         {event && nav && <><p className="btc-nav-group" title={event.name}>{event.name}</p><ul>{nav.map((item) => <li key={item.label}>{item.href
           ? <Link href={item.href} aria-current={item.current ? "page" : undefined}><span className="btc-nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</Link>
           : <span className="btc-nav-soon" aria-disabled="true"><span className="btc-nav-icon" aria-hidden="true">{item.icon}</span>{item.label}<small>{item.story}</small></span>}</li>)}</ul></>}
       </nav>
       {principal && <div className="btc-account">
         <span className="btc-avatar" aria-hidden="true">{initials(principal.displayName)}</span>
-        <span className="btc-account-name">{principal.displayName}<small>{principal.role === "admin" ? "Quản trị BTC" : "Thành viên BTC"}</small></span>
+        <span className="btc-account-name">{principal.displayName}<small>{principal.role === "admin" ? "Ban tổ chức" : "Cộng tác viên"}</small></span>
         {onLogout && <button className="btc-logout" onClick={onLogout} disabled={busy}>Đăng xuất</button>}
       </div>}
     </aside>
@@ -157,10 +162,10 @@ function BtcShell({ principal, event, nav, crumbs, busy, onReload, onLogout, chi
     </main>
   </div>;
 }
-function Checking({ leaving, text }: { leaving: boolean; text: string }) {
+export function Checking({ leaving, text }: { leaving: boolean; text: string }) {
   return <div className="btc-checking" role="status"><span className="btc-spinner" aria-hidden="true" />{leaving ? "Đang chuyển tới trang đăng nhập…" : text}</div>;
 }
-function PermissionGrid({ permissions }: { permissions: BtcPermission[] }) {
+export function PermissionGrid({ permissions }: { permissions: BtcPermission[] }) {
   return <ul className="btc-permissions" aria-label="Quyền được cấp">{BTC_PERMISSIONS.map((item) => {
     const granted = permissions.includes(item);
     return <li key={item} className={granted ? "granted" : "denied"}><span aria-hidden="true">{granted ? "✓" : "–"}</span>{permissionLabels[item]}<span className="visually-hidden">{granted ? ": được cấp" : ": chưa được cấp"}</span></li>;
@@ -172,61 +177,24 @@ export function BtcEventListView() {
     {!data && !failure && <Checking leaving={leaving} text="Đang xác minh phiên và quyền với máy chủ…" />}
     {failure && <FailureNotice failure={failure} />}
     {data && <>
-      <section className="btc-hero">
-        <p className="eyebrow">{data.principal.role === "admin" ? "Quản trị BTC" : "Thành viên BTC"}</p>
+      <section className="btc-hero btc-hero-row"><div>
+        <p className="eyebrow">{data.principal.role === "admin" ? "Ban tổ chức" : "Cộng tác viên"}</p>
         <PageHeading>Chào {data.principal.displayName}</PageHeading>
-        <p>{data.principal.role === "admin" ? "Bạn thấy mọi sự kiện với đủ quyền. Chọn một sự kiện để xem tổng quan." : "Bạn chỉ thấy sự kiện đã được phân công. Chọn một sự kiện để xem tổng quan."}</p>
+        <p>{data.principal.role === "admin" ? "Tạo sự kiện mới hoặc chọn một sự kiện để quản lý." : "Bạn chỉ thấy sự kiện được Ban tổ chức phân công. Chọn một sự kiện để bắt đầu."}</p></div>
+        {data.principal.role === "admin" && <Link className="button primary" href="/btc/events/new">+ Tạo sự kiện</Link>}
       </section>
       {data.events.length === 0
-        ? <div className="btc-empty"><h2>Chưa được phân công sự kiện</h2><p>Tài khoản này chưa có sự kiện nào. Liên hệ quản trị viên để được phân công.</p></div>
+        ? <div className="btc-empty"><h2>Chưa được phân công sự kiện</h2><p>{data.principal.role === "admin" ? "Bấm “+ Tạo sự kiện” để tạo sự kiện đầu tiên cho mọi người đăng ký." : "Tài khoản này chưa có sự kiện nào. Liên hệ Ban tổ chức để được phân công."}</p></div>
         : <><h2 className="btc-section-title">Sự kiện <span>{data.events.length}</span></h2>
           <ul className="btc-event-grid">{ordered(data.events).map((event) => { const date = eventDay(event); return <li key={event.eventCode} className={`btc-event-card${isPast(event) ? " past" : ""}`}>
             <div className="btc-date" aria-hidden="true"><strong>{date.day}</strong><span>{date.month}</span></div>
             <div className="btc-event-body">
               <h3><Link href={`/btc/events/${event.eventCode}`}>{event.name}</Link></h3>
               <p className="btc-event-meta">{eventTime(event)}</p><p className="btc-event-meta">{event.location}</p>
-              {isPast(event) && <span className="btc-past-tag">Đã diễn ra</span>}<p className="btc-event-perm">{event.permissions.length === BTC_PERMISSIONS.length ? "Đủ quyền" : event.permissions.map((item) => permissionLabels[item]).join(" · ")}</p>
+              {isPast(event) && <span className="btc-past-tag">Đã diễn ra</span>}
             </div>
             <span className="btc-card-arrow" aria-hidden="true">→</span>
           </li>; })}</ul></>}
-    </>}
-  </BtcShell>;
-}
-function StatCards({ eventCode }: { eventCode: string }) {
-  const accept = useCallback((value: unknown): value is BtcSummary => isSummary(value), []);
-  const { data, failure } = useBtcResource(`/api/btc/events/${encodeURIComponent(eventCode)}/summary`, accept);
-  const cards: [keyof BtcSummary, string, string][] = [["total", "Tổng bản ghi", "Gồm cả đăng ký đã hủy"], ["registered", "Đã đăng ký", "Đang chờ check-in"], ["checked", "Đã tham dự", "Đã ghi nhận check-in"], ["cancelled", "Đã hủy", "Không chờ check-in"]];
-  if (failure) return <p className="btc-stat-note" role="status">Chưa tải được số liệu. Bấm “Đọc lại” để thử lại; không hiển thị số cũ.</p>;
-  return <ul className="btc-stats" aria-label="Số liệu sự kiện" aria-busy={!data}>{cards.map(([key, label, hint]) => <li key={key} className={`btc-stat ${key}`}>
-    <span className="btc-stat-label">{label}</span><strong>{data ? data[key] : "…"}</strong><span className="btc-stat-hint">{hint}</span>
-  </li>)}</ul>;
-}
-export function BtcWorkspaceView({ eventCode }: { eventCode: string }) {
-  const accept = useCallback((value: unknown): value is BtcWorkspace => isWorkspace(value, eventCode), [eventCode]);
-  const { data, failure, busy, leaving, reload, logout } = useBtcResource(`/api/btc/events/${encodeURIComponent(eventCode)}`, accept);
-  const can = (permission: BtcPermission) => !!data?.event.permissions.includes(permission);
-  const nav: NavItem[] = [{ label: "Tổng quan", icon: "◎", href: `/btc/events/${eventCode}`, current: true }, { label: "Danh sách", icon: "☰", story: "Sắp có" }, { label: "Check-in", icon: "✓", story: "Sắp có" }, { label: "Báo cáo", icon: "▤", story: "Sắp có" }];
-  return <BtcShell principal={data?.principal} event={data?.event} nav={nav} crumbs={[{ label: "Sự kiện", href: "/btc" }, { label: data?.event.name ?? "Tổng quan" }]} busy={busy} onReload={data ? () => void reload() : undefined} onLogout={data ? () => void logout() : undefined}>
-    {!data && !failure && <Checking leaving={leaving} text="Đang xác minh phiên và quyền với sự kiện này…" />}
-    {failure && <FailureNotice failure={failure} />}
-    {data && <>
-      <section className="btc-hero">
-        <p className="eyebrow">Tổng quan sự kiện</p><PageHeading>{data.event.name}</PageHeading>
-        <p className="btc-hero-meta"><span>{eventTime(data.event)} · {data.event.timezone}</span><span>{data.event.location}</span></p>
-      </section>
-      {can("report") ? <StatCards eventCode={eventCode} /> : <p className="btc-stat-note">Số liệu tổng quan cần quyền <strong>Xem báo cáo</strong>. Liên hệ quản trị viên nếu bạn cần.</p>}
-      <div className="btc-bento">
-        <section className="btc-card btc-next" aria-labelledby="btc-next-title">
-          <p className="btc-card-label">Đón tiếp tại cửa</p><h2 id="btc-next-title">Danh sách người tham dự</h2>
-          <p>Tìm người tham dự theo tên, email hoặc mã đăng ký, đối chiếu thông tin và ghi nhận tham dự ngay tại cửa.</p>
-          <ul className="btc-roadmap"><li><span>1</span>Tìm và lọc theo trạng thái</li><li><span>2</span>Đối chiếu rồi ghi nhận tham dự{can("check_in") ? "" : " · bạn chưa có quyền"}</li><li><span>3</span>Hoàn tác khi ghi nhận nhầm, kèm lý do{can("undo_check_in") ? "" : " · bạn chưa có quyền"}</li></ul>
-          <button className="button primary" disabled title="Sắp có">Mở danh sách người tham dự</button>
-        </section>
-        <section className="btc-card accent" aria-labelledby="btc-perm-title">
-          <p className="btc-card-label">Tài khoản</p><h2 id="btc-perm-title">Quyền của bạn</h2><PermissionGrid permissions={data.event.permissions} />
-          <p className="helper">Quyền do quản trị viên cấp riêng cho từng sự kiện.</p>
-        </section>
-      </div>
     </>}
   </BtcShell>;
 }

@@ -1,13 +1,13 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-02
+updated: 2026-12-09
 tags: [force, execution]
 ---
 
 # Pha hiện tại
 
-**Core dev US-01…04 trên nhánh `feat/force-core-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap, xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie8 giờ→S03 đọc hiện tại/logout theo D-07/08. Đã review3 lớp và sửa các lỗi xác nhận được; kiểm chứng cuối ngày02/12/2026: lint/typecheck/build,60 unit,33 DB/API và32 E2E đều qua, không skip. Chưa nghiệm thu client hoặc merge. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
+**Core dev US-01…04 trên nhánh `feat/force-core-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Đã có bootstrap, xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie8 giờ→S03 đọc hiện tại/logout theo D-07/08. Đã review3 lớp và sửa các lỗi xác nhận được; kiểm chứng cuối ngày02/12/2026: lint/typecheck/build,60 unit,33 DB/API và32 E2E đều qua, không skip. Chưa nghiệm thu client hoặc merge. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. **US-06** (TV04, D-09…14) trên nhánh `feat/us-06-btc-access-dev`: đăng nhập email + OTP qua Mailpit, Ban tổ chức/Cộng tác viên theo sự kiện, quản lý người dùng, tạo sự kiện, tab Tổng quan/Người đăng ký/Ban tổ chức; chưa review nhóm/merge. [Hướng dẫn khu BTC](btc-guide.md) cho người làm US-07…11. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
 
 ## Ba mức công việc
 

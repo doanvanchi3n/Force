@@ -1,54 +1,120 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { authorizeBtc, exchangeBtcAccess, getBtcSummary, getBtcWorkspace, listBtcEvents, logoutBtc, type BtcAccessStore } from "../../src/application/btc-access";
+import { authorizeBtc, BTC_REGISTRATION_LIMIT, createBtcEvent, createBtcUser, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
 import { hashToken } from "../../src/application/owner-access";
 import type { BtcEvent } from "../../src/contracts/btc-access";
-import { isBtcPermission, parseBtcAccess } from "../../src/domain/btc-access";
+import { eventSlug, isBtcPermission, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
 
-const secret = "a".repeat(64);
 const token = "b".repeat(64);
+const adminToken = "c".repeat(64);
 const eventA: BtcEvent = { eventCode: "event-a", name: "A", startsAt: "2026-12-20T02:00:00.000Z", endsAt: "2026-12-20T04:00:00.000Z", timezone: "Asia/Ho_Chi_Minh", location: "Phòng A", permissions: ["read", "check_in"] };
+const member = { principalId: "7", displayName: "BTC Thử", email: "btc@example.com", role: "member" as const };
+const admin = { principalId: "1", displayName: "Quản trị", email: "admin@example.com", role: "admin" as const };
 function store(overrides: Partial<BtcAccessStore> = {}): BtcAccessStore {
   return {
-    exchange: vi.fn(async () => true),
-    principal: vi.fn(async (hash: string) => hash === hashToken(token) ? { principalId: "7", displayName: "BTC Thử", role: "member" as const } : null),
+    issueLoginCode: vi.fn(async () => ({ status: "issued" as const, displayName: "BTC Thử" })),
+    verifyLoginCode: vi.fn(async () => true),
+    principal: vi.fn(async (hash: string) => hash === hashToken(token) ? member : hash === hashToken(adminToken) ? admin : null),
     events: vi.fn(async () => [eventA]),
     event: vi.fn(async (_id: string, code: string) => code === "event-a" ? eventA : null),
     revoke: vi.fn(async () => undefined),
     summary: vi.fn(async () => ({ total: 3, registered: 1, checked: 1, cancelled: 1 })),
+    users: vi.fn(async () => []),
+    createUser: vi.fn(async () => "9"),
+    updateUser: vi.fn(async () => "ok" as const),
+    eventDetail: vi.fn(async () => ({ description: "Mô tả A", acceptingRegistrations: true })),
+    registrations: vi.fn(async () => ({ registrations: [], matched: 0, eventTotal: 0 })),
+    team: vi.fn(async () => []),
+    createEvent: vi.fn(async (slug: string) => slug),
     ...overrides,
   };
 }
-describe("US-06 parse mã BTC", () => {
-  it("nhận <id>.<64 hex>, trim, từ chối mọi biến thể khác bằng lỗi trường", () => {
-    expect(parseBtcAccess({ accessCode: ` 12.${secret} ` })).toEqual({ principalId: "12", accessSecret: secret });
-    for (const accessCode of ["", "12", `0.${secret}`, `12.${secret.toUpperCase()}`, `12.${secret}.x`, `12.${secret.slice(1)}`, `x.${secret}`, `${"9".repeat(20)}.${secret}`, 12])
-      expect(() => parseBtcAccess({ accessCode })).toThrowError(expect.objectContaining({ code: "VALIDATION", status: 422, fieldErrors: expect.objectContaining({ accessCode: expect.any(String) }) }));
-    for (const input of [null, [], "12." + secret]) expect(() => parseBtcAccess(input)).toThrow();
+const mailer = (): BtcMailer & { send: ReturnType<typeof vi.fn> } => ({ send: vi.fn(async () => undefined) });
+const otpOf = (principalId: string, code: string) => createHash("sha256").update(`force-btc-otp:${principalId}:${code}`).digest("hex");
+
+describe("US-06 parse email/OTP và người dùng BTC", () => {
+  it("email chuẩn hóa chữ thường, từ chối sai định dạng bằng lỗi trường email", () => {
+    expect(parseBtcEmail({ email: "  Ngan@Example.COM " })).toBe("ngan@example.com");
+    for (const email of ["", "ngan", "a@b", 12, null, `${"a".repeat(250)}@example.com`])
+      expect(() => parseBtcEmail({ email })).toThrowError(expect.objectContaining({ status: 422, fieldErrors: expect.objectContaining({ email: expect.any(String) }) }));
+    for (const input of [null, [], "ngan@example.com"]) expect(() => parseBtcEmail(input)).toThrow();
+  });
+  it("OTP đúng 6 chữ số, cho phép khoảng trắng khi dán", () => {
+    expect(parseBtcOtp({ email: "a@example.com", code: "123 456" })).toEqual({ email: "a@example.com", code: "123456" });
+    for (const code of ["", "12345", "1234567", "12345a", "１２３４５６", 123456, null])
+      expect(() => parseBtcOtp({ email: "a@example.com", code })).toThrowError(expect.objectContaining({ status: 422, fieldErrors: expect.objectContaining({ code: expect.any(String) }) }));
+    expect(() => parseBtcOtp({ email: "x", code: "123456" })).toThrowError(expect.objectContaining({ fieldErrors: expect.objectContaining({ email: expect.any(String) }) }));
   });
   it("chỉ năm quyền đã định nghĩa", () => {
     expect(["read", "check_in", "undo_check_in", "report", "export"].every(isBtcPermission)).toBe(true);
     for (const value of ["admin", "READ", "", null, "btc"]) expect(isBtcPermission(value)).toBe(false);
   });
+  it("người dùng: chuẩn hóa tên, luôn có read, sắp quyền theo thứ tự; quản trị bỏ phân công", () => {
+    expect(parseBtcUser({ email: "Minh@Example.com", displayName: "  Trần   Minh ", role: "member", memberships: [{ eventCode: "event-a", permissions: ["export", "check_in"] }] }))
+      .toEqual({ email: "minh@example.com", displayName: "Trần Minh", role: "member", memberships: [{ eventCode: "event-a", permissions: ["read", "check_in", "export"] }] });
+    expect(parseBtcUser({ email: "a@example.com", displayName: "Quản trị", role: "admin", memberships: [{ eventCode: "x", permissions: ["read"] }] }).memberships).toEqual([]);
+    const invalid = [
+      { email: "a@example.com", displayName: "A", role: "member", memberships: [] },
+      { email: "a@example.com", displayName: "An", role: "owner", memberships: [] },
+      { email: "a@example.com", displayName: "An", role: "member", memberships: [{ eventCode: "event-a", permissions: ["admin"] }] },
+      { email: "a@example.com", displayName: "An", role: "member", memberships: [{ eventCode: "event-a", permissions: [] }, { eventCode: "event-a", permissions: [] }] },
+      { email: "a@example.com", displayName: "An", role: "member", memberships: [{ eventCode: "Event A", permissions: [] }] },
+      { email: "a@example.com", displayName: "An", role: "member", memberships: "event-a" },
+      { email: "sai", displayName: "An", role: "member", memberships: [] },
+    ];
+    for (const input of invalid) expect(() => parseBtcUser(input)).toThrowError(expect.objectContaining({ code: "VALIDATION", status: 422 }));
+    expect(() => parseBtcUserUpdate({ displayName: "An", role: "member", memberships: [] })).toThrowError(expect.objectContaining({ fieldErrors: expect.objectContaining({ disabled: expect.any(String) }) }));
+    expect(parseBtcUserUpdate({ displayName: "An", role: "member", disabled: true, memberships: [], email: "doi@example.com" })).toEqual({ displayName: "An", role: "member", disabled: true, memberships: [] });
+  });
+});
+describe("US-06 OTP qua email", () => {
+  it("gửi mã 6 số qua mailer, store chỉ nhận hash gắn principal, không lưu mã thô", async () => {
+    let hashFor: ((id: string) => string) | undefined;
+    const s = store({ issueLoginCode: vi.fn(async (_email, fn) => { hashFor = fn; return { status: "issued" as const, displayName: "BTC <Thử>" }; }) });
+    const m = mailer();
+    expect(await requestBtcLoginCode(s, m, { email: "BTC@example.com" })).toEqual({ sent: true });
+    expect(s.issueLoginCode).toHaveBeenCalledWith("btc@example.com", expect.any(Function));
+    const message = m.send.mock.calls[0][0];
+    const code = message.subject.match(/(\d{6})$/)![1];
+    expect(message.to).toBe("btc@example.com");
+    expect(message.text).toContain(`${code.slice(0, 3)} ${code.slice(3)}`);
+    expect(message.html).toContain(code); expect(message.html).not.toContain("<Thử>");
+    expect(hashFor!("7")).toBe(otpOf("7", code)); expect(hashFor!("7")).not.toContain(code);
+  });
+  it("email lạ/bị khóa/đang chờ gửi lại → cùng kết quả, không gửi mail; mailer lỗi → 503", async () => {
+    for (const status of ["unknown", "cooldown"] as const) {
+      const m = mailer();
+      expect(await requestBtcLoginCode(store({ issueLoginCode: vi.fn(async () => ({ status })) }), m, { email: "x@example.com" })).toEqual({ sent: true });
+      expect(m.send).not.toHaveBeenCalled();
+    }
+    await expect(requestBtcLoginCode(store(), { send: vi.fn(async () => { throw new Error("smtp"); }) }, { email: "btc@example.com" })).rejects.toMatchObject({ status: 503 });
+    await expect(requestBtcLoginCode(store(), mailer(), { email: "sai" })).rejects.toMatchObject({ status: 422 });
+  });
+  it("xác minh: so hash theo principal, trả token 256 bit mới, thu hồi phiên trước; sai → 401", async () => {
+    let matches: ((id: string, hash: string) => boolean) | undefined;
+    const s = store({ verifyLoginCode: vi.fn(async (_email, fn) => { matches = fn; return true; }) });
+    const issued = await verifyBtcLoginCode(s, { email: "btc@example.com", code: "123456" }, token);
+    expect(issued).toMatch(/^[0-9a-f]{64}$/);
+    expect(s.verifyLoginCode).toHaveBeenCalledWith("btc@example.com", expect.any(Function), hashToken(issued), hashToken(token));
+    expect(matches!("7", otpOf("7", "123456"))).toBe(true);
+    expect(matches!("8", otpOf("7", "123456"))).toBe(false);
+    expect(matches!("7", otpOf("7", "654321"))).toBe(false);
+    await expect(verifyBtcLoginCode(store({ verifyLoginCode: vi.fn(async () => false) }), { email: "btc@example.com", code: "123456" }, null)).rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
+  });
 });
 describe("US-06 guard BTC", () => {
-  it("exchange chỉ gửi hash xuống store, trả token mới 256 bit, thất bại → 401", async () => {
-    const s = store();
-    const issued = await exchangeBtcAccess(s, { accessCode: `7.${secret}` }, token);
-    expect(issued).toMatch(/^[0-9a-f]{64}$/);
-    expect(s.exchange).toHaveBeenCalledWith("7", hashToken(secret), hashToken(issued), hashToken(token));
-    await expect(exchangeBtcAccess(store({ exchange: vi.fn(async () => false) }), { accessCode: `7.${secret}` }, null)).rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
-  });
   it("AC-06.2: không phiên/phiên sai → 401 trước khi đọc membership", async () => {
-    for (const value of [null, "", "nope", "c".repeat(64)]) {
+    for (const value of [null, "", "nope", "f".repeat(64)]) {
       const s = store();
       await expect(authorizeBtc(s, value, "event-a", "read")).rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
       await expect(listBtcEvents(s, value)).rejects.toMatchObject({ status: 401 });
-      expect(s.event).not.toHaveBeenCalled(); expect(s.events).not.toHaveBeenCalled();
+      await expect(listBtcUsers(s, value)).rejects.toMatchObject({ status: 401 });
+      expect(s.event).not.toHaveBeenCalled(); expect(s.events).not.toHaveBeenCalled(); expect(s.users).not.toHaveBeenCalled();
     }
   });
   it("AC-06.1/06.3: chỉ event có membership và đúng quyền; sai event/thiếu quyền cùng 403", async () => {
     const s = store();
-    expect(await getBtcWorkspace(s, token, "event-a")).toEqual({ principal: { displayName: "BTC Thử", role: "member" }, event: eventA });
+    expect(await getBtcWorkspace(s, token, "event-a")).toEqual({ principal: { displayName: "BTC Thử", email: "btc@example.com", role: "member" }, event: { ...eventA, description: "Mô tả A", acceptingRegistrations: true } });
     expect((await authorizeBtc(s, token, "event-a", "check_in")).event.eventCode).toBe("event-a");
     for (const [code, permission] of [["event-b", "read"], ["khong-ton-tai", "read"], ["event-a", "export"], ["event-a", "undo_check_in"]] as const) {
       const error = await authorizeBtc(s, token, code, permission).catch((e) => e);
@@ -59,7 +125,7 @@ describe("US-06 guard BTC", () => {
   });
   it("danh sách không lộ principalId; logout chỉ thu hồi khi token đúng định dạng", async () => {
     const result = await listBtcEvents(store(), token);
-    expect(result).toEqual({ principal: { displayName: "BTC Thử", role: "member" }, events: [eventA] });
+    expect(result).toEqual({ principal: { displayName: "BTC Thử", email: "btc@example.com", role: "member" }, events: [eventA] });
     expect(JSON.stringify(result)).not.toContain("principalId");
     const s = store(); await logoutBtc(s, null); await logoutBtc(s, "x"); expect(s.revoke).not.toHaveBeenCalled();
     await logoutBtc(s, token); expect(s.revoke).toHaveBeenCalledWith(hashToken(token));
@@ -73,5 +139,83 @@ describe("US-06 guard BTC", () => {
     await expect(getBtcSummary(readOnly, null, "event-a")).rejects.toMatchObject({ status: 401 });
     await expect(getBtcSummary(readOnly, token, "event-b")).rejects.toMatchObject({ status: 403 });
     expect(readOnly.summary).not.toHaveBeenCalled();
+  });
+});
+describe("D-13 tab sự kiện: người đăng ký và ban tổ chức", () => {
+  it("query tìm kiếm: trim, gộp khoảng trắng, tối đa 80 ký tự; trạng thái lạ bị bỏ", () => {
+    expect(parseBtcRegistrationQuery(new URLSearchParams("q=  Ngọc   Linh &status=checked"))).toEqual({ q: "Ngọc Linh", status: "checked" });
+    expect(parseBtcRegistrationQuery(new URLSearchParams(`q=${"a".repeat(100)}&status=admin`))).toEqual({ q: "a".repeat(80), status: null });
+    expect(parseBtcRegistrationQuery(new URLSearchParams())).toEqual({ q: "", status: null });
+  });
+  it("cần read trên đúng event trước khi đọc danh sách/ban tổ chức; giới hạn số dòng", async () => {
+    const s = store();
+    expect(await listBtcRegistrations(s, token, "event-a", { q: "linh", status: null })).toEqual({ registrations: [], matched: 0, eventTotal: 0, limit: BTC_REGISTRATION_LIMIT });
+    expect(s.registrations).toHaveBeenCalledWith("event-a", { q: "linh", status: null }, BTC_REGISTRATION_LIMIT);
+    expect(await getBtcTeam(s, token, "event-a")).toEqual({ team: [] });
+    const blocked = store();
+    for (const [value, code, status] of [[null, "event-a", 401], [token, "event-b", 403]] as const) {
+      await expect(listBtcRegistrations(blocked, value, code, { q: "", status: null })).rejects.toMatchObject({ status });
+      await expect(getBtcTeam(blocked, value, code)).rejects.toMatchObject({ status });
+    }
+    expect(blocked.registrations).not.toHaveBeenCalled(); expect(blocked.team).not.toHaveBeenCalled();
+  });
+});
+describe("D-14 Ban tổ chức tạo sự kiện", () => {
+  const now = Date.parse("2026-12-04T00:00:00Z");
+  const valid = { name: "  Workshop   Phỏng vấn ", description: "Mô tả đủ dài\r\nDòng hai", startsAt: "2026-12-20T18:00", endsAt: "2026-12-20T20:30", location: "Hội trường A", acceptingRegistrations: true };
+  it("giờ Việt Nam → ISO UTC; từ chối ngày giờ không có thật", () => {
+    expect(vnLocalToIso("2026-12-20T18:00")).toBe("2026-12-20T11:00:00.000Z");
+    expect(vnLocalToIso("2026-12-21T03:00")).toBe("2026-12-20T20:00:00.000Z");
+    for (const value of ["2026-02-30T10:00", "2026-12-20T24:00", "2026-12-20 18:00", "2026-12-20T18:00:00", "", 5, null]) expect(vnLocalToIso(value)).toBeNull();
+  });
+  it("mã đường dẫn bỏ dấu tiếng Việt, gạch nối, tối đa 60, không trùng trang tạo", () => {
+    expect(eventSlug("Đêm giao lưu Tân sinh viên 2026!")).toBe("dem-giao-luu-tan-sinh-vien-2026");
+    expect(eventSlug("Workshop: Tự tin thuyết trình")).toBe("workshop-tu-tin-thuyet-trinh");
+    expect(eventSlug("!!!")).toBe("su-kien"); expect(eventSlug("New")).toBe("su-kien-new");
+    expect(eventSlug("a ".repeat(80)).length).toBeLessThanOrEqual(60); expect(eventSlug("a ".repeat(80))).not.toMatch(/-$/);
+  });
+  it("chuẩn hóa form hợp lệ; báo lỗi từng trường", () => {
+    expect(parseBtcEvent(valid, now)).toEqual({ name: "Workshop Phỏng vấn", description: "Mô tả đủ dài\nDòng hai", startsAt: "2026-12-20T11:00:00.000Z", endsAt: "2026-12-20T13:30:00.000Z", location: "Hội trường A", acceptingRegistrations: true });
+    const cases: [Record<string, unknown>, string][] = [
+      [{ name: "Ngắn" }, "name"], [{ description: "ngắn" }, "description"], [{ location: "A" }, "location"],
+      [{ startsAt: "2026-12-01T10:00" }, "startsAt"], [{ startsAt: "x" }, "startsAt"], [{ endsAt: "2026-12-20T17:00" }, "endsAt"],
+      [{ endsAt: "2027-01-20T17:00" }, "endsAt"], [{ acceptingRegistrations: "true" }, "acceptingRegistrations"],
+    ];
+    for (const [patch, field] of cases) expect(() => parseBtcEvent({ ...valid, ...patch }, now)).toThrowError(expect.objectContaining({ status: 422, fieldErrors: expect.objectContaining({ [field]: expect.any(String) }) }));
+  });
+  it("chỉ Ban tổ chức (admin) tạo được; cộng tác viên 403 trước khi ghi", async () => {
+    const s = store();
+    await expect(createBtcEvent(s, token, valid)).rejects.toMatchObject({ status: 403 });
+    await expect(createBtcEvent(s, null, valid)).rejects.toMatchObject({ status: 401 });
+    expect(s.createEvent).not.toHaveBeenCalled();
+    const future = { ...valid, startsAt: "2099-12-20T18:00", endsAt: "2099-12-20T20:30" };
+    expect(await createBtcEvent(s, adminToken, future)).toEqual({ eventCode: "workshop-phong-van" });
+    expect(s.createEvent).toHaveBeenCalledWith("workshop-phong-van", expect.objectContaining({ name: "Workshop Phỏng vấn" }));
+  });
+});
+describe("US-06 quản lý người dùng (D-12)", () => {
+  const input = { email: "minh@example.com", displayName: "Minh", role: "member", memberships: [{ eventCode: "event-a", permissions: ["read"] }] };
+  const update = { displayName: "Quản trị", role: "admin", disabled: false, memberships: [] };
+  it("chỉ quản trị: thành viên 403 trước khi đọc/ghi", async () => {
+    const s = store();
+    await expect(listBtcUsers(s, token)).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    await expect(createBtcUser(s, token, input)).rejects.toMatchObject({ status: 403 });
+    await expect(updateBtcUser(s, token, "9", update)).rejects.toMatchObject({ status: 403 });
+    expect(s.users).not.toHaveBeenCalled(); expect(s.createUser).not.toHaveBeenCalled(); expect(s.updateUser).not.toHaveBeenCalled();
+    expect(await listBtcUsers(s, adminToken)).toEqual({ principal: { displayName: "Quản trị", email: "admin@example.com", role: "admin" }, users: [] });
+  });
+  it("tạo: trùng email/event lạ → 422 có lỗi trường", async () => {
+    expect(await createBtcUser(store(), adminToken, input)).toEqual({ id: "9" });
+    await expect(createBtcUser(store({ createUser: vi.fn(async () => "duplicate" as const) }), adminToken, input)).rejects.toMatchObject({ status: 422, fieldErrors: { email: expect.any(String) } });
+    await expect(createBtcUser(store({ createUser: vi.fn(async () => "unknown_event" as const) }), adminToken, input)).rejects.toMatchObject({ status: 422, fieldErrors: { memberships: expect.any(String) } });
+  });
+  it("sửa: không tự khóa/tự hạ quyền; id sai/không có → 404; quản trị cuối → 422", async () => {
+    const s = store();
+    for (const self of [{ ...update, disabled: true }, { ...update, role: "member" }]) await expect(updateBtcUser(s, adminToken, "1", self)).rejects.toMatchObject({ status: 422 });
+    expect(s.updateUser).not.toHaveBeenCalled();
+    expect(await updateBtcUser(s, adminToken, "1", update)).toEqual({ id: "1" });
+    for (const id of ["0", "abc", "1.5", "9".repeat(20)]) await expect(updateBtcUser(store(), adminToken, id, update)).rejects.toMatchObject({ status: 404 });
+    await expect(updateBtcUser(store({ updateUser: vi.fn(async () => "not_found" as const) }), adminToken, "9", update)).rejects.toMatchObject({ status: 404 });
+    await expect(updateBtcUser(store({ updateUser: vi.fn(async () => "last_admin" as const) }), adminToken, "9", { ...update, role: "member" })).rejects.toMatchObject({ status: 422 });
   });
 });

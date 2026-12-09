@@ -10,6 +10,7 @@ Kho đã được tinh gọn ngày 01/12/2026 theo cấu trúc PDF: sản phẩm
 - [11 story,36 AC và14 business rules](docs/01-product/acceptance-criteria.md)
 - [Task checklist](docs/05-execution/tasks-checklist.md) và [quyết định/OQ](docs/05-execution/decision-log.md)
 - [Bàn giao cho thành viên/AI tiếp tục](docs/05-execution/team-handoff.md) — nhánh, mốc đã làm, cách resume và xử lý lỗi môi trường
+- [Hướng dẫn khu Ban tổ chức](docs/05-execution/btc-guide.md) — đăng nhập OTP, vai trò, tạo sự kiện, cách gắn US-07…11 vào guard và tab có sẵn
 - [Prototype Campus Friendly](docs/03-ui-ux/prototypes/index.html) — HTML cục bộ có fixture và sai khác DX, không là ứng dụng vận hành
 - [Cài BMAD/UI UX Pro Max và quy trình nhóm](docs/04-engineering-rules/coding-and-testing-rules.md)
 
@@ -17,7 +18,7 @@ Cài công cụ trên máy thành viên: `bash scripts/install-skills.sh`. Riên
 
 ## Chạy core dev từ DB trống
 
-Yêu cầu Node **24.23.0** (`.nvmrc`), npm **10.8.2**, Docker với Compose v2. Manifest/lockfile pin Next **16.4.6**, React **19.3.1**, TypeScript **5.9.3**, pg **8.23.1**; Compose pin PostgreSQL **16.16-alpine**. Không cần ORM, font ngoài hoặc dịch vụ email.
+Yêu cầu Node **24.23.0** (`.nvmrc`), npm **10.8.2**, Docker với Compose v2. Manifest/lockfile pin Next **16.4.6**, React **19.3.1**, TypeScript **5.9.3**, pg **8.23.1**; Compose pin PostgreSQL **16.16-alpine**. Không cần ORM hoặc font ngoài; mail OTP của BTC chỉ đi vào hộp thư thử Mailpit **v1.21** trong Compose.
 
 ```bash
 nvm install
@@ -25,7 +26,7 @@ nvm use
 npm install --global npm@10.8.2
 npm ci
 cp .env.example .env.local
-docker compose up -d --wait db db-test
+docker compose up -d --wait db db-test mail
 npm run db:migrate
 npm run db:seed
 npm run build
@@ -42,21 +43,15 @@ docker compose exec db psql -U force_admin -d force_dev -c "UPDATE events SET ac
 
 Đổi `false` thành `true` để mở lại. App role không có quyền đổi cờ. Một kết quả đã commit vẫn được replay bằng cùng key/secret dù sau đó đóng nhận.
 
-Cấp mã BTC hư cấu (US-06, D-09/D-10); mã chỉ in một lần, DB giữ hash. Quản trị BTC thấy mọi sự kiện với đủ quyền:
+Đăng nhập Ban tổ chức (US-06, D-10/D-12) bằng email + mã OTP gửi qua email, không mật khẩu. Tạo tài khoản Ban tổ chức đầu tiên (tạo sự kiện, thấy mọi sự kiện, quản lý người dùng):
 
 ```bash
-npm run db:btc:grant -- --name "Quản trị thử" --role admin
+npm run db:btc:admin -- --email ngan@example.com --name "Ngân"
 ```
 
-Thành viên BTC chỉ thấy sự kiện được gán, quyền luôn gồm `read`:
+Mở `/btc/login`, nhập email, đọc mã 6 số trong hộp thư thử Mailpit tại `http://127.0.0.1:8025` (dịch vụ `mail` trong Compose, không gửi ra ngoài), nhập mã → `/btc`. Ban tổ chức bấm “+ Tạo sự kiện” để mở sự kiện mới (trang công khai `/events/{mã}` nhận đăng ký ngay nếu chọn mở), và thêm Ban tổ chức/cộng tác viên tại `/btc/users`: email, họ tên, vai trò, sự kiện và quyền, khóa/mở tài khoản. Mã có hạn 10 phút, tối đa 5 lần sai, gửi lại sau 60 giây.
 
-```bash
-npm run db:btc:grant -- --name "BTC trực cửa" --events force-dev --permissions read,check_in
-```
-
-Đăng nhập tại `/btc/login` → `/btc` chọn sự kiện → Tổng quan. Không commit hoặc chia sẻ mã công khai.
-
-Nạp dữ liệu trình bày cho DB dev (D-11): đổi nội dung `force-dev`, thêm hai sự kiện CLB và khoảng 100 lượt đăng ký mẫu với email `@example.com`; chạy lại không tạo trùng, script từ chối DB test:
+Nạp dữ liệu trình bày cho DB dev (D-11): đổi nội dung `force-dev`, thêm hai sự kiện CLB, khoảng 100 lượt đăng ký mẫu và hai thành viên BTC mẫu với email `@example.com`; chạy lại không tạo trùng, script từ chối DB test:
 
 ```bash
 npm run db:demo

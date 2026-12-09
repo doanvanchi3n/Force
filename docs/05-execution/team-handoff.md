@@ -1,7 +1,7 @@
 ---
 title: Force — Bàn giao môi trường và tiếp tục triển khai
 status: active
-updated: 2026-12-02
+updated: 2026-12-09
 tags: [force, execution, handoff]
 ---
 
@@ -27,7 +27,7 @@ Máy đã có repo: kiểm tra/lưu thay đổi cá nhân trước, `git fetch o
 - US-01/02 đã có bootstrap, xem sự kiện, create/replay nguyên tử Registration/audit/receipt. Commit nền `cc0896ca337907dd301548fec717fc1ac7b02778`.
 - US-03/04 đã có bàn giao mã riêng, lookup, cookie owner8 giờ cố định, query trạng thái hiện tại và logout. Xem [spec US-03/04](../../_bmad-output/implementation-artifacts/spec-us-03-04-truy-cap-ho-so-rieng-core-dev.md) và evidence trong [AC](../01-product/acceptance-criteria.md). Git log của nhánh xác định commit bàn giao cuối cùng; không dùng commit nền US-01/02 làm đầu nhánh mới.
 - Các quyết định đã duyệt ở D-05…08 trong [decision log](decision-log.md): Next.js/TypeScript/PostgreSQL, dữ liệu giả, Campus Friendly/Bento Blue–Orange–White; tự lưu mã riêng, mất mã chưa cấp lại, mã dùng lại tới reset DB dev. Không hỏi chọn lại stack hoặc thiết kế lại các màn hình đã có.
-- Việc tiếp theo theo dependency là **US-05 — hủy đăng ký**, còn draft/chưa được giao triển khai. Đọc BR-05/06/10/11, contract/version/receipt, UX xác nhận và OQ-05 trước khóa spec. US-06 trở đi cần quyền BTC; không lấy role switch/prototype làm auth. Chưa pilot/client approval/dữ liệu thật.
+- Việc tiếp theo theo dependency là **US-05 — hủy đăng ký**, còn draft/chưa được giao triển khai. Đọc BR-05/06/10/11, contract/version/receipt, UX xác nhận và OQ-05 trước khóa spec. US-06 (đăng nhập email + OTP, vai trò Ban tổ chức/Cộng tác viên, tạo sự kiện, tab sự kiện) đã có trên nhánh `feat/us-06-btc-access-dev`; US-07…11 tách nhánh từ đó và đọc [hướng dẫn khu BTC](btc-guide.md). Không lấy role switch/prototype làm auth. Chưa pilot/client approval/dữ liệu thật.
 
 ## Khởi động và kiểm tra máy
 

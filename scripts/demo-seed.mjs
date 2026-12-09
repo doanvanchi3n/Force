@@ -56,6 +56,20 @@ try {
     offset += event.people;
     console.log(`${event.name}: thêm ${added} lượt đăng ký.`);
   }
+  // Thành viên BTC mẫu để trình bày trang Người dùng; quản trị đầu tiên vẫn tạo bằng db:btc:admin.
+  const members = [
+    { email: "hoang.nam@example.com", name: "Lê Hoàng Nam", events: { "force-dev": ["read", "check_in", "undo_check_in"] } },
+    { email: "thu.ha@example.com", name: "Phạm Thu Hà", events: { "dem-giao-luu-tan-sinh-vien": ["read", "check_in", "report"], "workshop-thiet-ke-slide": ["read"] } },
+  ];
+  for (const member of members) {
+    const { rows: [principal] } = await db.query(`INSERT INTO btc_principals(email, display_name) VALUES ($1, $2)
+      ON CONFLICT (email) DO UPDATE SET display_name = btc_principals.display_name RETURNING id`, [member.email, member.name]);
+    for (const [code, permissions] of Object.entries(member.events)) {
+      await db.query(`INSERT INTO event_memberships(principal_id, event_id, permissions) SELECT $1, id, $3 FROM events WHERE public_code = $2
+        ON CONFLICT (principal_id, event_id) DO NOTHING`, [principal.id, code, permissions]);
+    }
+  }
+  console.log(`Thành viên BTC mẫu: ${members.map((member) => member.email).join(", ")}.`);
   await db.query("COMMIT");
   console.log("Đã nạp dữ liệu trình bày. Chạy lại không tạo trùng.");
 } catch (error) { await db.query("ROLLBACK"); throw error; }
