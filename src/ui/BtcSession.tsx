@@ -34,9 +34,11 @@ export function isWorkspace(value: unknown, eventCode: string): value is BtcWork
   const detail = event as unknown as Record<string, unknown>;
   return typeof detail.description === "string" && typeof detail.acceptingRegistrations === "boolean";
 }
-type Failure = "forbidden" | "unavailable" | "logout_failed";
+type Failure = "forbidden" | "not_found" | "invalid" | "unavailable" | "logout_failed";
 const failureText: Record<Failure, [string, string]> = {
   forbidden: ["Không có quyền với sự kiện này", "Tài khoản BTC hiện tại chưa được phân công sự kiện này. Không có dữ liệu nào được hiển thị."],
+  not_found: ["Không tìm thấy dữ liệu", "Bản ghi này không tồn tại trong sự kiện hiện tại."],
+  invalid: ["Đường dẫn không hợp lệ", "Tham số truy vấn không đúng định dạng."],
   unavailable: ["Chưa tải được dữ liệu", "Chưa đọc được từ máy chủ. Kiểm tra kết nối rồi bấm “Đọc lại”; dữ liệu cũ không được giữ lại như dữ liệu mới."],
   logout_failed: ["Chưa xác định kết quả đăng xuất", "Hãy thử lại để bảo đảm phiên được thu hồi."],
 };
@@ -66,10 +68,12 @@ export function useBtcResource<T>(url: string, accept: (value: unknown) => value
     setBusy(true);
     try {
       const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-      const body = await response.json();
+      const body = await response.json().catch(() => null);
       if (current.current !== controller || blocked.current) return;
       if (response.status === 401) leave("expired");
       else if (response.status === 403) { setData(null); setFailure("forbidden"); }
+      else if (response.status === 404) { setData(null); setFailure("not_found"); }
+      else if (response.status === 422) { setData(null); setFailure("invalid"); }
       else if (!response.ok || !accept(body?.data)) throw new Error("Unavailable");
       else { setFailure(null); setData(body.data); }
     } catch { if (current.current === controller) { if (!keepOnError) setData(null); setFailure("unavailable"); } }

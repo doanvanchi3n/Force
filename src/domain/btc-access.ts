@@ -22,6 +22,15 @@ export function parseBtcRegistrationQuery(params: URLSearchParams): BtcRegistrat
   const status = params.get("status");
   return { q, status: status === "registered" || status === "checked" || status === "cancelled" ? status : null };
 }
+/** Chuẩn hóa mã đối chiếu `FORCE-<số>` (tối thiểu 3 chữ số, tối đa bigint); sai định dạng → 422. */
+export function parseBtcDisplayCode(value: unknown): string {
+  const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+  const match = /^FORCE-(00[1-9]|0[1-9]\d|[1-9]\d{2,18})$/.exec(code);
+  if (!match || BigInt(match[1]) > 9_223_372_036_854_775_807n) {
+    throw new AppError("VALIDATION", 422, "Mã đăng ký không đúng định dạng (ví dụ FORCE-001).");
+  }
+  return code;
+}
 const text = (value: unknown) => typeof value === "string" ? value.replace(/\r\n?/g, "\n").replace(/\0/g, "").trim() : "";
 const oneLine = (value: unknown) => text(value).replace(/\s+/gu, " ");
 /** Giờ địa phương Asia/Ho_Chi_Minh (UTC+7, không đổi giờ mùa hè) → ISO UTC; null nếu sai định dạng/ngày không có thật. */

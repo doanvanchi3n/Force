@@ -1,8 +1,8 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { BTC_PERMISSIONS, type BtcEventDetail, type BtcPermission, type BtcPrincipal, type BtcRegistrationList, type BtcRegistrationRow, type BtcRegistrationStatus, type BtcSummary, type BtcTeam, type BtcTeamMember, type BtcWorkspace } from "../contracts/btc-access";
-import { isBtcPermission } from "../domain/btc-access";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { BTC_PERMISSIONS, type BtcEventDetail, type BtcPermission, type BtcPrincipal, type BtcRegistrationDetail, type BtcRegistrationList, type BtcRegistrationRow, type BtcRegistrationStatus, type BtcSummary, type BtcTeam, type BtcTeamMember, type BtcWorkspace } from "../contracts/btc-access";
+import { isBtcPermission, parseBtcRegistrationQuery } from "../domain/btc-access";
 import { BtcShell, Checking, FailureNotice, eventTime, initials, isSummary, isWorkspace, permissionLabels, PermissionGrid, useBtcResource, type NavItem } from "./BtcSession";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
@@ -118,12 +118,20 @@ function isRegistrationList(value: unknown): value is BtcRegistrationList {
       && item.status in statusLabels && typeof item.createdAt === "string" && (item.checkedAt === null || typeof item.checkedAt === "string"));
 }
 function RegistrationList({ event }: { event: BtcEventDetail }) {
+  const router = useRouter();
   // Bộ lọc nằm trên URL để giữ ngữ cảnh khi quay lại (AC-07.3); giá trị lạ bị máy chủ bỏ qua.
   // Danh sách chỉ hiện sau khi khung đã xác minh phiên ở trình duyệt, nên đọc URL ở đây an toàn.
-  const [input, setInput] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
-  const [q, setQ] = useState(() => input.trim());
-  const [status, setStatus] = useState<BtcRegistrationStatus | "">(() => { const value = new URLSearchParams(window.location.search).get("status"); return value === "registered" || value === "checked" || value === "cancelled" ? value : ""; });
-  useEffect(() => { const timer = window.setTimeout(() => setQ(input.trim()), 300); return () => window.clearTimeout(timer); }, [input]);
+  const [initial] = useState(() => parseBtcRegistrationQuery(new URLSearchParams(window.location.search)));
+  const [input, setInput] = useState(initial.q);
+  const [q, setQ] = useState(initial.q);
+  const [status, setStatus] = useState<BtcRegistrationStatus | "">(initial.status ?? "");
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => {
+    const nextQ = input.trim().replace(/\s+/gu, " ").slice(0, 80);
+    if (nextQ === q) return;
+    timerRef.current = window.setTimeout(() => setQ(nextQ), 300);
+    return () => { if (timerRef.current !== null) { window.clearTimeout(timerRef.current); timerRef.current = null; } };
+  }, [input, q]);
   useEffect(() => {
     const params = new URLSearchParams(); if (q) params.set("q", q); if (status) params.set("status", status);
     window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
@@ -132,40 +140,144 @@ function RegistrationList({ event }: { event: BtcEventDetail }) {
   // Lỗi tải giữ kết quả cũ kèm nhãn “chưa làm mới” (AC-07.3); 401/403 vẫn bỏ dữ liệu.
   const { data: shown, failure, busy, reload } = useBtcResource(`/api/btc/events/${encodeURIComponent(event.eventCode)}/registrations${params.size ? `?${params}` : ""}`, isRegistrationList, { keepOnError: true });
   const filtered = !!q || !!status;
-  const clear = () => { setInput(""); setQ(""); setStatus(""); };
+  const stale = failure === "unavailable" && !!shown;
+  const clear = () => {
+    if (timerRef.current !== null) { window.clearTimeout(timerRef.current); timerRef.current = null; }
+    setInput(""); setQ(""); setStatus("");
+  };
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (timerRef.current !== null) { window.clearTimeout(timerRef.current); timerRef.current = null; }
+    const nextQ = input.trim().replace(/\s+/gu, " ").slice(0, 80);
+    if (nextQ === q) void reload();
+    else setQ(nextQ);
+  };
+  const querySuffix = params.size ? `?${params}` : "";
+  const detailHref = (displayCode: string) => `/btc/events/${encodeURIComponent(event.eventCode)}/registrations/${encodeURIComponent(displayCode)}${querySuffix}`;
   return <section aria-labelledby="btc-reg-title">
     <h2 id="btc-reg-title" className="visually-hidden">Danh sách người đăng ký</h2>
     <div className="btc-toolbar">
-      <div className="btc-search"><label htmlFor="btc-reg-search" className="visually-hidden">Tìm người đăng ký</label>
-        <input id="btc-reg-search" type="search" placeholder="Tìm theo tên, email hoặc mã FORCE-…" value={input} onChange={(e) => setInput(e.target.value)} maxLength={80} autoComplete="off" spellCheck={false} /></div>
+      <form className="btc-search" role="search" onSubmit={submitSearch}>
+        <label htmlFor="btc-reg-search" className="visually-hidden">Tìm người đăng ký</label>
+        <input id="btc-reg-search" type="search" placeholder="Tìm theo tên, email hoặc mã FORCE-…" value={input} onChange={(e) => setInput(e.target.value)} maxLength={80} autoComplete="off" spellCheck={false} />
+      </form>
       <div className="btc-filter" role="group" aria-label="Lọc theo trạng thái">
         {([["", "Tất cả"], ["registered", "Đã đăng ký"], ["checked", "Đã tham dự"], ["cancelled", "Đã hủy"]] as const).map(([value, label]) =>
           <button key={value} type="button" className="btc-filter-chip" aria-pressed={status === value} onClick={() => setStatus(value)}>{label}</button>)}
       </div>
     </div>
-    {failure && failure !== "forbidden" && <p className="notice warning" role="status">Chưa làm mới được danh sách{shown ? "; đang hiện kết quả lần trước" : ""}. <button type="button" className="btc-link-button" onClick={() => void reload()}>Thử lại</button></p>}
+    {failure === "unavailable" && <p className="notice warning" role="status">Chưa làm mới được danh sách{shown ? "; đang giữ kết quả lần trước (chưa làm mới)" : ""}. <button type="button" className="btc-link-button" onClick={() => void reload()} disabled={busy}>Thử lại</button></p>}
     {failure === "forbidden" && <FailureNotice failure="forbidden" />}
     {!shown && !failure && <Checking leaving={false} text="Đang tải danh sách người đăng ký…" />}
     {shown && failure !== "forbidden" && <>
-      <p className="btc-result-count" role="status" aria-live="polite">{busy ? "Đang tìm…" : shown.eventTotal === 0 ? "" : filtered ? `${shown.matched} kết quả phù hợp trên ${shown.eventTotal} người đăng ký` : `${shown.eventTotal} người đăng ký`}{shown.matched > shown.limit ? ` · hiện ${shown.limit} người đăng ký mới nhất, hãy tìm cụ thể hơn` : ""}</p>
+      <p className="btc-result-count" role="status" aria-live="polite">{busy ? "Đang tìm…" : stale ? "Đang hiện kết quả lần trước (chưa làm mới)" : shown.eventTotal === 0 ? "" : filtered ? `${shown.matched} kết quả phù hợp trên ${shown.eventTotal} người đăng ký` : `${shown.eventTotal} người đăng ký`}{!stale && shown.matched > shown.limit ? ` · hiện ${shown.limit} người đăng ký mới nhất, hãy tìm cụ thể hơn` : ""}</p>
       {shown.eventTotal === 0
         ? <div className="btc-empty"><h2>Chưa có ai đăng ký</h2><p>Khi có người đăng ký qua trang sự kiện công khai, họ sẽ xuất hiện ở đây.</p></div>
         : shown.registrations.length === 0
           ? <div className="btc-empty"><h2>Không có người phù hợp</h2><p>Không ai khớp với từ khóa hoặc trạng thái đang chọn.</p><button type="button" className="button secondary" onClick={clear}>Bỏ lọc</button></div>
           : <div className="btc-table-wrap"><table className="btc-table">
-            <thead><tr><th scope="col">Mã</th><th scope="col">Người đăng ký</th><th scope="col">Trạng thái</th><th scope="col">Đăng ký lúc</th></tr></thead>
-            <tbody>{shown.registrations.map((row) => <tr key={row.displayCode}>
-              <td className="btc-code">{row.displayCode}</td>
-              <td><strong>{row.name}</strong><span>{row.email}</span></td>
-              <td><span className={`btc-status ${row.status}`}>{statusLabels[row.status]}</span>{row.checkedAt && <span>{longTime(row.checkedAt, event.timezone)}</span>}</td>
-              <td>{longTime(row.createdAt, event.timezone)}</td>
-            </tr>)}</tbody>
+            <thead><tr><th scope="col">Mã</th><th scope="col">Người đăng ký</th><th scope="col">Trạng thái</th><th scope="col">Đăng ký lúc</th><th scope="col"><span className="visually-hidden">Chi tiết</span></th></tr></thead>
+            <tbody>{shown.registrations.map((row) => {
+              const href = detailHref(row.displayCode);
+              return <tr key={row.displayCode} onClick={(e) => {
+                if ((e.target as HTMLElement).closest("a, button") || window.getSelection()?.toString()) return;
+                router.push(href);
+              }}>
+                <td className="btc-code">{row.displayCode}</td>
+                <td><strong>{row.name}</strong><span>{row.email}</span></td>
+                <td><span className={`btc-status ${row.status}`}>{statusLabels[row.status]}</span>{row.checkedAt && <span>{longTime(row.checkedAt, event.timezone)}</span>}</td>
+                <td>{longTime(row.createdAt, event.timezone)}</td>
+                <td className="btc-table-action"><Link className="button secondary btc-detail-link" href={href} aria-label={`Xem chi tiết ${row.name} (${row.displayCode})`}>Chi tiết</Link></td>
+              </tr>;
+            })}</tbody>
           </table></div>}
     </>}
   </section>;
 }
 export function BtcRegistrationsView() {
   return <RegistrationList event={useWorkspace().event} />;
+}
+
+function isRegistrationDetail(value: unknown, eventCode: string): value is BtcRegistrationDetail {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.registrationId === "string" && typeof row.displayCode === "string" && row.eventCode === eventCode
+    && typeof row.name === "string" && typeof row.email === "string" && typeof row.status === "string" && row.status in statusLabels
+    && Number.isSafeInteger(row.version) && (row.version as number) > 0
+    && typeof row.createdAt === "string" && (row.checkedAt === null || typeof row.checkedAt === "string");
+}
+function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; displayCode: string }) {
+  const [backHref] = useState(() => {
+    const parsed = parseBtcRegistrationQuery(new URLSearchParams(window.location.search));
+    const params = new URLSearchParams();
+    if (parsed.q) params.set("q", parsed.q);
+    if (parsed.status) params.set("status", parsed.status);
+    return `/btc/events/${encodeURIComponent(event.eventCode)}/registrations${params.size ? `?${params}` : ""}`;
+  });
+  const accept = useCallback((value: unknown): value is BtcRegistrationDetail => isRegistrationDetail(value, event.eventCode), [event.eventCode]);
+  const { data, failure, busy, reload } = useBtcResource(
+    `/api/btc/events/${encodeURIComponent(event.eventCode)}/registrations/${encodeURIComponent(displayCode)}`,
+    accept,
+    { keepOnError: true },
+  );
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const focused = useRef(false);
+  useEffect(() => {
+    if (data && !focused.current) { focused.current = true; headingRef.current?.focus(); }
+  }, [data]);
+  if (failure === "forbidden") return <FailureNotice failure="forbidden" />;
+  if (failure === "not_found") {
+    return <div className="notice warning" role="alert">
+      <h2>Không tìm thấy người đăng ký</h2>
+      <p>Mã đăng ký này không có trong sự kiện hiện tại. Kiểm tra lại mã hoặc quay lại danh sách để tìm.</p>
+      <p><Link className="button secondary" href={backHref}>← Quay lại danh sách</Link></p>
+    </div>;
+  }
+  if (failure === "invalid") {
+    return <div className="notice danger" role="alert">
+      <h2>Mã đăng ký không hợp lệ</h2>
+      <p>Mã đăng ký cần theo định dạng như FORCE-001.</p>
+      <p><Link className="button secondary" href={backHref}>← Quay lại danh sách</Link></p>
+    </div>;
+  }
+  if (!data && failure === "unavailable") {
+    return <div className="notice warning" role="alert">
+      <h2>Chưa tải được chi tiết</h2>
+      <p>Chưa đọc được từ máy chủ. Kiểm tra kết nối rồi thử lại.</p>
+      <div className="actions">
+        <button type="button" className="button secondary" onClick={() => void reload()} disabled={busy}>Thử lại</button>
+        <Link className="button secondary" href={backHref}>← Quay lại danh sách</Link>
+      </div>
+    </div>;
+  }
+  if (!data) return <Checking leaving={false} text="Đang tải chi tiết người đăng ký…" />;
+  return <section aria-labelledby="btc-reg-detail-title">
+    <div className="btc-detail-top">
+      <Link className="back-link" href={backHref}>← Quay lại danh sách</Link>
+      <button type="button" className="button secondary btc-reload" onClick={() => void reload()} disabled={busy}>{busy ? "Đang tải…" : "Làm mới"}</button>
+    </div>
+    {failure === "unavailable" && <p className="notice warning" role="status">Chưa làm mới được chi tiết; đang giữ thông tin lần trước (chưa làm mới). <button type="button" className="btc-link-button" onClick={() => void reload()} disabled={busy}>Thử lại</button></p>}
+    <div className="btc-card btc-detail-card">
+      <div className="btc-detail-head">
+        <div><p className="btc-card-label">{data.displayCode}</p><h2 id="btc-reg-detail-title" ref={headingRef} tabIndex={-1}>{data.name}</h2></div>
+        <span className={`btc-status ${data.status}`}>{statusLabels[data.status]}</span>
+      </div>
+      <dl className="btc-info">
+        <dt>Mã đối chiếu</dt><dd className="btc-code">{data.displayCode}</dd>
+        <dt>Họ tên</dt><dd>{data.name}</dd>
+        <dt>Email</dt><dd>{data.email}</dd>
+        <dt>Trạng thái</dt><dd>{statusLabels[data.status]}</dd>
+        <dt>Đăng ký lúc</dt><dd>{longTime(data.createdAt, event.timezone)}</dd>
+        {data.checkedAt && <><dt>Tham dự lúc</dt><dd>{longTime(data.checkedAt, event.timezone)}</dd></>}
+        <dt>Phiên bản hồ sơ</dt><dd>{data.version}</dd>
+      </dl>
+      <p className="btc-detail-note">Thông tin chỉ để đối chiếu tại bàn. Mở trang này không tự ghi nhận tham dự.</p>
+    </div>
+  </section>;
+}
+export function BtcRegistrationDetailView({ displayCode }: { displayCode: string }) {
+  const { event } = useWorkspace();
+  return <RegistrationDetail key={`${event.eventCode}:${displayCode}`} event={event} displayCode={displayCode} />;
 }
 
 function isTeam(value: unknown): value is BtcTeam {

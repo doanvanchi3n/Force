@@ -1,6 +1,6 @@
 import type pg from "pg";
 import type { BtcAccessStore, BtcSessionPrincipal, LoginCodeIssue } from "../application/btc-access";
-import type { BtcEvent, BtcEventInput, BtcMembership, BtcRegistrationQuery, BtcUser, BtcUserInput, BtcUserUpdate } from "../contracts/btc-access";
+import type { BtcEvent, BtcEventInput, BtcMembership, BtcRegistrationDetail, BtcRegistrationQuery, BtcUser, BtcUserInput, BtcUserUpdate } from "../contracts/btc-access";
 import { isBtcPermission } from "../domain/btc-access";
 import { pool } from "./postgres";
 
@@ -110,6 +110,19 @@ export class PostgresBtcAccessStore implements BtcAccessStore {
       : (await this.db.query("SELECT count(*)::int AS n FROM registrations r JOIN events e ON e.id = r.event_id WHERE e.public_code = $1", [eventCode])).rows[0].n;
     return { matched, eventTotal, registrations: rows.map((row) => ({ displayCode: row.display_code, name: row.name, email: row.normalized_email,
       status: row.status, createdAt: row.created_at.toISOString(), checkedAt: row.checked_at ? row.checked_at.toISOString() : null })) };
+  }
+  async registrationDetail(eventCode: string, displayCode: string): Promise<BtcRegistrationDetail | null> {
+    const { rows: [row] } = await this.db.query(
+      `SELECT r.id, r.display_code, e.public_code, r.name, r.normalized_email, r.status, r.version, r.created_at, r.checked_at
+       FROM registrations r JOIN events e ON e.id = r.event_id
+       WHERE e.public_code = $1 AND r.display_code = $2`,
+      [eventCode, displayCode],
+    );
+    return row
+      ? { registrationId: String(row.id), displayCode: row.display_code, eventCode: row.public_code, name: row.name,
+          email: row.normalized_email, status: row.status, version: row.version,
+          createdAt: row.created_at.toISOString(), checkedAt: row.checked_at ? row.checked_at.toISOString() : null }
+      : null;
   }
   async team(eventCode: string) {
     const { rows } = await this.db.query(`SELECT p.display_name, p.email, p.role,
