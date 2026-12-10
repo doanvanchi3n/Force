@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import type { BtcEvent, BtcEventDetail, BtcEventInput, BtcEventList, BtcRegistrationList, BtcRegistrationQuery, BtcTeam, BtcPermission, BtcPrincipal, BtcSummary, BtcUser, BtcUserInput, BtcUserUpdate, BtcWorkspace } from "../contracts/btc-access";
-import { eventSlug, parseBtcEmail, parseBtcEvent, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../domain/btc-access";
+import type { BtcEvent, BtcEventDetail, BtcEventInput, BtcEventList, BtcRegistrationDetail, BtcRegistrationList, BtcRegistrationQuery, BtcTeam, BtcPermission, BtcPrincipal, BtcSummary, BtcUser, BtcUserInput, BtcUserUpdate, BtcWorkspace } from "../contracts/btc-access";
+import { eventSlug, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../domain/btc-access";
 import { AppError } from "../domain/registration";
 import { hashToken, sessionHash } from "./owner-access";
 
@@ -16,6 +16,7 @@ export interface BtcAccessStore {
   summary(eventCode: string): Promise<BtcSummary>;
   eventDetail(eventCode: string): Promise<Pick<BtcEventDetail, "description" | "acceptingRegistrations">>;
   registrations(eventCode: string, query: BtcRegistrationQuery, limit: number): Promise<Omit<BtcRegistrationList, "limit">>;
+  registrationDetail(eventCode: string, displayCode: string): Promise<BtcRegistrationDetail | null>;
   team(eventCode: string): Promise<BtcTeam["team"]>;
   /** Thêm sự kiện với mã duy nhất bắt đầu bằng `slug`; trả mã đã dùng. */
   createEvent(slug: string, input: BtcEventInput): Promise<string>;
@@ -102,6 +103,14 @@ export const BTC_REGISTRATION_LIMIT = 500;
 export async function listBtcRegistrations(store: BtcAccessStore, token: string | null, eventCode: string, query: BtcRegistrationQuery): Promise<BtcRegistrationList> {
   const { event } = await authorizeBtc(store, token, eventCode, "read");
   return { ...await store.registrations(event.eventCode, query, BTC_REGISTRATION_LIMIT), limit: BTC_REGISTRATION_LIMIT };
+}
+/** Chi tiết một hồ sơ thuộc sự kiện (AC-07.3, chỉ xem): xác thực phiên + quyền `read` trước khi đọc, không lộ hồ sơ sự kiện khác. */
+export async function getBtcRegistrationDetail(store: BtcAccessStore, token: string | null, eventCode: string, displayCode: unknown): Promise<BtcRegistrationDetail> {
+  const { event } = await authorizeBtc(store, token, eventCode, "read");
+  const normalizedCode = parseBtcDisplayCode(displayCode);
+  const detail = await store.registrationDetail(event.eventCode, normalizedCode);
+  if (!detail) throw new AppError("NOT_FOUND", 404, "Không tìm thấy người đăng ký này trong sự kiện.");
+  return detail;
 }
 /** Ban tổ chức của sự kiện: quản trị đang hoạt động + thành viên được phân công, kèm quyền. */
 export async function getBtcTeam(store: BtcAccessStore, token: string | null, eventCode: string): Promise<BtcTeam> {

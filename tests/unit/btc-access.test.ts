@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { authorizeBtc, BTC_REGISTRATION_LIMIT, createBtcEvent, createBtcUser, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
+import { authorizeBtc, BTC_REGISTRATION_LIMIT, createBtcEvent, createBtcUser, getBtcRegistrationDetail, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
 import { hashToken } from "../../src/application/owner-access";
-import type { BtcEvent } from "../../src/contracts/btc-access";
-import { eventSlug, isBtcPermission, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
+import type { BtcEvent, BtcRegistrationDetail } from "../../src/contracts/btc-access";
+import { eventSlug, isBtcPermission, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
 
 const token = "b".repeat(64);
 const adminToken = "c".repeat(64);
@@ -24,6 +24,7 @@ function store(overrides: Partial<BtcAccessStore> = {}): BtcAccessStore {
     updateUser: vi.fn(async () => "ok" as const),
     eventDetail: vi.fn(async () => ({ description: "Mô tả A", acceptingRegistrations: true })),
     registrations: vi.fn(async () => ({ registrations: [], matched: 0, eventTotal: 0 })),
+    registrationDetail: vi.fn(async () => null),
     team: vi.fn(async () => []),
     createEvent: vi.fn(async (slug: string) => slug),
     ...overrides,
@@ -217,5 +218,45 @@ describe("US-06 quản lý người dùng (D-12)", () => {
     for (const id of ["0", "abc", "1.5", "9".repeat(20)]) await expect(updateBtcUser(store(), adminToken, id, update)).rejects.toMatchObject({ status: 404 });
     await expect(updateBtcUser(store({ updateUser: vi.fn(async () => "not_found" as const) }), adminToken, "9", update)).rejects.toMatchObject({ status: 404 });
     await expect(updateBtcUser(store({ updateUser: vi.fn(async () => "last_admin" as const) }), adminToken, "9", { ...update, role: "member" })).rejects.toMatchObject({ status: 422 });
+  });
+});
+describe("US-07 tìm/lọc và chi tiết người đăng ký", () => {
+  const sampleDetail: BtcRegistrationDetail = {
+    registrationId: "1", displayCode: "FORCE-001", eventCode: "event-a",
+    name: "Nguyễn Lan", email: "lan@example.test", status: "registered",
+    version: 1, createdAt: "2026-12-01T01:00:00.000Z", checkedAt: null,
+  };
+  it("parseBtcDisplayCode chuẩn hóa FORCE-<số> và chặn định dạng sai bằng 422", () => {
+    expect(parseBtcDisplayCode("FORCE-001")).toBe("FORCE-001");
+    expect(parseBtcDisplayCode("  force-042 ")).toBe("FORCE-042");
+    expect(parseBtcDisplayCode("FORCE-1000")).toBe("FORCE-1000");
+    expect(parseBtcDisplayCode("FORCE-9223372036854775807")).toBe("FORCE-9223372036854775807");
+    for (const bad of ["", "  ", null, 1, "001", "FORCE-", "FORCE-000", "FORCE-1", "FORCE-01", "FORCE-0001", "FORCE-abc", "ABC-001", "FORCE-9223372036854775808"]) {
+      expect(() => parseBtcDisplayCode(bad)).toThrowError(expect.objectContaining({ code: "VALIDATION", status: 422 }));
+    }
+  });
+  it("parseBtcRegistrationQuery giữ %/_ và loại NUL", () => {
+    expect(parseBtcRegistrationQuery(new URLSearchParams("q=100%25_test\0&status=registered"))).toEqual({ q: "100%_test", status: "registered" });
+  });
+  it("getBtcRegistrationDetail: kiểm tra 401/403 trước, rồi 422/404 và trả đủ detail khi hợp lệ", async () => {
+    const okStore = store({ registrationDetail: vi.fn(async () => sampleDetail) });
+    expect(await getBtcRegistrationDetail(okStore, token, "event-a", " force-001 ")).toEqual(sampleDetail);
+    expect(okStore.registrationDetail).toHaveBeenCalledWith("event-a", "FORCE-001");
+
+    const unauthStore = store();
+    await expect(getBtcRegistrationDetail(unauthStore, null, "event-a", "bad")).rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
+    await expect(getBtcRegistrationDetail(unauthStore, "invalid", "event-a", "FORCE-001")).rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
+    expect(unauthStore.registrationDetail).not.toHaveBeenCalled();
+
+    const forbiddenStore = store({ event: vi.fn(async (_id: string, code: string) => code === "event-a" ? { ...eventA, permissions: [] } : null) });
+    await expect(getBtcRegistrationDetail(forbiddenStore, token, "event-b", "bad")).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    await expect(getBtcRegistrationDetail(forbiddenStore, token, "event-a", "FORCE-001")).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    expect(forbiddenStore.registrationDetail).not.toHaveBeenCalled();
+
+    const missingStore = store();
+    await expect(getBtcRegistrationDetail(missingStore, token, "event-a", "FORCE-abc")).rejects.toMatchObject({ code: "VALIDATION", status: 422 });
+    expect(missingStore.registrationDetail).not.toHaveBeenCalled();
+    await expect(getBtcRegistrationDetail(missingStore, token, "event-a", "FORCE-999")).rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
+    expect(missingStore.registrationDetail).toHaveBeenCalledWith("event-a", "FORCE-999");
   });
 });

@@ -17,6 +17,10 @@ export type BtcEventInput = { name: string; description: string; startsAt: strin
 export type BtcRegistrationStatus = "registered" | "checked" | "cancelled";
 export type BtcRegistrationQuery = { q: string; status: BtcRegistrationStatus | null };
 export type BtcRegistrationRow = { displayCode: string; name: string; email: string; status: BtcRegistrationStatus; createdAt: string; checkedAt: string | null };
+export type BtcRegistrationDetail = {
+  registrationId: string; displayCode: string; eventCode: string; name: string; email: string;
+  status: BtcRegistrationStatus; version: number; createdAt: string; checkedAt: string | null;
+};
 /** `eventTotal` là tổng hồ sơ của sự kiện (không lọc) để UI phân biệt “chưa có ai” với “không khớp lọc”. */
 export type BtcRegistrationList = { registrations: BtcRegistrationRow[]; matched: number; eventTotal: number; limit: number };
 export type BtcTeamMember = { displayName: string; email: string; role: BtcRole; permissions: BtcPermission[] };
