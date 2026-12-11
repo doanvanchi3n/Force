@@ -13,6 +13,7 @@ import { pool, store } from "../../src/infrastructure/postgres";
 import { POST as SEND_CODE } from "../../app/api/btc/login-code/route";
 import { POST as LOGIN_VERIFY } from "../../app/api/btc/session/route";
 import { POST as CHECK_IN } from "../../app/api/btc/events/[eventCode]/check-in/route";
+import { POST as UNDO_CHECK_IN } from "../../app/api/btc/events/[eventCode]/undo-check-in/route";
 import { GET as REGISTRATIONS } from "../../app/api/btc/events/[eventCode]/registrations/route";
 import { GET as REGISTRATION_DETAIL } from "../../app/api/btc/events/[eventCode]/registrations/[displayCode]/route";
 import { GET as SUMMARY } from "../../app/api/btc/events/[eventCode]/summary/route";
@@ -98,6 +99,8 @@ async function createOwnerRegistration(email = `sv${++seq}@example.test`, eventC
 
 const checkIn = (token: string | undefined, body: unknown, eventCode = "force-dev", headers: Record<string, string> = {}) =>
   CHECK_IN(btcRequest("POST", `/api/btc/events/${eventCode}/check-in`, body, token, headers), eventContext(eventCode));
+const undoCheckIn = (token: string | undefined, body: unknown, eventCode = "force-dev", headers: Record<string, string> = {}) =>
+  UNDO_CHECK_IN(btcRequest("POST", `/api/btc/events/${eventCode}/undo-check-in`, body, token, headers), eventContext(eventCode));
 
 beforeEach(async () => {
   vi.spyOn(btcLimiter, "take").mockReturnValue(null);
@@ -105,7 +108,7 @@ beforeEach(async () => {
   sent = [];
   seq = 0;
   vi.spyOn(mailer, "send").mockImplementation(async (message) => { sent.push(message); });
-  await admin.query("DROP TRIGGER IF EXISTS fail_checkin_audit ON audit_entries; DROP TRIGGER IF EXISTS fail_checkin_receipt ON command_receipts");
+  await admin.query("DROP TRIGGER IF EXISTS fail_checkin_audit ON audit_entries; DROP TRIGGER IF EXISTS fail_checkin_receipt ON command_receipts; DROP TRIGGER IF EXISTS fail_undo_audit ON audit_entries; DROP TRIGGER IF EXISTS fail_undo_receipt ON command_receipts; DROP FUNCTION IF EXISTS test_fail_undo_audit(); DROP FUNCTION IF EXISTS test_fail_undo_receipt()");
   await admin.query("TRUNCATE btc_sessions, btc_login_codes, event_memberships, btc_principals, owner_sessions, audit_entries, command_receipts, registrations RESTART IDENTITY");
   await admin.query("UPDATE events SET accepting_registrations = true WHERE public_code = 'force-dev'");
   await admin.query("INSERT INTO events(public_code, name, description, starts_at, ends_at, timezone, location) SELECT 'force-other', 'Sự kiện B hư cấu', description, starts_at, ends_at, timezone, 'Phòng B' FROM events WHERE public_code = 'force-dev' ON CONFLICT DO NOTHING");
@@ -541,6 +544,7 @@ describe("US-08 ghi nhận tham dự đúng một lần qua PostgreSQL và API t
       const beforeReceiptCount = (await tx.query("SELECT count(*) FROM command_receipts")).rows[0].count;
 
       await tx.query(await readFile("db/migrations/006_check_in.sql", "utf8"));
+      await tx.query(await readFile("db/migrations/007_undo_check_in.sql", "utf8"));
 
       expect((await tx.query("SELECT row_to_json(t) AS row FROM registrations t")).rows).toEqual(beforeRegs);
       expect((await tx.query("SELECT row_to_json(t) AS row FROM audit_entries t")).rows).toEqual(beforeAudits);
@@ -571,6 +575,137 @@ describe("US-08 ghi nhận tham dự đúng một lần qua PostgreSQL và API t
     } finally {
       await tx.query("ROLLBACK");
       tx.release();
+    }
+  });
+});
+
+describe("US-09 hoàn tác check-in qua PostgreSQL và API", () => {
+  it("undo hợp lệ lưu reason/audit/receipt; replay cùng key trả kết quả gốc và không thêm dấu vết", async () => {
+    const door = await principal({ "force-dev": ["read", "check_in", "undo_check_in"] });
+    const token = await loginBtc(door.email);
+    const sv = await createOwnerRegistration("undo@example.test");
+
+    const checked = await checkIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID() });
+    expect(checked.status).toBe(200);
+    const checkedJson = await checked.json();
+    const requestKey = randomUUID();
+    const body = { registrationId: sv.registrationId, expectedVersion: 2, requestKey, reason: "  Nhập nhầm người  " };
+    const undone = await undoCheckIn(token, body);
+    expect(undone.status).toBe(200);
+    const undoneJson = await undone.json();
+    expect(undoneJson.data).toEqual({
+      registrationId: sv.registrationId,
+      displayCode: sv.displayCode,
+      status: "registered",
+      version: 3,
+      checkedAt: null,
+    });
+    const replay = await undoCheckIn(token, body);
+    expect(replay.status).toBe(200);
+    expect((await replay.json()).data).toEqual(undoneJson.data);
+    const conflictingReplay = await undoCheckIn(token, { ...body, reason: "Nội dung khác" });
+    expect(conflictingReplay.status).toBe(409);
+
+    const { rows: [undoAudit] } = await admin.query(
+      "SELECT actor_id, action, previous_status, next_status, reason, registration_version, occurred_at FROM audit_entries WHERE action = 'undo_check_in' AND registration_id = $1",
+      [sv.registrationId],
+    );
+    expect(undoAudit).toEqual(expect.objectContaining({
+      actor_id: `btc:${door.id}`,
+      action: "undo_check_in",
+      previous_status: "checked",
+      next_status: "registered",
+      reason: "Nhập nhầm người",
+      registration_version: 3,
+    }));
+    expect((await admin.query("SELECT count(*) FROM audit_entries WHERE registration_id = $1", [sv.registrationId])).rows[0].count).toBe("3");
+    expect((await admin.query("SELECT count(*) FROM audit_entries WHERE action = 'check_in' AND registration_id = $1", [sv.registrationId])).rows[0].count).toBe("1");
+    expect((await admin.query("SELECT count(*) FROM command_receipts WHERE command = 'undo_check_in' AND registration_id = $1", [sv.registrationId])).rows[0].count).toBe("1");
+    expect(checkedJson.data.status).toBe("checked");
+  });
+
+  it("lý do sai/thiếu quyền/state/version xung đột không mutation; HTML không được thành công thức/script", async () => {
+    const door = await principal({ "force-dev": ["read", "check_in", "undo_check_in"] });
+    const readOnly = await principal({ "force-dev": ["read", "check_in"] });
+    const token = await loginBtc(door.email);
+    const readToken = await loginBtc(readOnly.email);
+    const sv = await createOwnerRegistration("undo-edge@example.test");
+
+    expect((await undoCheckIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID(), reason: "Ghi nhầm" })).status).toBe(409);
+    expect((await undoCheckIn(readToken, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID(), reason: "Ghi nhầm" })).status).toBe(403);
+    for (const reason of ["", "   ", "a".repeat(301)]) {
+      const res = await undoCheckIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID(), reason });
+      expect(res.status).toBe(422);
+      expect((await res.json()).fieldErrors.reason).toBeTruthy();
+    }
+    expect((await checkIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID() })).status).toBe(200);
+    const stale = await undoCheckIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID(), reason: "<img src=x onerror=alert(1)> = 1+1" });
+    expect(stale.status).toBe(409);
+    expect((await admin.query("SELECT status, version, checked_at FROM registrations WHERE id = $1", [sv.registrationId])).rows[0]).toEqual({
+      status: "checked",
+      version: 2,
+      checked_at: expect.any(Date),
+    });
+  });
+
+  it("requests concurrently with different keys only undo once", async () => {
+    const door = await principal({ "force-dev": ["read", "check_in", "undo_check_in"] });
+    const token = await loginBtc(door.email);
+    const sv = await createOwnerRegistration("undo-race@example.test");
+    expect((await checkIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID() })).status).toBe(200);
+
+    const requests = [randomUUID(), randomUUID()].map((requestKey) => undoCheckIn(token, {
+      registrationId: sv.registrationId,
+      expectedVersion: 2,
+      requestKey,
+      reason: "Chỉ một lượt được chấp nhận",
+    }));
+    const responses = await Promise.all(requests);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect((await admin.query("SELECT status, version FROM registrations WHERE id = $1", [sv.registrationId])).rows[0]).toEqual({
+      status: "registered",
+      version: 3,
+    });
+    expect((await admin.query("SELECT count(*) FROM audit_entries WHERE action = 'undo_check_in' AND registration_id = $1", [sv.registrationId])).rows[0].count).toBe("1");
+    expect((await admin.query("SELECT count(*) FROM command_receipts WHERE command = 'undo_check_in' AND registration_id = $1", [sv.registrationId])).rows[0].count).toBe("1");
+  });
+
+  it.each([
+    ["audit", "audit_entries", "action"],
+    ["receipt", "command_receipts", "command"],
+  ] as const)("rolls back the undo when writing the %s fails", async (failure, table, column) => {
+    const door = await principal({ "force-dev": ["read", "check_in", "undo_check_in"] });
+    const token = await loginBtc(door.email);
+    const sv = await createOwnerRegistration(`undo-${failure}@example.test`);
+    expect((await checkIn(token, { registrationId: sv.registrationId, expectedVersion: 1, requestKey: randomUUID() })).status).toBe(200);
+
+    const functionName = `test_fail_undo_${failure}`;
+    const triggerName = `fail_undo_${failure}`;
+    await admin.query(`
+      CREATE FUNCTION ${functionName}() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.${column} = 'undo_check_in' THEN RAISE EXCEPTION 'forced undo ${failure} failure'; END IF;
+        RETURN NEW;
+      END $$;
+    `);
+    await admin.query(`CREATE TRIGGER ${triggerName} BEFORE INSERT ON ${table} FOR EACH ROW EXECUTE FUNCTION ${functionName}()`);
+    try {
+      const response = await undoCheckIn(token, {
+        registrationId: sv.registrationId,
+        expectedVersion: 2,
+        requestKey: randomUUID(),
+        reason: "Kiểm tra rollback",
+      });
+      expect(response.status).toBe(503);
+      expect((await admin.query("SELECT status, version, checked_at FROM registrations WHERE id = $1", [sv.registrationId])).rows[0]).toEqual({
+        status: "checked",
+        version: 2,
+        checked_at: expect.any(Date),
+      });
+      expect((await admin.query("SELECT count(*) FROM audit_entries WHERE action = 'undo_check_in' AND registration_id = $1", [sv.registrationId])).rows[0].count).toBe("0");
+      expect((await admin.query("SELECT count(*) FROM command_receipts WHERE command = 'undo_check_in' AND registration_id = $1", [sv.registrationId])).rows[0].count).toBe("0");
+    } finally {
+      await admin.query(`DROP TRIGGER IF EXISTS ${triggerName} ON ${table}; DROP FUNCTION IF EXISTS ${functionName}()`);
     }
   });
 });

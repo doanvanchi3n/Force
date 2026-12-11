@@ -1,4 +1,4 @@
-import { BTC_PERMISSIONS, type BtcCheckInInput, type BtcEventInput, type BtcMembership, type BtcRegistrationQuery, type BtcPermission, type BtcRole, type BtcUserInput, type BtcUserUpdate } from "../contracts/btc-access";
+import { BTC_PERMISSIONS, type BtcCheckInInput, type BtcEventInput, type BtcMembership, type BtcRegistrationQuery, type BtcPermission, type BtcRole, type BtcUndoCheckInInput, type BtcUserInput, type BtcUserUpdate } from "../contracts/btc-access";
 import type { FieldErrors } from "../contracts/registration";
 import { validRegistrationId } from "./owner-access";
 import { AppError, validateFields } from "./registration";
@@ -45,6 +45,20 @@ export function parseBtcCheckIn(input: unknown): BtcCheckInInput {
     throw new AppError("VALIDATION", 422, "Lượt ghi nhận tham dự không hợp lệ. Hãy đọc lại hồ sơ rồi thử lại.");
   }
   return { registrationId: id, expectedVersion: version, requestKey: key.toLowerCase() };
+}
+/** Hoàn tác chỉ nhận lý do đã trim, 1–300 Unicode code point, và payload dùng chung của mutation BTC. */
+export function parseBtcUndoCheckIn(input: unknown): BtcUndoCheckInInput {
+  const value = record(input);
+  if (typeof value.reason !== "string" || value.reason.includes("\0")) {
+    throw new AppError("VALIDATION", 422, "Lý do hoàn tác không hợp lệ.", { reason: "Nhập lý do từ 1 đến 300 ký tự." });
+  }
+  const reasonValue = value.reason.trim();
+  const reasonLength = [...reasonValue].length;
+  if (!reasonValue || reasonLength > 300) {
+    throw new AppError("VALIDATION", 422, "Lý do hoàn tác không hợp lệ.", { reason: "Nhập lý do từ 1 đến 300 ký tự." });
+  }
+  const base = parseBtcCheckIn(value);
+  return { ...base, reason: reasonValue };
 }
 const text = (value: unknown) => typeof value === "string" ? value.replace(/\r\n?/g, "\n").replace(/\0/g, "").trim() : "";
 const oneLine = (value: unknown) => text(value).replace(/\s+/gu, " ");
