@@ -1,7 +1,7 @@
 ---
 title: Force — Hướng dẫn khu Ban tổ chức (US-06) cho nhóm
 status: active
-updated: 2026-12-09
+updated: 2026-12-11
 owner: TV04 (kimngan1805)
 tags: [force, execution, handoff, btc]
 ---
@@ -72,11 +72,12 @@ Năm quyền theo sự kiện: `read` (luôn có), `check_in`, `undo_check_in`, 
 | `/btc` | Danh sách sự kiện; Ban tổ chức có nút **+ Tạo sự kiện** |
 | `/btc/events/new` | Form tạo sự kiện (giờ Việt Nam); tạo xong có trang công khai `/events/{mã}` |
 | `/btc/events/{mã}` | Tab **Tổng quan**: số liệu (cần `report`), mô tả, lịch/địa điểm, quyền của bạn |
-| `/btc/events/{mã}/registrations` | Tab **Người đăng ký**: tìm tên/email/mã, lọc trạng thái, bộ lọc giữ trên URL |
+| `/btc/events/{mã}/registrations` | Tab **Người đăng ký** (S05): tìm tên/email/mã, lọc trạng thái, chọn người mở chi tiết, bộ lọc giữ trên URL |
+| `/btc/events/{mã}/registrations/{mã-đối-chiếu}` | **Chi tiết & Check-in** (S06, US-07/08): đối chiếu thông tin (không tự check-in), xác nhận check-in đúng một lần và đối soát `requestKey` |
 | `/btc/events/{mã}/team` | Tab **Ban tổ chức**: ai phụ trách sự kiện và quyền |
 | `/btc/users` | Chỉ Ban tổ chức: thêm người theo email, vai trò, phân công sự kiện + quyền, khóa/mở |
 
-Tab Check-in và Báo cáo đang ghi “Sắp có”: chỗ để US-08 và US-10/11 gắn vào.
+Tab Báo cáo đang ghi “Sắp có”: chỗ để US-10/11 gắn vào (Check-in US-08 đã tích hợp vào luồng Người đăng ký S05→S06).
 
 ## 4. Làm story tiếp theo trên khu BTC
 
@@ -105,12 +106,9 @@ xác minh phiên và giữ đầu trang/thanh tab khi đổi tab. Trong tab, l�
 bằng `useWorkspace()`; gọi API bằng `useBtcResource(url, validator)` (401 tự về trang đăng nhập,
 403 hiện thông báo không quyền). Thêm tab vào hàm `tabs(eventCode)` trong `BtcEvent.tsx` (bỏ dòng “Sắp có” tương ứng).
 
-**Danh sách người đăng ký đã có sẵn** (`GET /api/btc/events/{mã}/registrations?q=&status=`,
-quyền `read`). Đây là phần xem của AC-07.1/07.2 (D-13). US-07 còn thiếu AC-07.3 (chi tiết hồ sơ,
-chọn bằng bàn phím); US-08 thêm nút check-in vào cùng bảng thay vì làm bảng mới.
+**Danh sách, chi tiết và check-in đã có sẵn** (`GET /api/btc/events/{mã}/registrations?q=&status=` và `GET /api/btc/events/{mã}/registrations/{displayCode}` cần `read`; `POST /api/btc/events/{mã}/check-in` cần `check_in` — US-07/08). US-09 (hoàn tác tham dự kèm lý do, quyền `undo_check_in`) sẽ gắn tiếp vào màn chi tiết S06 thay vì tạo bảng mới.
 
-**DB**: thêm migration mới `006_…sql` (004 là hủy đăng ký US-05), không sửa 004–005. Cấp quyền
-cột cho `force_app` trong `scripts/migrate.mjs`, theo nguyên tắc chỉ cột cần thiết.
+**DB**: `006_check_in.sql` đã mở BTC scope `(event_id, principal_id, command, request_key)` trên `command_receipts`, action `check_in` trên `audit_entries` và quyền `UPDATE (status, version, checked_at)` trên `registrations` cho `force_app`. Khi làm US-09 trở đi, thêm migration mới `007_…sql`, không sửa `001`–`006`. Cấp quyền cột cho `force_app` trong `scripts/migrate.mjs`, theo nguyên tắc chỉ cột cần thiết.
 
 ## 5. Test
 

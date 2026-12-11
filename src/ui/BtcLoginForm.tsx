@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseBtcEmail, parseBtcOtp } from "../domain/btc-access";
 import { AppError } from "../domain/registration";
+import { clearPendingBtcMutations } from "./BtcSession";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
 
@@ -38,10 +39,13 @@ export function BtcLoginForm() {
   const [notice, setNotice] = useState<"expired" | "logged_out" | null>(null);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
-    // Đã có phiên hợp lệ thì vào thẳng danh sách sự kiện; lý do chuyển về chỉ là nhãn hiển thị, không là quyền.
+    // Đã có phiên hợp lệ mà mở /btc/login thì vào thẳng danh sách sự kiện; khi vừa chuyển về do hết phiên/đăng xuất thì giữ trang đăng nhập.
     const reason = new URLSearchParams(window.location.search).get("reason");
+    const validReason = reason === "expired" || reason === "logged_out" ? reason : null;
+    if (validReason) clearPendingBtcMutations();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Đọc query sau hydration.
-    setNotice(reason === "expired" || reason === "logged_out" ? reason : null);
+    setNotice(validReason);
+    if (validReason) return;
     const controller = new AbortController();
     fetch("/api/btc/events", { cache: "no-store", signal: controller.signal })
       .then((response) => { if (response.ok && mounted.current) router.replace("/btc"); })
@@ -83,6 +87,7 @@ export function BtcLoginForm() {
     await run(async () => {
       const data = await post("/api/btc/session", input, "Mã không đúng hoặc đã hết hạn. Kiểm tra email mới nhất hoặc gửi lại mã.");
       if (data?.authenticated !== true) throw new Error("Invalid login");
+      clearPendingBtcMutations();
       if (!mounted.current) return;
       setCode(""); router.push("/btc");
     });

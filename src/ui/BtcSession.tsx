@@ -9,6 +9,19 @@ import { PendingLink as Link } from "./PendingLink";
 export const permissionLabels: Record<BtcPermission, string> = {
   read: "Xem danh sách", check_in: "Ghi nhận tham dự", undo_check_in: "Hoàn tác tham dự", report: "Xem báo cáo", export: "Xuất dữ liệu",
 };
+export const BTC_PENDING_PREFIX = "force:btc-check-in:";
+/** Xóa mọi thao tác ghi BTC đang chờ đối soát trong tab khi 401, đăng xuất hoặc đổi người đăng nhập. */
+export function clearPendingBtcMutations() {
+  if (typeof window === "undefined") return;
+  try {
+    const keys: string[] = [];
+    for (let index = 0; index < sessionStorage.length; index++) {
+      const key = sessionStorage.key(index);
+      if (key?.startsWith(BTC_PENDING_PREFIX)) keys.push(key);
+    }
+    for (const key of keys) sessionStorage.removeItem(key);
+  } catch { /* Trình duyệt chặn sessionStorage: không có pending nào được giữ. */ }
+}
 function isEvent(value: unknown): value is BtcEvent {
   if (!value || typeof value !== "object") return false;
   const row = value as Record<string, unknown>;
@@ -57,6 +70,7 @@ export function useBtcResource<T>(url: string, accept: (value: unknown) => value
   const blocked = useRef(false);
   const leave = useCallback((reason: "expired" | "logged_out") => {
     blocked.current = true; current.current?.abort(); current.current = null;
+    clearPendingBtcMutations();
     setData(null); setFailure(null); setLeaving(true);
     router.replace(`/btc/login?reason=${reason}`);
   }, [router]);

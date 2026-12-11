@@ -1,7 +1,8 @@
 import type pg from "pg";
-import type { BtcAccessStore, BtcSessionPrincipal, LoginCodeIssue } from "../application/btc-access";
-import type { BtcEvent, BtcEventInput, BtcMembership, BtcRegistrationDetail, BtcRegistrationQuery, BtcUser, BtcUserInput, BtcUserUpdate } from "../contracts/btc-access";
+import type { BtcAccessStore, BtcCheckInCommand, BtcSessionPrincipal, LoginCodeIssue } from "../application/btc-access";
+import type { BtcCheckInResult, BtcEvent, BtcEventInput, BtcMembership, BtcRegistrationDetail, BtcRegistrationQuery, BtcUser, BtcUserInput, BtcUserUpdate } from "../contracts/btc-access";
 import { isBtcPermission } from "../domain/btc-access";
+import { AppError } from "../domain/registration";
 import { pool } from "./postgres";
 
 const activeSession = "s.revoked_at IS NULL AND s.expires_at > clock_timestamp() AND p.disabled_at IS NULL";
@@ -123,6 +124,72 @@ export class PostgresBtcAccessStore implements BtcAccessStore {
           email: row.normalized_email, status: row.status, version: row.version,
           createdAt: row.created_at.toISOString(), checkedAt: row.checked_at ? row.checked_at.toISOString() : null }
       : null;
+  }
+  checkIn(eventCode: string, command: BtcCheckInCommand, makeFingerprint: (eventId: string) => string): Promise<BtcCheckInResult> {
+    return transaction(this.db, async (tx) => {
+      // Khóa tuần tự theo BTC receipt scope trong READ COMMITTED để retry đồng thời cùng key đọc đúng snapshot sau commit.
+      await tx.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
+        JSON.stringify([eventCode, command.principalId, "check_in", command.requestKey]),
+      ]);
+      const { rows: [event] } = await tx.query("SELECT id FROM events WHERE public_code = $1", [eventCode]);
+      if (!event) throw new AppError("NOT_FOUND", 404, "Không tìm thấy sự kiện.");
+      const fingerprint = makeFingerprint(String(event.id));
+      // Replay kiểm trước FOR UPDATE và trước so status/version: trả đúng kết quả lượt gốc đã commit.
+      const { rows: [receipt] } = await tx.query(
+        `SELECT fingerprint, result, registration_id FROM command_receipts
+         WHERE event_id = $1 AND principal_id = $2 AND command = 'check_in' AND request_key = $3`,
+        [event.id, command.principalId, command.requestKey],
+      );
+      if (receipt) {
+        if (receipt.fingerprint !== fingerprint || String(receipt.registration_id) !== command.registrationId) {
+          throw new AppError("STATE_CONFLICT", 409, "Lượt đối soát không khớp với yêu cầu gốc. Hãy làm mới hồ sơ trước khi thao tác tiếp.");
+        }
+        return receipt.result as BtcCheckInResult;
+      }
+      // Khóa hàng hồ sơ bằng FOR UPDATE để tuần tự hóa với máy check-in khác và với lệnh hủy US-05.
+      const { rows: [current] } = await tx.query(
+        "SELECT id, status, version FROM registrations WHERE event_id = $1 AND id = $2 FOR UPDATE",
+        [event.id, command.registrationId],
+      );
+      if (!current) throw new AppError("NOT_FOUND", 404, "Không tìm thấy người đăng ký này trong sự kiện.");
+      if (current.status === "checked") {
+        throw new AppError("STATE_CONFLICT", 409, "Người đăng ký này đã được ghi nhận tham dự trước đó. Trạng thái hiện tại được giữ nguyên, không cộng lặp.");
+      }
+      if (current.status === "cancelled") {
+        throw new AppError("STATE_CONFLICT", 409, "Hồ sơ đăng ký này đã hủy nên không thể ghi nhận tham dự.");
+      }
+      if (current.status !== "registered" || current.version !== command.expectedVersion) {
+        throw new AppError("STATE_CONFLICT", 409, "Phiên bản hồ sơ đã thay đổi trên máy chủ. Hãy đọc lại trạng thái hiện tại trước khi xác nhận.");
+      }
+      const { rows: [updated] } = await tx.query(
+        `UPDATE registrations
+         SET status = 'checked', version = version + 1, checked_at = clock_timestamp()
+         WHERE id = $1 AND event_id = $2 AND status = 'registered' AND version = $3
+         RETURNING display_code, version, checked_at, checked_at::text AS checked_at_exact`,
+        [current.id, event.id, command.expectedVersion],
+      );
+      if (!updated) {
+        throw new AppError("STATE_CONFLICT", 409, "Trạng thái hồ sơ vừa thay đổi. Hãy đọc lại trạng thái hiện tại trước khi xác nhận.");
+      }
+      const result: BtcCheckInResult = {
+        registrationId: command.registrationId,
+        displayCode: updated.display_code,
+        status: "checked",
+        version: updated.version,
+        checkedAt: (updated.checked_at as Date).toISOString(),
+      };
+      await tx.query(
+        `INSERT INTO audit_entries(event_id, registration_id, actor_id, action, previous_status, next_status, occurred_at, request_id)
+         VALUES ($1, $2, $3, 'check_in', 'registered', 'checked', $4::timestamptz, $5)`,
+        [event.id, current.id, `btc:${command.principalId}`, updated.checked_at_exact ?? updated.checked_at, command.requestId],
+      );
+      await tx.query(
+        `INSERT INTO command_receipts(event_id, principal_id, command, request_key, fingerprint, registration_id, result)
+         VALUES ($1, $2, 'check_in', $3, $4, $5, $6::jsonb)`,
+        [event.id, command.principalId, command.requestKey, fingerprint, current.id, JSON.stringify(result)],
+      );
+      return result;
+    });
   }
   async team(eventCode: string) {
     const { rows } = await this.db.query(`SELECT p.display_name, p.email, p.role,

@@ -1,5 +1,6 @@
-import { BTC_PERMISSIONS, type BtcEventInput, type BtcMembership, type BtcRegistrationQuery, type BtcPermission, type BtcRole, type BtcUserInput, type BtcUserUpdate } from "../contracts/btc-access";
+import { BTC_PERMISSIONS, type BtcCheckInInput, type BtcEventInput, type BtcMembership, type BtcRegistrationQuery, type BtcPermission, type BtcRole, type BtcUserInput, type BtcUserUpdate } from "../contracts/btc-access";
 import type { FieldErrors } from "../contracts/registration";
+import { validRegistrationId } from "./owner-access";
 import { AppError, validateFields } from "./registration";
 
 export function isBtcPermission(value: unknown): value is BtcPermission {
@@ -30,6 +31,20 @@ export function parseBtcDisplayCode(value: unknown): string {
     throw new AppError("VALIDATION", 422, "Mã đăng ký không đúng định dạng (ví dụ FORCE-001).");
   }
   return code;
+}
+const CHECK_IN_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** Kiểm tra payload check-in BTC (`registrationId` bigint dương, `expectedVersion` nguyên dương, `requestKey` UUID v4). */
+export function parseBtcCheckIn(input: unknown): BtcCheckInInput {
+  const value = record(input);
+  const id = value.registrationId;
+  const version = value.expectedVersion;
+  const key = value.requestKey;
+  if (!validRegistrationId(id)
+    || typeof version !== "number" || !Number.isSafeInteger(version) || version < 1 || version > 2_147_483_647
+    || typeof key !== "string" || !CHECK_IN_UUID.test(key)) {
+    throw new AppError("VALIDATION", 422, "Lượt ghi nhận tham dự không hợp lệ. Hãy đọc lại hồ sơ rồi thử lại.");
+  }
+  return { registrationId: id, expectedVersion: version, requestKey: key.toLowerCase() };
 }
 const text = (value: unknown) => typeof value === "string" ? value.replace(/\r\n?/g, "\n").replace(/\0/g, "").trim() : "";
 const oneLine = (value: unknown) => text(value).replace(/\s+/gu, " ");
