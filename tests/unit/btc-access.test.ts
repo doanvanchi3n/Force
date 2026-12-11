@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { authorizeBtc, BTC_REGISTRATION_LIMIT, createBtcEvent, createBtcUser, getBtcRegistrationDetail, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
-import { hashToken } from "../../src/application/owner-access";
-import type { BtcEvent, BtcRegistrationDetail } from "../../src/contracts/btc-access";
-import { eventSlug, isBtcPermission, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
+import { authorizeBtc, BTC_REGISTRATION_LIMIT, checkInBtcRegistration, checkInBtcRegistrationWithAuth, checkInFingerprint, createBtcEvent, createBtcUser, getBtcRegistrationDetail, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
+import { cancelFingerprint, hashToken } from "../../src/application/owner-access";
+import type { BtcCheckInResult, BtcEvent, BtcRegistrationDetail } from "../../src/contracts/btc-access";
+import { eventSlug, isBtcPermission, parseBtcCheckIn, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
+import { AppError } from "../../src/domain/registration";
 
 const token = "b".repeat(64);
 const adminToken = "c".repeat(64);
@@ -25,6 +26,13 @@ function store(overrides: Partial<BtcAccessStore> = {}): BtcAccessStore {
     eventDetail: vi.fn(async () => ({ description: "Mô tả A", acceptingRegistrations: true })),
     registrations: vi.fn(async () => ({ registrations: [], matched: 0, eventTotal: 0 })),
     registrationDetail: vi.fn(async () => null),
+    checkIn: vi.fn(async (_code, cmd): Promise<BtcCheckInResult> => ({
+      registrationId: cmd.registrationId,
+      displayCode: `FORCE-${cmd.registrationId.padStart(3, "0")}`,
+      status: "checked",
+      version: cmd.expectedVersion + 1,
+      checkedAt: "2026-12-20T02:05:00.000Z",
+    })),
     team: vi.fn(async () => []),
     createEvent: vi.fn(async (slug: string) => slug),
     ...overrides,
@@ -258,5 +266,129 @@ describe("US-07 tìm/lọc và chi tiết người đăng ký", () => {
     expect(missingStore.registrationDetail).not.toHaveBeenCalled();
     await expect(getBtcRegistrationDetail(missingStore, token, "event-a", "FORCE-999")).rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
     expect(missingStore.registrationDetail).toHaveBeenCalledWith("event-a", "FORCE-999");
+  });
+});
+
+describe("US-08 ghi nhận tham dự đúng một lần (parse, fingerprint, use case)", () => {
+  const validKey = "550E8400-E29B-41D4-A716-446655440000";
+  const requestId = "11111111-2222-4333-8444-555555555555";
+
+  it("parseBtcCheckIn chuẩn hóa requestKey chữ thường, giữ biên bigint/integer và chặn input sai bằng 422", () => {
+    expect(parseBtcCheckIn({ registrationId: "1", expectedVersion: 1, requestKey: validKey, principalId: "999", role: "admin" })).toEqual({
+      registrationId: "1",
+      expectedVersion: 1,
+      requestKey: validKey.toLowerCase(),
+    });
+    expect(parseBtcCheckIn({ registrationId: "9223372036854775807", expectedVersion: 2_147_483_647, requestKey: validKey.toLowerCase() })).toEqual({
+      registrationId: "9223372036854775807",
+      expectedVersion: 2_147_483_647,
+      requestKey: validKey.toLowerCase(),
+    });
+
+    const badInputs: unknown[] = [
+      null, undefined, [], "1", 42, {},
+      { registrationId: "", expectedVersion: 1, requestKey: validKey },
+      { registrationId: "0", expectedVersion: 1, requestKey: validKey },
+      { registrationId: "01", expectedVersion: 1, requestKey: validKey },
+      { registrationId: "-1", expectedVersion: 1, requestKey: validKey },
+      { registrationId: " 1 ", expectedVersion: 1, requestKey: validKey },
+      { registrationId: "FORCE-001", expectedVersion: 1, requestKey: validKey },
+      { registrationId: "9223372036854775808", expectedVersion: 1, requestKey: validKey },
+      { registrationId: 1, expectedVersion: 1, requestKey: validKey },
+      { registrationId: "1", expectedVersion: 0, requestKey: validKey },
+      { registrationId: "1", expectedVersion: -1, requestKey: validKey },
+      { registrationId: "1", expectedVersion: 1.5, requestKey: validKey },
+      { registrationId: "1", expectedVersion: 2_147_483_648, requestKey: validKey },
+      { registrationId: "1", expectedVersion: "1", requestKey: validKey },
+      { registrationId: "1", expectedVersion: NaN, requestKey: validKey },
+      { registrationId: "1", expectedVersion: 1, requestKey: "" },
+      { registrationId: "1", expectedVersion: 1, requestKey: "not-a-uuid" },
+      { registrationId: "1", expectedVersion: 1, requestKey: "550e8400-e29b-11d4-a716-446655440000" }, // UUID v1
+      { registrationId: "1", expectedVersion: 1, requestKey: "550e8400-e29b-41d4-c716-446655440000" }, // sai variant
+    ];
+    for (const bad of badInputs) {
+      expect(() => parseBtcCheckIn(bad)).toThrowError(expect.objectContaining({ code: "VALIDATION", status: 422 }));
+    }
+  });
+
+  it("checkInFingerprint tạo SHA-256 cố định theo command/eventId/registrationId/expectedVersion", () => {
+    const base = { registrationId: "12", expectedVersion: 1, requestKey: validKey.toLowerCase() };
+    const fp = checkInFingerprint(base, "5");
+    expect(fp).toMatch(/^[0-9a-f]{64}$/);
+    expect(checkInFingerprint({ ...base, requestKey: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" }, "5")).toBe(fp);
+    expect(checkInFingerprint(base, "6")).not.toBe(fp);
+    expect(checkInFingerprint({ ...base, registrationId: "13" }, "5")).not.toBe(fp);
+    expect(checkInFingerprint({ ...base, expectedVersion: 2 }, "5")).not.toBe(fp);
+    expect(cancelFingerprint({ expectedVersion: 1, requestKey: base.requestKey }, "5", "12")).not.toBe(fp);
+  });
+
+  it("checkInBtcRegistration kiểm tra 401/403 trước parse 422, truyền principalId từ guard server và chuyển tiếp 404/409", async () => {
+    const unauth = store();
+    await expect(checkInBtcRegistration(unauth, null, "event-a", {}, requestId)).rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
+    await expect(checkInBtcRegistration(unauth, "bad-token", "event-a", { registrationId: "1", expectedVersion: 1, requestKey: validKey }, requestId))
+      .rejects.toMatchObject({ code: "NOT_AUTHENTICATED", status: 401 });
+    expect(unauth.event).not.toHaveBeenCalled();
+    expect(unauth.checkIn).not.toHaveBeenCalled();
+
+    const readOnlyStore = store({
+      event: vi.fn(async (_id: string, code: string) => code === "event-a" ? { ...eventA, permissions: ["read"] as BtcEvent["permissions"] } : null),
+    });
+    await expect(checkInBtcRegistration(readOnlyStore, token, "event-a", {}, requestId)).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    await expect(checkInBtcRegistration(readOnlyStore, token, "event-b", { registrationId: "1", expectedVersion: 1, requestKey: validKey }, requestId))
+      .rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    await expect(
+      checkInBtcRegistrationWithAuth(
+        readOnlyStore,
+        { principal: member, event: { ...eventA, permissions: ["read"] } },
+        { registrationId: "1", expectedVersion: 1, requestKey: validKey },
+        requestId,
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+    expect(readOnlyStore.checkIn).not.toHaveBeenCalled();
+
+    const okStore = store();
+    await expect(checkInBtcRegistration(okStore, token, "event-a", { registrationId: "0", expectedVersion: 1, requestKey: validKey }, requestId))
+      .rejects.toMatchObject({ code: "VALIDATION", status: 422 });
+    expect(okStore.checkIn).not.toHaveBeenCalled();
+
+    let makeFp: ((eventId: string) => string) | undefined;
+    const captureStore = store({
+      checkIn: vi.fn(async (_code, cmd, fp) => {
+        makeFp = fp;
+        return { registrationId: cmd.registrationId, displayCode: "FORCE-008", status: "checked" as const, version: 2, checkedAt: "2026-12-20T02:10:00.000Z" };
+      }),
+    });
+    const result = await checkInBtcRegistration(
+      captureStore,
+      token,
+      "event-a",
+      { registrationId: "8", expectedVersion: 1, requestKey: validKey, principalId: "forged-999" },
+      requestId,
+    );
+    expect(result).toEqual({
+      registrationId: "8",
+      displayCode: "FORCE-008",
+      status: "checked",
+      version: 2,
+      checkedAt: "2026-12-20T02:10:00.000Z",
+    });
+    expect(captureStore.checkIn).toHaveBeenCalledWith(
+      "event-a",
+      { registrationId: "8", expectedVersion: 1, requestKey: validKey.toLowerCase(), principalId: "7", requestId },
+      expect.any(Function),
+    );
+    expect(makeFp!("42")).toBe(checkInFingerprint({ registrationId: "8", expectedVersion: 1, requestKey: validKey.toLowerCase() }, "42"));
+
+    const conflictStore = store({
+      checkIn: vi.fn(async () => { throw new AppError("STATE_CONFLICT", 409, "Đã tham dự"); }),
+    });
+    await expect(checkInBtcRegistration(conflictStore, token, "event-a", { registrationId: "8", expectedVersion: 1, requestKey: validKey }, requestId))
+      .rejects.toMatchObject({ code: "STATE_CONFLICT", status: 409 });
+
+    const missingRegStore = store({
+      checkIn: vi.fn(async () => { throw new AppError("NOT_FOUND", 404, "Không tìm thấy"); }),
+    });
+    await expect(checkInBtcRegistration(missingRegStore, token, "event-a", { registrationId: "999", expectedVersion: 1, requestKey: validKey }, requestId))
+      .rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
   });
 });

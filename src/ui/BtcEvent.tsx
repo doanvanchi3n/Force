@@ -1,9 +1,9 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { BTC_PERMISSIONS, type BtcEventDetail, type BtcPermission, type BtcPrincipal, type BtcRegistrationDetail, type BtcRegistrationList, type BtcRegistrationRow, type BtcRegistrationStatus, type BtcSummary, type BtcTeam, type BtcTeamMember, type BtcWorkspace } from "../contracts/btc-access";
-import { isBtcPermission, parseBtcRegistrationQuery } from "../domain/btc-access";
-import { BtcShell, Checking, FailureNotice, eventTime, initials, isSummary, isWorkspace, permissionLabels, PermissionGrid, useBtcResource, type NavItem } from "./BtcSession";
+import { BTC_PERMISSIONS, type BtcCheckInResult, type BtcEventDetail, type BtcPermission, type BtcPrincipal, type BtcRegistrationDetail, type BtcRegistrationList, type BtcRegistrationRow, type BtcRegistrationStatus, type BtcSummary, type BtcTeam, type BtcTeamMember, type BtcWorkspace } from "../contracts/btc-access";
+import { isBtcPermission, parseBtcCheckIn, parseBtcRegistrationQuery } from "../domain/btc-access";
+import { BTC_PENDING_PREFIX, BtcShell, Checking, clearPendingBtcMutations, FailureNotice, eventTime, initials, isSummary, isWorkspace, permissionLabels, PermissionGrid, useBtcResource, type NavItem } from "./BtcSession";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
 
@@ -15,11 +15,10 @@ function phase(event: BtcEventDetail) {
   if (Date.parse(event.startsAt) <= now) return { label: "Đang diễn ra", tone: "live" };
   return { label: "Sắp diễn ra", tone: "upcoming" };
 }
-const tabs = (eventCode: string): { key: Tab | "check-in" | "report"; label: string; icon: string; href?: string }[] => [
+const tabs = (eventCode: string): { key: Tab | "report"; label: string; icon: string; href?: string }[] => [
   { key: "overview", label: "Tổng quan", icon: "◎", href: `/btc/events/${eventCode}` },
   { key: "registrations", label: "Người đăng ký", icon: "☰", href: `/btc/events/${eventCode}/registrations` },
   { key: "team", label: "Ban tổ chức", icon: "◉", href: `/btc/events/${eventCode}/team` },
-  { key: "check-in", label: "Check-in", icon: "✓" },
   { key: "report", label: "Báo cáo", icon: "▤" },
 ];
 const WorkspaceContext = createContext<BtcWorkspace | null>(null);
@@ -198,6 +197,47 @@ export function BtcRegistrationsView() {
   return <RegistrationList event={useWorkspace().event} />;
 }
 
+type PendingBtcCheckIn = {
+  principalEmail: string;
+  eventCode: string;
+  displayCode: string;
+  registrationId: string;
+  expectedVersion: number;
+  requestKey: string;
+};
+const checkInStorageKey = (eventCode: string, displayCode: string) =>
+  `${BTC_PENDING_PREFIX}${eventCode}:${displayCode.trim().toUpperCase()}`;
+
+function isCheckInResult(value: unknown, registrationId: string, displayCode: string): value is BtcCheckInResult {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return row.registrationId === registrationId && row.displayCode === displayCode && row.status === "checked"
+    && Number.isSafeInteger(row.version) && (row.version as number) > 1
+    && typeof row.checkedAt === "string" && Number.isFinite(Date.parse(row.checkedAt));
+}
+function readPendingBtcCheckIn(eventCode: string, displayCode: string, principalEmail: string): PendingBtcCheckIn | null {
+  if (typeof window === "undefined") return null;
+  const key = checkInStorageKey(eventCode, displayCode);
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(key); } catch { return null; }
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid pending");
+    if (typeof value.principalEmail !== "string" || value.principalEmail !== principalEmail) {
+      // Đổi tài khoản BTC trên cùng tab: dọn toàn bộ pending cũ, không tự gửi lại dưới quyền người mới.
+      clearPendingBtcMutations();
+      return null;
+    }
+    const normalizedCode = displayCode.trim().toUpperCase();
+    if (value.eventCode !== eventCode || value.displayCode !== normalizedCode) throw new Error("Scope mismatch");
+    const parsed = parseBtcCheckIn(value);
+    return { principalEmail, eventCode, displayCode: normalizedCode, ...parsed };
+  } catch {
+    try { sessionStorage.removeItem(key); } catch { /* Bỏ qua khi không xóa được. */ }
+    return null;
+  }
+}
 function isRegistrationDetail(value: unknown, eventCode: string): value is BtcRegistrationDetail {
   if (!value || typeof value !== "object") return false;
   const row = value as Record<string, unknown>;
@@ -206,7 +246,10 @@ function isRegistrationDetail(value: unknown, eventCode: string): value is BtcRe
     && Number.isSafeInteger(row.version) && (row.version as number) > 0
     && typeof row.createdAt === "string" && (row.checkedAt === null || typeof row.checkedAt === "string");
 }
-function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; displayCode: string }) {
+function RegistrationDetail({ event, principal, displayCode }: { event: BtcEventDetail; principal: BtcPrincipal; displayCode: string }) {
+  const router = useRouter();
+  const canCheckIn = event.permissions.includes("check_in");
+  const storageKey = checkInStorageKey(event.eventCode, displayCode);
   const [backHref] = useState(() => {
     const parsed = parseBtcRegistrationQuery(new URLSearchParams(window.location.search));
     const params = new URLSearchParams();
@@ -214,17 +257,167 @@ function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; dis
     if (parsed.status) params.set("status", parsed.status);
     return `/btc/events/${encodeURIComponent(event.eventCode)}/registrations${params.size ? `?${params}` : ""}`;
   });
+  const [pending, setPending] = useState<PendingBtcCheckIn | null>(() => readPendingBtcCheckIn(event.eventCode, displayCode, principal.email));
+  const [checkedResult, setCheckedResult] = useState<BtcCheckInResult | null>(null);
+  const [checkInBusy, setCheckInBusy] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [alertState, setAlertState] = useState<{ title: string; message: string; tone: "warning" | "danger"; tick: number } | null>(() =>
+    readPendingBtcCheckIn(event.eventCode, displayCode, principal.email)
+      ? {
+          title: "Chưa xác định kết quả check-in",
+          message: "Lượt xác nhận trước đang được giữ trong tab này. Bấm “Đối soát lượt check-in” để gửi lại đúng lượt đó, không tạo lượt mới.",
+          tone: "warning",
+          tick: 0,
+        }
+      : null,
+  );
+  const [successState, setSuccessState] = useState<{ message: string; tick: number } | null>(null);
   const accept = useCallback((value: unknown): value is BtcRegistrationDetail => isRegistrationDetail(value, event.eventCode), [event.eventCode]);
-  const { data, failure, busy, reload } = useBtcResource(
+  const { data: fetched, failure, busy, reload } = useBtcResource(
     `/api/btc/events/${encodeURIComponent(event.eventCode)}/registrations/${encodeURIComponent(displayCode)}`,
     accept,
     { keepOnError: true },
   );
+  const data = fetched && checkedResult?.registrationId === fetched.registrationId && checkedResult.version >= fetched.version
+    ? { ...fetched, status: "checked" as const, version: checkedResult.version, checkedAt: checkedResult.checkedAt }
+    : fetched;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
+  const inFlightRef = useRef(false);
+  const mountedRef = useRef(false);
+  const tickRef = useRef(0);
   useEffect(() => {
-    if (data && !focused.current) { focused.current = true; headingRef.current?.focus(); }
-  }, [data]);
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+  useEffect(() => {
+    if (fetched && !focused.current) { focused.current = true; headingRef.current?.focus(); }
+  }, [fetched]);
+  useEffect(() => {
+    if (alertState && alertState.tick > 0) alertRef.current?.focus();
+  }, [alertState]);
+  useEffect(() => {
+    if (successState) successRef.current?.focus();
+  }, [successState]);
+  function showAlert(title: string, message: string, tone: "warning" | "danger" = "warning") {
+    tickRef.current += 1;
+    setSuccessState(null);
+    setAlertState({ title, message, tone, tick: tickRef.current });
+  }
+  function clearPending() {
+    try { sessionStorage.removeItem(storageKey); } catch { /* Không xóa được vẫn an toàn khi replay. */ }
+    setPending(null);
+  }
+  async function sendCheckIn(command: PendingBtcCheckIn) {
+    if (inFlightRef.current || busy) return;
+    if (!navigator.onLine) {
+      showAlert("Chưa xác định kết quả check-in", "Đang mất kết nối. Lượt gửi vẫn được giữ trong tab này; hãy kết nối lại rồi bấm “Đối soát lượt check-in”.");
+      return;
+    }
+    inFlightRef.current = true;
+    setCheckInBusy(true);
+    setAlertState(null);
+    setSuccessState(null);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8_000);
+    try {
+      const response = await fetch(`/api/btc/events/${encodeURIComponent(event.eventCode)}/check-in`, {
+        method: "POST",
+        cache: "no-store",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registrationId: command.registrationId,
+          expectedVersion: command.expectedVersion,
+          requestKey: command.requestKey,
+        }),
+      });
+      const body = await response.json().catch(() => null) as { code?: unknown; message?: unknown; data?: unknown; requestId?: unknown } | null;
+      if (response.status === 401) {
+        clearPendingBtcMutations();
+        if (!mountedRef.current) return;
+        setPending(null);
+        setSessionExpired(true);
+        router.replace("/btc/login?reason=expired");
+        return;
+      }
+      if (response.ok) {
+        if (!body || typeof body.requestId !== "string" || !body.requestId.trim() || !isCheckInResult(body.data, command.registrationId, command.displayCode)) {
+          throw new Error("Invalid check-in result");
+        }
+        try { sessionStorage.removeItem(storageKey); } catch { /* Bỏ qua lỗi xóa sau commit. */ }
+        if (!mountedRef.current) return;
+        setPending(null);
+        setCheckedResult(body.data);
+        tickRef.current += 1;
+        setSuccessState({
+          message: `Đã ghi nhận tham dự cho ${body.data.displayCode}. Trạng thái hiện tại là “Đã tham dự”.`,
+          tick: tickRef.current,
+        });
+        return;
+      }
+      if (response.status === 403) {
+        clearPending();
+        if (!mountedRef.current) return;
+        showAlert("Không có quyền thực hiện", typeof body?.message === "string" && body.message ? body.message : "Bạn chưa có quyền thực hiện thao tác này.", "danger");
+        void reload();
+        return;
+      }
+      if (response.status === 404) {
+        clearPending();
+        if (!mountedRef.current) return;
+        void reload();
+        return;
+      }
+      if ((response.status === 409 && body?.code === "STATE_CONFLICT") || response.status === 422) {
+        clearPending();
+        if (!mountedRef.current) return;
+        setCheckedResult(null);
+        const reason = typeof body?.message === "string" && body.message ? body.message : "Trạng thái hoặc phiên bản hồ sơ đã thay đổi trên máy chủ.";
+        showAlert("Không thể ghi nhận tham dự", `${reason} Đã đọc lại trạng thái hiện tại để đối chiếu.`, "warning");
+        void reload();
+        return;
+      }
+      throw new Error("Temporary failure");
+    } catch {
+      if (!mountedRef.current) return;
+      showAlert(
+        "Chưa xác định kết quả check-in",
+        "Chưa nhận được phản hồi xác định từ máy chủ. Lượt gửi đang được giữ trong tab này; hãy kiểm tra kết nối rồi bấm “Đối soát lượt check-in” để gửi lại đúng lượt đó, không tạo lượt mới.",
+        "warning",
+      );
+    } finally {
+      window.clearTimeout(timeout);
+      inFlightRef.current = false;
+      if (mountedRef.current) setCheckInBusy(false);
+    }
+  }
+  function confirmCheckIn() {
+    if (!data || data.status !== "registered" || !canCheckIn || inFlightRef.current || busy) return;
+    if (!navigator.onLine) {
+      showAlert("Đang mất kết nối", "Đang mất kết nối. Chưa thể cập nhật trạng thái; hồ sơ vẫn giữ nguyên.");
+      return;
+    }
+    const command: PendingBtcCheckIn = {
+      principalEmail: principal.email,
+      eventCode: event.eventCode,
+      displayCode: data.displayCode,
+      registrationId: data.registrationId,
+      expectedVersion: data.version,
+      requestKey: crypto.randomUUID(),
+    };
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(command));
+    } catch {
+      showAlert("Chưa thể gửi yêu cầu", "Trình duyệt không cho phép giữ tạm lượt gửi trong tab này. Hãy bật lưu trữ phiên rồi thử lại.");
+      return;
+    }
+    setPending(command);
+    void sendCheckIn(command);
+  }
+  if (sessionExpired) return <Checking leaving={true} text="Đang chuyển tới trang đăng nhập…" />;
   if (failure === "forbidden") return <FailureNotice failure="forbidden" />;
   if (failure === "not_found") {
     return <div className="notice warning" role="alert">
@@ -251,12 +444,13 @@ function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; dis
     </div>;
   }
   if (!data) return <Checking leaving={false} text="Đang tải chi tiết người đăng ký…" />;
+  const ownPending = canCheckIn && pending?.registrationId === data.registrationId ? pending : null;
   return <section aria-labelledby="btc-reg-detail-title">
     <div className="btc-detail-top">
       <Link className="back-link" href={backHref}>← Quay lại danh sách</Link>
-      <button type="button" className="button secondary btc-reload" onClick={() => void reload()} disabled={busy}>{busy ? "Đang tải…" : "Làm mới"}</button>
+      <button type="button" className="button secondary btc-reload" onClick={() => void reload()} disabled={busy || checkInBusy}>{busy ? "Đang tải…" : "Làm mới"}</button>
     </div>
-    {failure === "unavailable" && <p className="notice warning" role="status">Chưa làm mới được chi tiết; đang giữ thông tin lần trước (chưa làm mới). <button type="button" className="btc-link-button" onClick={() => void reload()} disabled={busy}>Thử lại</button></p>}
+    {failure === "unavailable" && <p className="notice warning" role="status">Chưa làm mới được chi tiết; đang giữ thông tin lần trước (chưa làm mới). <button type="button" className="btc-link-button" onClick={() => void reload()} disabled={busy || checkInBusy}>Thử lại</button></p>}
     <div className="btc-card btc-detail-card">
       <div className="btc-detail-head">
         <div><p className="btc-card-label">{data.displayCode}</p><h2 id="btc-reg-detail-title" ref={headingRef} tabIndex={-1}>{data.name}</h2></div>
@@ -271,13 +465,51 @@ function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; dis
         {data.checkedAt && <><dt>Tham dự lúc</dt><dd>{longTime(data.checkedAt, event.timezone)}</dd></>}
         <dt>Phiên bản hồ sơ</dt><dd>{data.version}</dd>
       </dl>
+      <div className="btc-checkin-box">
+        {alertState && <div ref={alertRef} tabIndex={-1} role="alert" aria-labelledby="btc-checkin-alert-title" className={`notice ${alertState.tone}`}>
+          <h3 id="btc-checkin-alert-title">{alertState.title}</h3>
+          <p>{alertState.message}</p>
+        </div>}
+        {successState && !alertState && <div ref={successRef} tabIndex={-1} role="status" aria-labelledby="btc-checkin-success-title" className="notice success">
+          <h3 id="btc-checkin-success-title">Đã ghi nhận tham dự</h3>
+          <p>{successState.message}</p>
+        </div>}
+        {!canCheckIn
+          ? <p className="btc-checkin-reason" role="note">Bạn chưa có quyền thực hiện thao tác này. Cần quyền <strong>Ghi nhận tham dự</strong> trên sự kiện để xác nhận tại bàn.</p>
+          : ownPending
+            ? <div className="btc-checkin-actions">
+              <button type="button" className="button primary" onClick={() => void sendCheckIn(ownPending)} disabled={busy || checkInBusy}>
+                {checkInBusy ? "Đang đối soát check-in…" : "Đối soát lượt check-in"}
+              </button>
+              <p className="btc-checkin-reason" role="status" aria-live="polite">
+                {checkInBusy ? "Đang gửi lại cùng lượt xác nhận tới máy chủ…" : "Giữ nguyên mã yêu cầu của lượt trước để đối soát an toàn, không tạo lượt mới."}
+              </p>
+            </div>
+            : data.status === "registered"
+              ? <div className="btc-checkin-actions">
+                <button type="button" className="button primary" onClick={confirmCheckIn} disabled={busy || checkInBusy}>
+                  {checkInBusy ? "Đang xác nhận check-in…" : "Xác nhận check-in"}
+                </button>
+                <p className="btc-checkin-reason" role="status" aria-live="polite">
+                  {checkInBusy ? "Đang chờ máy chủ xác nhận tham dự…" : "Đối chiếu họ tên, email và mã với người đang có mặt trước khi xác nhận."}
+                </p>
+              </div>
+              : <div className="btc-checkin-actions">
+                <button type="button" className="button secondary" disabled>Xác nhận check-in</button>
+                <p className="btc-checkin-reason">
+                  {data.status === "checked"
+                    ? "Hồ sơ này đã được ghi nhận tham dự, không cộng lặp."
+                    : "Hồ sơ này đã hủy đăng ký nên không thể ghi nhận tham dự."}
+                </p>
+              </div>}
+      </div>
       <p className="btc-detail-note">Thông tin chỉ để đối chiếu tại bàn. Mở trang này không tự ghi nhận tham dự.</p>
     </div>
   </section>;
 }
 export function BtcRegistrationDetailView({ displayCode }: { displayCode: string }) {
-  const { event } = useWorkspace();
-  return <RegistrationDetail key={`${event.eventCode}:${displayCode}`} event={event} displayCode={displayCode} />;
+  const { event, principal } = useWorkspace();
+  return <RegistrationDetail key={`${event.eventCode}:${displayCode}:${principal.email}`} event={event} principal={principal} displayCode={displayCode} />;
 }
 
 function isTeam(value: unknown): value is BtcTeam {

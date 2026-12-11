@@ -3,7 +3,7 @@ title: Force — Stories, acceptance criteria và business rules
 status: active
 approval: pending
 namespace: force-core-2026-11-27
-updated: 2026-12-02
+updated: 2026-12-11
 tags: [force, requirements]
 ---
 
@@ -124,7 +124,7 @@ Là BTC, tôi muốn đăng nhập và chỉ vào sự kiện mình được ph�
 
 ### US-07 — Tìm đúng người trước khi ghi nhận
 
-> Core dev (D-13, 04/12/2026): tab Người đăng ký đã có phần xem cho AC-07.1/07.2 (tìm tên/email/mã, lọc trạng thái, rỗng khác không khớp, bộ lọc trên URL) trong [E2E BTC](../../tests/e2e/btc-access.spec.ts); AC-07.3 (chi tiết hồ sơ, bàn phím chọn người) và US-08 check-in chưa làm. Chưa nghiệm thu.
+> Core dev (D-13, 04/12/2026; hoàn thiện US-07 ngày 10/12/2026 trên `main` `1920a27`): tab Người đăng ký và chi tiết `/registrations/{displayCode}` đã hoàn tất AC-07.1…07.3 trong [integration US-07](../../tests/integration/btc-registrations.test.ts) và [E2E US-07](../../tests/e2e/btc-registrations.spec.ts). Chưa nghiệm thu client.
 
 Là BTC, tôi muốn tìm và lọc đăng ký theo trạng thái để đối chiếu người đang đến bàn.
 
@@ -144,6 +144,15 @@ Là BTC, tôi muốn đối chiếu và xác nhận check-in để ghi nhận đ
 - **AC-08.2:** Cho trước checked/cancelled hoặc người chưa tìm thấy, khi bấm/xử lý lặp, thì không tăng tham dự hoặc tạo người mới; phản hồi nêu trạng thái/cách đối chiếu. Quét/chọn không tự xác nhận.
 - **AC-08.3:** Cho trước hai máy đồng thời check-in hoặc một máy hủy và một máy check-in từ cùng phiên bản, khi xử lý, thì chỉ một chuyển trạng thái thắng; máy còn lại nhận trạng thái mới/xung đột, không ghi đè.
 - **AC-08.4:** Cho trước lỗi mạng/quyền, khi cập nhật, thì không báo hoàn tất; timeout sau gửi dùng đối soát request để biết đã ghi hay chưa. Không lưu offline rồi tuyên bố đã đồng bộ.
+
+**Bằng chứng core dev US-08 ngày 11/12/2026 — trên nhánh `feat/us-08-check-in-dev` (nền `1920a27`); chưa review chéo, chưa merge, chưa nghiệm thu client, OQ-02/07/09 vẫn mở:**
+
+[Unit BTC](../../tests/unit/btc-access.test.ts) thêm 3 nhóm ca cho `parseBtcCheckIn`, `checkInFingerprint` và `checkInBtcRegistration` (tổng 101 unit / 5 tệp); [PostgreSQL/API check-in](../../tests/integration/btc-check-in.test.ts) 7 ca chuyên sâu (tổng 75 integration / 6 tệp trên DB `_test`); [E2E check-in](../../tests/e2e/btc-check-in.spec.ts) 5 ca với Chrome trên production server (tổng 55 E2E / 6 tệp). Lint, typecheck, build, link check và diff check đều qua. Chi tiết khóa tại [spec US-08](../../_bmad-output/implementation-artifacts/spec-us-08-ghi-nhan-tham-du-core-dev.md).
+
+- AC-08.1: `POST /api/btc/events/{eventCode}/check-in` qua `authorizeBtcRequest(..., "check_in", true)` chuyển `registered` → `checked`, `version + 1`, dùng chính `checked_at` từ `UPDATE ... RETURNING` ghi vào `audit_entries.occurred_at` (`actor_id = btc:<principalId>`) cùng `command_receipts` trong một giao dịch; đọc lại trên S06, S05, Tổng quan và S03 chủ hồ sơ đều thấy “Đã tham dự”, quay lại S05 giữ nguyên `?q=&status=`.
+- AC-08.2: tìm/lọc/mở S06 không tự động check-in; hồ sơ đang `checked` hoặc `cancelled` trả `409 STATE_CONFLICT` và khóa nút trên S06 kèm lý do; `registrationId` không tồn tại hoặc thuộc sự kiện khác trả `404 NOT_FOUND`, không tạo hồ sơ mới.
+- AC-08.3: khóa hàng `FOR UPDATE` trên `registrations` tuần tự hóa cả 10 request check-in đồng thời từ nhiều máy BTC lẫn đua song phương với lệnh hủy US-05 (`FOR UPDATE OF r`) — chỉ đúng 1 chuyển trạng thái thắng (`200`), phía còn lại nhận `409 STATE_CONFLICT` và UI tự đọc lại trạng thái mới.
+- AC-08.4: mất mạng trước gửi báo lỗi tại chỗ và không lưu hàng đợi offline; lỗi `503` hoặc mất phản hồi sau commit giữ `requestKey` gắn `principalEmail` trong `sessionStorage` qua reload để “Đối soát lượt check-in” trả đúng kết quả gốc không cộng lặp; lỗi ghi audit/receipt rollback cả hồ sơ; `401`, đăng xuất hoặc đổi người đăng nhập xóa sạch mọi pending `force:btc-check-in:*`.
 
 ### US-09 — Sửa một lần ghi nhận nhầm có dấu vết
 

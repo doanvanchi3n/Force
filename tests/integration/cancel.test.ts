@@ -170,10 +170,10 @@ describe("US-05 hủy đăng ký qua PostgreSQL và API trực tiếp", () => {
       for (const forbidden of [me.secret, me.token, "Ban Thu", "ban@example.test"]) expect(log).not.toContain(forbidden);
     } finally { logs.mockRestore(); }
   });
-  it("app role chỉ UPDATE status/version của registrations, không đổi cột khác hoặc xóa", async () => {
+  it("app role chỉ UPDATE status/version/checked_at của registrations, không đổi cột khác hoặc xóa", async () => {
     await owner();
     for (const sql of ["UPDATE registrations SET name='X'", "UPDATE registrations SET normalized_email='x@example.test'", "UPDATE registrations SET access_secret_hash=access_secret_hash",
-      "UPDATE registrations SET checked_at=NULL", "UPDATE registrations SET event_id=event_id", "DELETE FROM registrations", "UPDATE audit_entries SET action='cancel'", "UPDATE command_receipts SET result='{}'::jsonb"]) {
+      "UPDATE registrations SET created_at=created_at", "UPDATE registrations SET event_id=event_id", "DELETE FROM registrations", "DELETE FROM audit_entries", "DELETE FROM command_receipts", "UPDATE audit_entries SET action='cancel'", "UPDATE command_receipts SET result='{}'::jsonb"]) {
       await expect(pool.query(sql)).rejects.toMatchObject({ code: "42501" });
     }
   });
