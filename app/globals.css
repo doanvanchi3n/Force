@@ -69,3 +69,12 @@
 @media(max-width:479px){.btc-info{grid-template-columns:minmax(0,1fr);gap:2px}.btc-info dt{margin-top:10px}}
 .btc-event-form{max-width:760px}.btc-event-form .field{margin:16px 0}.btc-event-form textarea{width:100%;min-height:120px;border:1px solid var(--control-border);border-radius:6px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff;resize:vertical}.btc-event-form textarea[aria-invalid="true"]{border-color:var(--danger)}.btc-event-form .actions{margin-bottom:0}
 .confirm-dialog{border:0;border-radius:20px;padding:32px;width:min(480px,calc(100vw - 32px));color:var(--ink);background:var(--surface)}.confirm-dialog::backdrop{background:rgba(24,43,58,.55)}.confirm-dialog .actions{margin-bottom:0}.danger-action{background:var(--danger);color:#fff}.danger-action:hover{background:#8F1B2A}
+.btc-report-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.btc-report-head h2{margin:0;font-size:1.5rem}
+.btc-report-error{display:grid;gap:12px;justify-items:start;margin-bottom:16px}
+.btc-stats-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.btc-stat.rate strong{color:var(--primary)}
+.btc-report-table tbody tr{cursor:default}.btc-report-table tbody tr:hover{background:transparent}
+@media(max-width:1099px){.btc-stats-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:639px){.btc-stats-5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:479px){.btc-stats-5{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:599px){.btc-report-table thead{position:static;width:auto;height:auto;overflow:visible;clip:auto}.btc-report-table tr{display:table-row;padding:0}.btc-report-table td{display:table-cell;padding:12px 16px;border-bottom:1px solid var(--border);text-align:left}.btc-report-table td:nth-child(2){order:0}}

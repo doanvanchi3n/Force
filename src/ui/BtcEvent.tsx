@@ -7,7 +7,7 @@ import { BTC_PENDING_PREFIX, BTC_UNDO_PENDING_PREFIX, BtcShell, Checking, clearP
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
 
-type Tab = "overview" | "registrations" | "team";
+type Tab = "overview" | "registrations" | "team" | "report";
 const statusLabels: Record<BtcRegistrationStatus, string> = { registered: "Đã đăng ký", checked: "Đã tham dự", cancelled: "Đã hủy" };
 function phase(event: BtcEventDetail) {
   const now = Date.now();
@@ -15,21 +15,27 @@ function phase(event: BtcEventDetail) {
   if (Date.parse(event.startsAt) <= now) return { label: "Đang diễn ra", tone: "live" };
   return { label: "Sắp diễn ra", tone: "upcoming" };
 }
-const tabs = (eventCode: string): { key: Tab | "report"; label: string; icon: string; href?: string }[] => [
+const tabs = (eventCode: string): { key: Tab; label: string; icon: string; href: string }[] => [
   { key: "overview", label: "Tổng quan", icon: "◎", href: `/btc/events/${eventCode}` },
   { key: "registrations", label: "Người đăng ký", icon: "☰", href: `/btc/events/${eventCode}/registrations` },
   { key: "team", label: "Ban tổ chức", icon: "◉", href: `/btc/events/${eventCode}/team` },
-  { key: "report", label: "Báo cáo", icon: "▤" },
+  { key: "report", label: "Báo cáo", icon: "▤", href: `/btc/events/${eventCode}/report` },
 ];
 const WorkspaceContext = createContext<BtcWorkspace | null>(null);
-function useWorkspace() {
+export function useWorkspace() {
   const value = useContext(WorkspaceContext);
   if (!value) throw new Error("Tab sự kiện phải nằm trong BtcEventLayout.");
   return value;
 }
 function tabOf(pathname: string, eventCode: string): Tab {
   const rest = pathname.split(`/btc/events/${eventCode}`)[1] ?? "";
-  return rest.startsWith("/registrations") ? "registrations" : rest.startsWith("/team") ? "team" : "overview";
+  return rest.startsWith("/registrations")
+    ? "registrations"
+    : rest.startsWith("/team")
+      ? "team"
+      : rest.startsWith("/report")
+        ? "report"
+        : "overview";
 }
 /**
  * Layout một sự kiện (dùng chung cho mọi tab, giữ nguyên khi đổi tab): xác minh phiên + quyền `read` một lần,
