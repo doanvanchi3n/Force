@@ -78,3 +78,22 @@
 @media(max-width:639px){.btc-stats-5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:479px){.btc-stats-5{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:599px){.btc-report-table thead{position:static;width:auto;height:auto;overflow:visible;clip:auto}.btc-report-table tr{display:table-row;padding:0}.btc-report-table td{display:table-cell;padding:12px 16px;border-bottom:1px solid var(--border);text-align:left}.btc-report-table td:nth-child(2){order:0}}
+.btc-report-stack{display:grid;gap:20px}
+.btc-export-panel{display:grid;gap:12px}
+.btc-export-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.btc-export-head h3{margin:0;font-size:1.25rem}
+.btc-export-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btc-export-live{margin:0;min-height:1.4em;font-size:.875rem;color:var(--muted)}
+.btc-export-notice{display:grid;gap:10px;justify-items:start;margin:0}
+.btc-export-notice p,.btc-export-empty p{margin:0}
+.btc-export-empty{margin:0}
+.btc-export-body{display:grid;gap:14px;min-width:0}
+.btc-export-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.875rem;color:var(--muted)}
+.btc-export-meta strong{color:var(--ink)}
+.btc-export-table tbody tr{cursor:default}.btc-export-table tbody tr:hover{background:transparent}
+.btc-export-email{overflow-wrap:anywhere}
+.btc-export-empty-cell{color:var(--muted);text-align:center}
+.btc-csv-box{display:grid;gap:6px;min-width:0}
+.btc-csv-preview{margin:0;padding:14px 16px;background:var(--background);border:1px solid var(--border);border-radius:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.5;color:var(--ink);overflow-x:auto;white-space:pre;max-height:280px}
+@media(max-width:959px){.btc-export-table th:nth-child(4),.btc-export-table td:nth-child(4){display:table-cell}}
+@media(max-width:599px){.btc-export-table thead{position:static;width:auto;height:auto;overflow:visible;clip:auto}.btc-export-table tr{display:table-row;padding:0}.btc-export-table td{display:table-cell;padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}.btc-export-table td:nth-child(2){order:0}.btc-export-actions{width:100%}.btc-export-actions .button{flex:1 1 160px}}
