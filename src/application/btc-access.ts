@@ -1,11 +1,12 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import type { BtcCheckInInput, BtcCheckInResult, BtcEvent, BtcEventDetail, BtcEventInput, BtcEventList, BtcRegistrationDetail, BtcRegistrationList, BtcRegistrationQuery, BtcTeam, BtcPermission, BtcPrincipal, BtcSummary, BtcUser, BtcUserInput, BtcUserUpdate, BtcWorkspace } from "../contracts/btc-access";
-import { eventSlug, parseBtcCheckIn, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../domain/btc-access";
+import type { BtcCheckInInput, BtcCheckInResult, BtcUndoCheckInInput, BtcUndoCheckInResult, BtcEvent, BtcEventDetail, BtcEventInput, BtcEventList, BtcRegistrationDetail, BtcRegistrationList, BtcRegistrationQuery, BtcTeam, BtcPermission, BtcPrincipal, BtcSummary, BtcUser, BtcUserInput, BtcUserUpdate, BtcWorkspace } from "../contracts/btc-access";
+import { eventSlug, parseBtcCheckIn, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, parseBtcOtp, parseBtcUndoCheckIn, parseBtcUser, parseBtcUserUpdate } from "../domain/btc-access";
 import { AppError } from "../domain/registration";
 import { hashToken, sessionHash } from "./owner-access";
 
 export type BtcSessionPrincipal = BtcPrincipal & { principalId: string };
 export type BtcCheckInCommand = BtcCheckInInput & { principalId: string; requestId: string };
+export type BtcUndoCheckInCommand = BtcUndoCheckInInput & { principalId: string; requestId: string };
 export type LoginCodeIssue = { status: "issued"; displayName: string } | { status: "cooldown" | "unknown" };
 export interface BtcAccessStore {
   issueLoginCode(email: string, hashFor: (principalId: string) => string): Promise<LoginCodeIssue>;
@@ -19,6 +20,7 @@ export interface BtcAccessStore {
   registrations(eventCode: string, query: BtcRegistrationQuery, limit: number): Promise<Omit<BtcRegistrationList, "limit">>;
   registrationDetail(eventCode: string, displayCode: string): Promise<BtcRegistrationDetail | null>;
   checkIn(eventCode: string, command: BtcCheckInCommand, fingerprint: (eventId: string) => string): Promise<BtcCheckInResult>;
+  undoCheckIn(eventCode: string, command: BtcUndoCheckInCommand, fingerprint: (eventId: string) => string): Promise<BtcUndoCheckInResult>;
   team(eventCode: string): Promise<BtcTeam["team"]>;
   /** Thêm sự kiện với mã duy nhất bắt đầu bằng `slug`; trả mã đã dùng. */
   createEvent(slug: string, input: BtcEventInput): Promise<string>;
@@ -135,6 +137,29 @@ export async function checkInBtcRegistrationWithAuth(store: BtcAccessStore, auth
 export async function checkInBtcRegistration(store: BtcAccessStore, token: string | null, eventCode: string, input: unknown, requestId: string): Promise<BtcCheckInResult> {
   const auth = await authorizeBtc(store, token, eventCode, "check_in");
   return checkInBtcRegistrationWithAuth(store, auth, input, requestId);
+}
+export function undoCheckInFingerprint(command: BtcUndoCheckInInput, eventId: string) {
+  return createHash("sha256").update(JSON.stringify({
+    command: "undo_check_in",
+    eventId,
+    registrationId: command.registrationId,
+    expectedVersion: command.expectedVersion,
+    reason: command.reason,
+  })).digest("hex");
+}
+/** Hoàn tác checked → registered cùng audit, receipt và kiểm replay theo BTC scope. */
+export async function undoCheckInBtcRegistrationWithAuth(store: BtcAccessStore, auth: BtcAuthorization, input: unknown, requestId: string): Promise<BtcUndoCheckInResult> {
+  if (!auth.event.permissions.includes("undo_check_in")) throw btcForbidden();
+  const parsed = parseBtcUndoCheckIn(input);
+  return store.undoCheckIn(
+    auth.event.eventCode,
+    { ...parsed, principalId: auth.principal.principalId, requestId },
+    (eventId) => undoCheckInFingerprint(parsed, eventId),
+  );
+}
+export async function undoCheckInBtcRegistration(store: BtcAccessStore, token: string | null, eventCode: string, input: unknown, requestId: string): Promise<BtcUndoCheckInResult> {
+  const auth = await authorizeBtc(store, token, eventCode, "undo_check_in");
+  return undoCheckInBtcRegistrationWithAuth(store, auth, input, requestId);
 }
 /** Ban tổ chức của sự kiện: quản trị đang hoạt động + thành viên được phân công, kèm quyền. */
 export async function getBtcTeam(store: BtcAccessStore, token: string | null, eventCode: string): Promise<BtcTeam> {

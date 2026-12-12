@@ -74,6 +74,7 @@ Năm quyền theo sự kiện: `read` (luôn có), `check_in`, `undo_check_in`, 
 | `/btc/events/{mã}` | Tab **Tổng quan**: số liệu (cần `report`), mô tả, lịch/địa điểm, quyền của bạn |
 | `/btc/events/{mã}/registrations` | Tab **Người đăng ký** (S05): tìm tên/email/mã, lọc trạng thái, chọn người mở chi tiết, bộ lọc giữ trên URL |
 | `/btc/events/{mã}/registrations/{mã-đối-chiếu}` | **Chi tiết & Check-in** (S06, US-07/08): đối chiếu thông tin (không tự check-in), xác nhận check-in đúng một lần và đối soát `requestKey` |
+| `/btc/events/{mã}/registrations/{mã-đối-chiếu}` | **Hoàn tác US-09**: chỉ hiển thị cho quyền `undo_check_in`; dialog nhập lý do, hoàn tác checked về registered, giữ audit check-in cũ |
 | `/btc/events/{mã}/team` | Tab **Ban tổ chức**: ai phụ trách sự kiện và quyền |
 | `/btc/users` | Chỉ Ban tổ chức: thêm người theo email, vai trò, phân công sự kiện + quyền, khóa/mở |
 

@@ -64,7 +64,7 @@ const pendingKeys = (page: Page) =>
     const keys: string[] = [];
     for (let i = 0; i < sessionStorage.length; i++) {
       const k = sessionStorage.key(i);
-      if (k?.startsWith("force:btc-check-in:")) keys.push(k);
+      if (k?.startsWith("force:btc-check-in:") || k?.startsWith("force:btc-undo-check-in:")) keys.push(k);
     }
     return keys;
   });
@@ -285,7 +285,7 @@ test("AC-08.4: mất mạng trước gửi, 503 và mất phản hồi sau commi
   expect((await admin.query("SELECT count(*) FROM audit_entries WHERE registration_id = $1 AND action = 'check_in'", [r1.id])).rows[0].count).toBe("1");
 });
 
-test("AC-08.4 & AC-06.2: xóa sạch mọi pending force:btc-check-in:* khi 401, đăng xuất hoặc đổi người đăng nhập BTC", async ({ page }) => {
+test("AC-08.4 & AC-06.2: xóa sạch mọi pending mutation BTC khi 401, đăng xuất hoặc đổi người đăng nhập", async ({ page }) => {
   const btcA = await principal({ "force-dev": ["read", "check_in"] }, "member", "BTC A");
   const btcB = await principal({ "force-dev": ["read", "check_in"] }, "member", "BTC B");
   const r1 = await seedRegistration("force-dev", "Vũ Thảo", "thao@example.test", "registered");
@@ -300,6 +300,13 @@ test("AC-08.4 & AC-06.2: xóa sạch mọi pending force:btc-check-in:* khi 401,
   await page.getByRole("button", { name: "Xác nhận check-in" }).click();
   await expect(page.getByRole("button", { name: "Đối soát lượt check-in" })).toBeVisible();
   expect(await pendingKeys(page)).toHaveLength(1);
+  await page.evaluate(({ email, code, id }) => {
+    sessionStorage.setItem(
+      `force:btc-undo-check-in:force-dev:${code}`,
+      JSON.stringify({ principalEmail: email, eventCode: "force-dev", displayCode: code, registrationId: id, expectedVersion: 2, requestKey: crypto.randomUUID(), reason: "Lý do" }),
+    );
+  }, { email: btcA.email, code: r1.displayCode, id: r1.id });
+  expect(await pendingKeys(page)).toHaveLength(2);
   await page.unroute("**/api/btc/events/force-dev/check-in");
 
   await admin.query("UPDATE btc_sessions SET revoked_at = clock_timestamp()");
@@ -315,6 +322,13 @@ test("AC-08.4 & AC-06.2: xóa sạch mọi pending force:btc-check-in:* khi 401,
   });
   await page.getByRole("button", { name: "Xác nhận check-in" }).click();
   expect(await pendingKeys(page)).toHaveLength(1);
+  await page.evaluate(({ email, code, id }) => {
+    sessionStorage.setItem(
+      `force:btc-undo-check-in:force-dev:${code}`,
+      JSON.stringify({ principalEmail: email, eventCode: "force-dev", displayCode: code, registrationId: id, expectedVersion: 2, requestKey: crypto.randomUUID(), reason: "Lý do" }),
+    );
+  }, { email: btcA.email, code: r1.displayCode, id: r1.id });
+  expect(await pendingKeys(page)).toHaveLength(2);
   await page.unroute("**/api/btc/events/force-dev/check-in");
 
   await page.getByRole("button", { name: "Đăng xuất" }).click();
@@ -326,6 +340,10 @@ test("AC-08.4 & AC-06.2: xóa sạch mọi pending force:btc-check-in:* khi 401,
     sessionStorage.setItem(
       `force:btc-check-in:force-dev:${code}`,
       JSON.stringify({ principalEmail: email, eventCode: "force-dev", displayCode: code, registrationId: id, expectedVersion: 1, requestKey: crypto.randomUUID() }),
+    );
+    sessionStorage.setItem(
+      `force:btc-undo-check-in:force-dev:${code}`,
+      JSON.stringify({ principalEmail: email, eventCode: "force-dev", displayCode: code, registrationId: id, expectedVersion: 2, requestKey: crypto.randomUUID(), reason: "Lý do" }),
     );
   }, { email: btcA.email, code: r2.displayCode, id: r2.id });
 
@@ -344,6 +362,10 @@ test("AC-08.4 & AC-06.2: xóa sạch mọi pending force:btc-check-in:* khi 401,
       `force:btc-check-in:force-dev:${code}`,
       JSON.stringify({ principalEmail: email, eventCode: "force-dev", displayCode: code, registrationId: id, expectedVersion: 1, requestKey: crypto.randomUUID() }),
     );
+    sessionStorage.setItem(
+      `force:btc-undo-check-in:force-dev:${code}`,
+      JSON.stringify({ principalEmail: email, eventCode: "force-dev", displayCode: code, registrationId: id, expectedVersion: 2, requestKey: crypto.randomUUID(), reason: "Lý do" }),
+    );
   }, { email: btcA.email, code: r2.displayCode, id: r2.id });
 
   await page.goto(`/btc/events/force-dev/registrations/${r2.displayCode}`);
@@ -355,6 +377,114 @@ test("AC-08.4 & AC-06.2: xóa sạch mọi pending force:btc-check-in:* khi 401,
     status: "registered",
     version: 1,
   });
+});
+
+test("US-09: dialog hoàn tác giữ Escape/focus, bắt lý do và hoàn tác trạng thái", async ({ page }) => {
+  const operator = await principal({ "force-dev": ["read", "check_in", "undo_check_in"] });
+  const r1 = await seedRegistration("force-dev", "Trần Ghi Nhầm", "ghinhamm@example.test", "checked");
+  await openBtcSession(page, operator.id);
+  await page.goto(`/btc/events/force-dev/registrations/${r1.displayCode}`);
+
+  const opener = page.getByRole("button", { name: "Hoàn tác ghi nhận tham dự" });
+  await expect(opener).toBeVisible();
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Hoàn tác ghi nhận tham dự?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Xác nhận hoàn tác" }).click();
+  await expect(dialog.getByText("Nhập lý do từ 1 đến 300 ký tự.")).toBeVisible();
+  await expect(page.getByLabel("Lý do hoàn tác")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(opener).toBeFocused();
+  expect((await admin.query("SELECT status, version FROM registrations WHERE id = $1", [r1.id])).rows[0]).toEqual({ status: "checked", version: 2 });
+
+  await opener.click();
+  const reasonInput = page.getByLabel("Lý do hoàn tác");
+  await reasonInput.fill("😀".repeat(301));
+  await dialog.getByRole("button", { name: "Xác nhận hoàn tác" }).click();
+  await expect(dialog).toBeVisible();
+  await expect(page.getByText("Nhập lý do từ 1 đến 300 ký tự.")).toBeVisible();
+  await expect(reasonInput).toBeFocused();
+  await reasonInput.fill("  Nhập nhầm người  ");
+  await dialog.getByRole("button", { name: "Xác nhận hoàn tác" }).click();
+  await expect(page.getByRole("status", { name: "Đã hoàn tác tham dự" })).toBeFocused();
+  await expect(page.getByText("Đã đăng ký", { exact: true }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Đã đăng ký", { exact: true }).first()).toBeVisible();
+  expect((await admin.query("SELECT status, version, checked_at FROM registrations WHERE id = $1", [r1.id])).rows[0]).toEqual({
+    status: "registered",
+    version: 3,
+    checked_at: null,
+  });
+  expect((await admin.query("SELECT reason FROM audit_entries WHERE action = 'undo_check_in' AND registration_id = $1", [r1.id])).rows[0].reason).toBe("Nhập nhầm người");
+});
+
+test("US-09: lỗi mạng sau commit giữ payload/key để đối soát đúng một lần", async ({ page, context }) => {
+  const operator = await principal({ "force-dev": ["read", "undo_check_in"] });
+  const registration = await seedRegistration("force-dev", "Trần Mất Phản Hồi", "undo-network@example.test", "checked");
+  await openBtcSession(page, operator.id);
+  await page.goto(`/btc/events/force-dev/registrations/${registration.displayCode}`);
+  await page.getByRole("button", { name: "Hoàn tác ghi nhận tham dự" }).click();
+  const reason = "Mất phản hồi sau khi ghi";
+  await page.getByLabel("Lý do hoàn tác").fill(reason);
+
+  const requestBodies: unknown[] = [];
+  let first = true;
+  await page.route("**/api/btc/events/force-dev/undo-check-in", async (route) => {
+    requestBodies.push(route.request().postDataJSON());
+    if (first) {
+      first = false;
+      await route.fetch();
+      await route.abort("failed");
+      return;
+    }
+    await route.continue();
+  });
+
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Xác nhận hoàn tác" }).click();
+  await expect(page.getByLabel("Lý do hoàn tác")).toBeFocused();
+  await expect(page.getByText("Đang mất kết nối. Chưa thể cập nhật trạng thái.")).toBeVisible();
+  expect(requestBodies).toHaveLength(0);
+  expect(await pendingKeys(page)).toEqual([]);
+  expect((await admin.query("SELECT status, version FROM registrations WHERE id = $1", [registration.id])).rows[0]).toEqual({
+    status: "checked",
+    version: 2,
+  });
+
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Xác nhận hoàn tác" }).click();
+  await expect(page.getByRole("alert", { name: "Chưa xác định kết quả hoàn tác" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Đối soát lượt hoàn tác" })).toBeVisible();
+  expect(requestBodies).toHaveLength(1);
+  expect((await admin.query("SELECT status, version FROM registrations WHERE id = $1", [registration.id])).rows[0]).toEqual({
+    status: "registered",
+    version: 3,
+  });
+
+  await page.getByRole("button", { name: "Đối soát lượt hoàn tác" }).click();
+  await expect(page.getByRole("status", { name: "Đã hoàn tác tham dự" })).toBeFocused();
+  expect(requestBodies).toHaveLength(2);
+  expect(requestBodies[1]).toEqual(requestBodies[0]);
+  expect(await pendingKeys(page)).toEqual([]);
+  expect((await admin.query("SELECT count(*) FROM audit_entries WHERE action = 'undo_check_in' AND registration_id = $1", [registration.id])).rows[0].count).toBe("1");
+  expect((await admin.query("SELECT count(*) FROM command_receipts WHERE command = 'undo_check_in' AND registration_id = $1", [registration.id])).rows[0].count).toBe("1");
+});
+
+test("US-09: dialog chấp nhận đúng 300 Unicode code point ngoài BMP", async ({ page }) => {
+  const operator = await principal({ "force-dev": ["read", "undo_check_in"] });
+  const registration = await seedRegistration("force-dev", "Trần 300 Ký Tự", "undo-300@example.test", "checked");
+  const reason = "😀".repeat(300);
+  await openBtcSession(page, operator.id);
+  await page.goto(`/btc/events/force-dev/registrations/${registration.displayCode}`);
+  await page.getByRole("button", { name: "Hoàn tác ghi nhận tham dự" }).click();
+  await page.getByLabel("Lý do hoàn tác").fill(reason);
+  await page.getByRole("button", { name: "Xác nhận hoàn tác" }).click();
+  await expect(page.getByRole("status", { name: "Đã hoàn tác tham dự" })).toBeFocused();
+  expect((await admin.query(
+    "SELECT reason, registration_version FROM audit_entries WHERE action = 'undo_check_in' AND registration_id = $1",
+    [registration.id],
+  )).rows[0]).toEqual({ reason, registration_version: 3 });
 });
 
 test("360px và 640px (zoom 200%): khu vực xác nhận check-in trên S06 không tràn ngang", async ({ page }) => {

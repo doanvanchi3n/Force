@@ -164,6 +164,12 @@ Là BTC được cấp quyền hoàn tác, tôi muốn nêu lý do khi sửa che
 - **AC-09.2:** Cho trước lý do trống sau trim hoặc dài hơn 300 ký tự, khi gửi, thì giữ dialog, focus lỗi gắn trường, không đổi trạng thái; Escape giữ nguyên và trả focus.
 - **AC-09.3:** Cho trước không có quyền, hồ sơ không checked hoặc phiên bản đã thay đổi, khi gửi trực tiếp/lặp, thì từ chối chuyển trạng thái; lỗi ghi audit rollback thay đổi hồ sơ. Nội dung lý do không xuất thành công thức/script khi hiển thị.
 
+**Bằng chứng core dev US-09 — triển khai 11/12/2026 trên nhánh `feat/us-09-undo-dev`; chưa chạy integration/E2E hoặc review chéo:**
+
+- Unit: parser lý do 1–300 Unicode code point, fingerprint replay và use case quyền đã có ca kiểm tra; suite unit 103 ca qua.
+- API/DB: migration `007_undo_check_in.sql` mở action/command, thêm reason và version audit, receipt BTC-scope; route, transaction `FOR UPDATE`, replay và audit nguyên tử đã triển khai; `npm run db:test:setup` và `npm run test:integration` không kết nối được PostgreSQL `_test` tại `127.0.0.1:55433` (`ECONNREFUSED`).
+- UI: S06 có dialog native, lý do bắt buộc, Escape trả focus, pending/replay và thông báo không báo thành công khi chưa có phản hồi; chưa chạy Chromium/E2E hoặc kiểm bằng mắt.
+
 ## E-03 — Tổng hợp và báo cáo
 
 ### US-10 — Đối chiếu số liệu với danh sách

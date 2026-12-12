@@ -1,6 +1,6 @@
 import type pg from "pg";
-import type { BtcAccessStore, BtcCheckInCommand, BtcSessionPrincipal, LoginCodeIssue } from "../application/btc-access";
-import type { BtcCheckInResult, BtcEvent, BtcEventInput, BtcMembership, BtcRegistrationDetail, BtcRegistrationQuery, BtcUser, BtcUserInput, BtcUserUpdate } from "../contracts/btc-access";
+import type { BtcAccessStore, BtcCheckInCommand, BtcSessionPrincipal, BtcUndoCheckInCommand, LoginCodeIssue } from "../application/btc-access";
+import type { BtcCheckInResult, BtcUndoCheckInResult, BtcEvent, BtcEventInput, BtcMembership, BtcRegistrationDetail, BtcRegistrationQuery, BtcUser, BtcUserInput, BtcUserUpdate } from "../contracts/btc-access";
 import { isBtcPermission } from "../domain/btc-access";
 import { AppError } from "../domain/registration";
 import { pool } from "./postgres";
@@ -186,6 +186,66 @@ export class PostgresBtcAccessStore implements BtcAccessStore {
       await tx.query(
         `INSERT INTO command_receipts(event_id, principal_id, command, request_key, fingerprint, registration_id, result)
          VALUES ($1, $2, 'check_in', $3, $4, $5, $6::jsonb)`,
+        [event.id, command.principalId, command.requestKey, fingerprint, current.id, JSON.stringify(result)],
+      );
+      return result;
+    });
+  }
+  undoCheckIn(eventCode: string, command: BtcUndoCheckInCommand, makeFingerprint: (eventId: string) => string): Promise<BtcUndoCheckInResult> {
+    return transaction(this.db, async (tx) => {
+      await tx.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
+        JSON.stringify([eventCode, command.principalId, "undo_check_in", command.requestKey]),
+      ]);
+      const { rows: [event] } = await tx.query("SELECT id FROM events WHERE public_code = $1", [eventCode]);
+      if (!event) throw new AppError("NOT_FOUND", 404, "Không tìm thấy sự kiện.");
+      const fingerprint = makeFingerprint(String(event.id));
+      const { rows: [receipt] } = await tx.query(
+        `SELECT fingerprint, result, registration_id FROM command_receipts
+         WHERE event_id = $1 AND principal_id = $2 AND command = 'undo_check_in' AND request_key = $3`,
+        [event.id, command.principalId, command.requestKey],
+      );
+      if (receipt) {
+        if (receipt.fingerprint !== fingerprint || String(receipt.registration_id) !== command.registrationId) {
+          throw new AppError("STATE_CONFLICT", 409, "Lượt hoàn tác không khớp với yêu cầu gốc. Hãy làm mới hồ sơ trước khi thao tác tiếp.");
+        }
+        return receipt.result as BtcUndoCheckInResult;
+      }
+      const { rows: [current] } = await tx.query(
+        "SELECT id, display_code, status, version FROM registrations WHERE event_id = $1 AND id = $2 FOR UPDATE",
+        [event.id, command.registrationId],
+      );
+      if (!current) throw new AppError("NOT_FOUND", 404, "Không tìm thấy người đăng ký này trong sự kiện.");
+      if (current.status !== "checked") {
+        throw new AppError("STATE_CONFLICT", 409, "Chỉ hồ sơ đã ghi nhận tham dự mới có thể hoàn tác.");
+      }
+      if (current.version !== command.expectedVersion) {
+        throw new AppError("STATE_CONFLICT", 409, "Phiên bản hồ sơ đã thay đổi. Hãy đọc lại trạng thái hiện tại trước khi hoàn tác.");
+      }
+      const { rows: [updated] } = await tx.query(
+        `UPDATE registrations
+         SET status = 'registered', version = version + 1, checked_at = NULL
+         WHERE id = $1 AND event_id = $2 AND status = 'checked' AND version = $3
+         RETURNING display_code, version`,
+        [current.id, event.id, command.expectedVersion],
+      );
+      if (!updated) {
+        throw new AppError("STATE_CONFLICT", 409, "Trạng thái hồ sơ vừa thay đổi. Hãy đọc lại trạng thái hiện tại trước khi hoàn tác.");
+      }
+      const result: BtcUndoCheckInResult = {
+        registrationId: command.registrationId,
+        displayCode: updated.display_code,
+        status: "registered",
+        version: updated.version,
+        checkedAt: null,
+      };
+      await tx.query(
+        `INSERT INTO audit_entries(event_id, registration_id, actor_id, action, previous_status, next_status, occurred_at, request_id, reason, registration_version)
+         VALUES ($1, $2, $3, 'undo_check_in', 'checked', 'registered', clock_timestamp(), $4, $5, $6)`,
+        [event.id, current.id, `btc:${command.principalId}`, command.requestId, command.reason, updated.version],
+      );
+      await tx.query(
+        `INSERT INTO command_receipts(event_id, principal_id, command, request_key, fingerprint, registration_id, result)
+         VALUES ($1, $2, 'undo_check_in', $3, $4, $5, $6::jsonb)`,
         [event.id, command.principalId, command.requestKey, fingerprint, current.id, JSON.stringify(result)],
       );
       return result;

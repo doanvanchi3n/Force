@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { authorizeBtc, BTC_REGISTRATION_LIMIT, checkInBtcRegistration, checkInBtcRegistrationWithAuth, checkInFingerprint, createBtcEvent, createBtcUser, getBtcRegistrationDetail, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
+import { authorizeBtc, BTC_REGISTRATION_LIMIT, checkInBtcRegistration, checkInBtcRegistrationWithAuth, checkInFingerprint, undoCheckInBtcRegistration, undoCheckInFingerprint, createBtcEvent, createBtcUser, getBtcRegistrationDetail, getBtcTeam, listBtcRegistrations, getBtcSummary, getBtcWorkspace, listBtcEvents, listBtcUsers, logoutBtc, requestBtcLoginCode, updateBtcUser, verifyBtcLoginCode, type BtcAccessStore, type BtcMailer } from "../../src/application/btc-access";
 import { cancelFingerprint, hashToken } from "../../src/application/owner-access";
 import type { BtcCheckInResult, BtcEvent, BtcRegistrationDetail } from "../../src/contracts/btc-access";
-import { eventSlug, isBtcPermission, parseBtcCheckIn, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
+import { eventSlug, isBtcPermission, parseBtcCheckIn, parseBtcUndoCheckIn, parseBtcDisplayCode, parseBtcEmail, parseBtcEvent, vnLocalToIso, parseBtcRegistrationQuery, parseBtcOtp, parseBtcUser, parseBtcUserUpdate } from "../../src/domain/btc-access";
 import { AppError } from "../../src/domain/registration";
 
 const token = "b".repeat(64);
@@ -33,6 +33,13 @@ function store(overrides: Partial<BtcAccessStore> = {}): BtcAccessStore {
       version: cmd.expectedVersion + 1,
       checkedAt: "2026-12-20T02:05:00.000Z",
     })),
+    undoCheckIn: vi.fn(async (_code, cmd) => ({
+      registrationId: cmd.registrationId,
+      displayCode: `FORCE-${cmd.registrationId.padStart(3, "0")}`,
+      status: "registered" as const,
+      version: cmd.expectedVersion + 1,
+      checkedAt: null,
+    })),
     team: vi.fn(async () => []),
     createEvent: vi.fn(async (slug: string) => slug),
     ...overrides,
@@ -47,6 +54,42 @@ describe("US-06 parse email/OTP và người dùng BTC", () => {
     for (const email of ["", "ngan", "a@b", 12, null, `${"a".repeat(250)}@example.com`])
       expect(() => parseBtcEmail({ email })).toThrowError(expect.objectContaining({ status: 422, fieldErrors: expect.objectContaining({ email: expect.any(String) }) }));
     for (const input of [null, [], "ngan@example.com"]) expect(() => parseBtcEmail(input)).toThrow();
+  });
+
+  describe("US-09 hoàn tác tham dự có dấu vết", () => {
+    const validKey = "550e8400-e29b-41d4-a716-446655440000";
+    const requestId = "11111111-2222-4333-8444-555555555555";
+    it("lý do trim 1–300 code point hợp lệ; trống/NUL/301 ký tự/NUL phía ngoài bị từ chối", () => {
+      expect(parseBtcUndoCheckIn({ registrationId: "8", expectedVersion: 2, requestKey: validKey, reason: "  Nhập nhầm người  " }))
+        .toEqual({ registrationId: "8", expectedVersion: 2, requestKey: validKey, reason: "Nhập nhầm người" });
+      expect([...parseBtcUndoCheckIn({ registrationId: "8", expectedVersion: 2, requestKey: validKey, reason: "😀".repeat(300) }).reason]).toHaveLength(300);
+      for (const reason of ["", "   ", "a".repeat(301), "\0", "x\0y"]) {
+        expect(() => parseBtcUndoCheckIn({ registrationId: "8", expectedVersion: 2, requestKey: validKey, reason }))
+          .toThrowError(expect.objectContaining({ code: "VALIDATION", status: 422, fieldErrors: expect.objectContaining({ reason: expect.any(String) }) }));
+      }
+    });
+    it("fingerprint gồm lý do trim và use case chỉ gọi store với quyền/phiên principal server", async () => {
+      const parsed = { registrationId: "8", expectedVersion: 2, requestKey: validKey, reason: "Nhập nhầm người" };
+      expect(undoCheckInFingerprint(parsed, "5")).toMatch(/^[0-9a-f]{64}$/);
+      expect(undoCheckInFingerprint({ ...parsed, reason: "Lý do khác" }, "5")).not.toBe(undoCheckInFingerprint(parsed, "5"));
+      expect(undoCheckInFingerprint(parsed, "6")).not.toBe(undoCheckInFingerprint(parsed, "5"));
+      const readOnly = store({ event: vi.fn(async () => ({ ...eventA, permissions: ["read"] as BtcEvent["permissions"] })) });
+      await expect(undoCheckInBtcRegistration(readOnly, token, "event-a", parsed, requestId)).rejects.toMatchObject({ status: 403 });
+      expect(readOnly.undoCheckIn).not.toHaveBeenCalled();
+      let makeFp: ((eventId: string) => string) | undefined;
+      const ok = store({
+        event: vi.fn(async () => ({ ...eventA, permissions: ["read", "undo_check_in"] as BtcEvent["permissions"] })),
+        undoCheckIn: vi.fn(async (_code, cmd, fp) => { makeFp = fp; return { registrationId: cmd.registrationId, displayCode: "FORCE-008", status: "registered" as const, version: 3, checkedAt: null }; }),
+      });
+      const result = await undoCheckInBtcRegistration(ok, token, "event-a", { ...parsed, reason: "  Nhập nhầm người  ", principalId: "999" }, requestId);
+      expect(result).toEqual({ registrationId: "8", displayCode: "FORCE-008", status: "registered", version: 3, checkedAt: null });
+      expect(ok.undoCheckIn).toHaveBeenCalledWith(
+        "event-a",
+        { ...parsed, reason: "Nhập nhầm người", principalId: "7", requestId },
+        expect.any(Function),
+      );
+      expect(makeFp!("42")).toBe(undoCheckInFingerprint(parsed, "42"));
+    });
   });
   it("OTP đúng 6 chữ số, cho phép khoảng trắng khi dán", () => {
     expect(parseBtcOtp({ email: "a@example.com", code: "123 456" })).toEqual({ email: "a@example.com", code: "123456" });
