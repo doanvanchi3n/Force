@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 > [!IMPORTANT]
 > **Phân biệt trạng thái kiểm thử:**
-> - **Automated Acceptance Test Passed:** Toàn bộ `15/15` kịch bản nghiệp vụ đã được thực thi trực tiếp end-to-end trong `tests/e2e/uat-acceptance.spec.ts` (`4` suites, `15/15` scenarios **Passed** trong `6.5s` ngày `2026-12-18` trên PostgreSQL `_test` & Chromium), đồng thời phát hiện và sửa lỗi `DEF-06` trong `src/ui/BtcEvent.tsx`.
+> - **Automated Acceptance Test Passed:** Toàn bộ `15/15` kịch bản nghiệp vụ đã được thực thi trực tiếp end-to-end trong `tests/uat/uat-acceptance.spec.ts` (`npm run test:uat` với `playwright.uat.config.ts` khởi chạy server độc lập; đã chạy kiểm chứng **3 lần độc lập**, cả 3 lần đạt `4/4` suites / `15/15` scenarios **Passed** trong `9.7s–12.2s` ngày `2026-12-18`), đồng thời phát hiện và sửa lỗi `DEF-06` trong `src/ui/BtcEvent.tsx`.
 > - **Human UAT Pending:** Chưa có người dùng cuối thực tế thực hiện và ký xác nhận (`0/15` Human UAT). Tuyệt đối không chuyển trạng thái Human UAT sang `Passed` khi chưa có người thật kiểm thử.
 
 ## 1. Bảng Tổng hợp Trạng thái UAT

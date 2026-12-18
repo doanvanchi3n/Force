@@ -75,3 +75,6 @@ jobs:
       - name: Run E2E Tests
         run: npm run test:e2e
 
+      - name: Run Automated UAT (15 Scenarios)
+        run: npm run test:uat
+

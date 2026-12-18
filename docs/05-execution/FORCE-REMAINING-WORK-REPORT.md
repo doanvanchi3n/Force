@@ -29,11 +29,16 @@ namespace: force-core-2026-11-27
 
 ---
 
-## 3. GitHub Actions Run URL & Kết quả CI
+## 3. Khắc phục CI Failure (`UAT-CO-01..03`) & Trạng thái GitHub Actions
 
-- **CI Run #1 (Push `b485b1f`):** https://github.com/doanvanchi3n/Force/actions/runs/50283475380 — **`success`** (`2m11s`)
-- **CI Run #2 (PR #67 `b485b1f`):** https://github.com/doanvanchi3n/Force/actions/runs/50283478026 — **`success`** (`2m46s`)
-- *(Sau khi push bản sửa `DEF-06` và `uat-acceptance.spec.ts`, CI sẽ tự động chạy lại cho toàn bộ `64/64` E2E.)*
+- **Nguyên nhân gốc (Root Cause):** `btcLimiter` (`src/infrastructure/create-limiter.ts`) giới hạn **30 OTP requests/phút toàn tiến trình server**. Trong `npm run test:e2e` trước đây, `btc-access.spec.ts` tiêu thụ ~26–28 lượt để kiểm tra luồng OTP và rate limit. Trên runner GitHub Actions (`ubuntu-latest`) chạy nhanh hơn máy local (~50s), `uat-acceptance.spec.ts` chạy tiếp trong cùng cửa sổ 60s nên `UAT-CO-01` chạm ngưỡng `429 RATE_LIMITED` (`63 passed, 1 failed` trên runs `#50287232064` & `#50287240575`).
+- **Cách khắc phục (giữ nguyên rate limiter & kiểm thử OTP thật):**
+  - Chuyển `tests/e2e/uat-acceptance.spec.ts` → `tests/uat/uat-acceptance.spec.ts`.
+  - Tạo `playwright.uat.config.ts` khởi chạy `webServer` độc lập (`reuseExistingServer: false`) và thêm script `npm run test:uat` trong `package.json`.
+  - Cập nhật `.github/workflows/ci.yml` chạy tuần tự `npm run test:e2e` (`60/60`) rồi `npm run test:uat` (`4/4` suites / `15/15` scenarios).
+- **Kiểm chứng ổn định cục bộ:** Chạy `npm run test:uat` **3 lần độc lập** liên tiếp đều đạt `4/4 passed` (`12.2s`, `9.7s`, `10.5s`), sau đó chạy lại toàn bộ `lint`, `typecheck`, `120` Unit, `86` Integration, `build` và `60` E2E đều **Passed**.
+- **CI Runs trước đây (`b485b1f`):** [#50283475380](https://github.com/doanvanchi3n/Force/actions/runs/50283475380) (`success`), [#50283478026](https://github.com/doanvanchi3n/Force/actions/runs/50283478026) (`success`).
+- **CI Runs mới nhất (sau khi push fix):** Xem kết quả tại tab Actions của PR #67.
 
 ---
 

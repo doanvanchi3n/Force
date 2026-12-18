@@ -36,7 +36,8 @@ Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ li
 | **Unit Tests** | `npm test` | **Passed** | **7/7 files, 120/120 test cases đạt** (3.43s) |
 | **Production Build** | `npm run build` | **Passed** | Build thành công toàn bộ 28 routes (static & dynamic) |
 | **Integration Tests** | `npm run test:integration` | **Passed** | **8/8 files, 86/86 test cases đạt** (15.85s) sau khi sửa 2 chỗ đồng bộ fixture/migration 007 trong `tests/integration/btc-check-in.test.ts` |
-| **E2E Tests (Full Suite)** | `npm run test:e2e` | **Passed** | **8/8 files, 64/64 test cases đạt** (gồm `60` ca gốc + `4` suite `uat-acceptance.spec.ts` bao phủ `15/15` UAT scenarios; sau khi sửa `DEF-06` trong `src/ui/BtcEvent.tsx`) |
+| **E2E Tests (Core Suite)** | `npm run test:e2e` | **Passed** | **7/7 files, 60/60 test cases đạt (1.1m)** (`tests/e2e/`) |
+| **Automated UAT (Isolated Server)** | `npm run test:uat` | **Passed (3x)** | **4/4 suites, 15/15 UAT scenarios đạt** trong **3 lần chạy độc lập** (`12.2s`, `9.7s`, `10.5s`) trên `tests/uat/uat-acceptance.spec.ts` với `playwright.uat.config.ts` |
 
 ### 3.1. Chi tiết Unit Tests (`120/120 Passed`)
 - `tests/unit/btc-access.test.ts`: **28/28 passed**
@@ -57,8 +58,9 @@ Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ li
 - `tests/integration/btc-summary.test.ts` (US-10 — **3/3 passed**)
 - `tests/integration/btc-export.test.ts` (US-11 — **3/3 passed**)
 
-### 3.3. Chi tiết E2E, Responsive & Regression (`64/64 Full Suite Passed`)
-- Đã chạy toàn bộ 8 tệp trong một lần duy nhất (`npm run test:e2e` → **64/64 passed**): `btc-access.spec.ts` (9), `btc-check-in.spec.ts` (8), `btc-export.spec.ts` (4), `btc-registrations.spec.ts` (4), `cancel.spec.ts` (5), `owner-access.spec.ts` (18), `registration.spec.ts` (12), `uat-acceptance.spec.ts` (4 suites / 15 UAT scenarios).
+### 3.3. Chi tiết E2E & Automated UAT (`60/60` E2E + `15/15` UAT Passed)
+- `npm run test:e2e` (`7/7` files, `60/60` passed): `btc-access.spec.ts` (9), `btc-check-in.spec.ts` (8), `btc-export.spec.ts` (4), `btc-registrations.spec.ts` (4), `cancel.spec.ts` (5), `owner-access.spec.ts` (18), `registration.spec.ts` (12).
+- `npm run test:uat` (`tests/uat/uat-acceptance.spec.ts` chạy với `playwright.uat.config.ts` khởi chạy server độc lập để cách ly `btcLimiter` 30 req/phút mà vẫn kiểm thử luồng OTP thật ở cả `UAT-EO-01` và `UAT-CO-01`): chạy kiểm chứng **3 lần độc lập**, cả 3 lần đạt `4/4` suites / `15/15` scenarios.
 - *Cách ly test:* `tests/e2e/btc-registrations.spec.ts` dùng `openBtcSession` ghi trực tiếp bảng `btc_sessions` (giống pattern `btc-check-in.spec.ts`) để không tiêu tốn hạn ngạch `btcLimiter` (30 OTP/phút toàn tiến trình) đang được kiểm tra trong `btc-access.spec.ts`, giữ nguyên 100% rate limiter và test bảo mật của ứng dụng.
 
 ## 4. Final QA Assessment
