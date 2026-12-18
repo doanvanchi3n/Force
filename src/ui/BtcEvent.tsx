@@ -1,13 +1,13 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { BTC_PERMISSIONS, type BtcEventDetail, type BtcPermission, type BtcPrincipal, type BtcRegistrationDetail, type BtcRegistrationList, type BtcRegistrationRow, type BtcRegistrationStatus, type BtcSummary, type BtcTeam, type BtcTeamMember, type BtcWorkspace } from "../contracts/btc-access";
-import { isBtcPermission, parseBtcRegistrationQuery } from "../domain/btc-access";
-import { BtcShell, Checking, FailureNotice, eventTime, initials, isSummary, isWorkspace, permissionLabels, PermissionGrid, useBtcResource, type NavItem } from "./BtcSession";
+import { BTC_PERMISSIONS, type BtcCheckInResult, type BtcUndoCheckInResult, type BtcEventDetail, type BtcPermission, type BtcPrincipal, type BtcRegistrationDetail, type BtcRegistrationList, type BtcRegistrationRow, type BtcRegistrationStatus, type BtcSummary, type BtcTeam, type BtcTeamMember, type BtcWorkspace } from "../contracts/btc-access";
+import { isBtcPermission, parseBtcCheckIn, parseBtcRegistrationQuery, parseBtcUndoCheckIn } from "../domain/btc-access";
+import { BTC_PENDING_PREFIX, BTC_UNDO_PENDING_PREFIX, BtcShell, Checking, clearPendingBtcMutations, FailureNotice, eventTime, initials, isSummary, isWorkspace, permissionLabels, PermissionGrid, useBtcResource, type NavItem } from "./BtcSession";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
 
-type Tab = "overview" | "registrations" | "team";
+type Tab = "overview" | "registrations" | "team" | "report";
 const statusLabels: Record<BtcRegistrationStatus, string> = { registered: "Đã đăng ký", checked: "Đã tham dự", cancelled: "Đã hủy" };
 function phase(event: BtcEventDetail) {
   const now = Date.now();
@@ -15,22 +15,27 @@ function phase(event: BtcEventDetail) {
   if (Date.parse(event.startsAt) <= now) return { label: "Đang diễn ra", tone: "live" };
   return { label: "Sắp diễn ra", tone: "upcoming" };
 }
-const tabs = (eventCode: string): { key: Tab | "check-in" | "report"; label: string; icon: string; href?: string }[] => [
+const tabs = (eventCode: string): { key: Tab; label: string; icon: string; href: string }[] => [
   { key: "overview", label: "Tổng quan", icon: "◎", href: `/btc/events/${eventCode}` },
   { key: "registrations", label: "Người đăng ký", icon: "☰", href: `/btc/events/${eventCode}/registrations` },
   { key: "team", label: "Ban tổ chức", icon: "◉", href: `/btc/events/${eventCode}/team` },
-  { key: "check-in", label: "Check-in", icon: "✓" },
-  { key: "report", label: "Báo cáo", icon: "▤" },
+  { key: "report", label: "Báo cáo", icon: "▤", href: `/btc/events/${eventCode}/report` },
 ];
 const WorkspaceContext = createContext<BtcWorkspace | null>(null);
-function useWorkspace() {
+export function useWorkspace() {
   const value = useContext(WorkspaceContext);
   if (!value) throw new Error("Tab sự kiện phải nằm trong BtcEventLayout.");
   return value;
 }
 function tabOf(pathname: string, eventCode: string): Tab {
   const rest = pathname.split(`/btc/events/${eventCode}`)[1] ?? "";
-  return rest.startsWith("/registrations") ? "registrations" : rest.startsWith("/team") ? "team" : "overview";
+  return rest.startsWith("/registrations")
+    ? "registrations"
+    : rest.startsWith("/team")
+      ? "team"
+      : rest.startsWith("/report")
+        ? "report"
+        : "overview";
 }
 /**
  * Layout một sự kiện (dùng chung cho mọi tab, giữ nguyên khi đổi tab): xác minh phiên + quyền `read` một lần,
@@ -198,6 +203,83 @@ export function BtcRegistrationsView() {
   return <RegistrationList event={useWorkspace().event} />;
 }
 
+type PendingBtcCheckIn = {
+  principalEmail: string;
+  eventCode: string;
+  displayCode: string;
+  registrationId: string;
+  expectedVersion: number;
+  requestKey: string;
+};
+const checkInStorageKey = (eventCode: string, displayCode: string) =>
+  `${BTC_PENDING_PREFIX}${eventCode}:${displayCode.trim().toUpperCase()}`;
+
+function isCheckInResult(value: unknown, registrationId: string, displayCode: string): value is BtcCheckInResult {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return row.registrationId === registrationId && row.displayCode === displayCode && row.status === "checked"
+    && Number.isSafeInteger(row.version) && (row.version as number) > 1
+    && typeof row.checkedAt === "string" && Number.isFinite(Date.parse(row.checkedAt));
+}
+function readPendingBtcCheckIn(eventCode: string, displayCode: string, principalEmail: string): PendingBtcCheckIn | null {
+  if (typeof window === "undefined") return null;
+  const key = checkInStorageKey(eventCode, displayCode);
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(key); } catch { return null; }
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid pending");
+    if (typeof value.principalEmail !== "string" || value.principalEmail !== principalEmail) {
+      // Đổi tài khoản BTC trên cùng tab: dọn toàn bộ pending cũ, không tự gửi lại dưới quyền người mới.
+      clearPendingBtcMutations();
+      return null;
+    }
+    const normalizedCode = displayCode.trim().toUpperCase();
+    if (value.eventCode !== eventCode || value.displayCode !== normalizedCode) throw new Error("Scope mismatch");
+    const parsed = parseBtcCheckIn(value);
+    return { principalEmail, eventCode, displayCode: normalizedCode, ...parsed };
+  } catch {
+    try { sessionStorage.removeItem(key); } catch { /* Bỏ qua khi không xóa được. */ }
+    return null;
+  }
+}
+type PendingBtcUndo = {
+  principalEmail: string;
+  eventCode: string;
+  displayCode: string;
+  registrationId: string;
+  expectedVersion: number;
+  requestKey: string;
+  reason: string;
+};
+const undoStorageKey = (eventCode: string, displayCode: string) =>
+  `${BTC_UNDO_PENDING_PREFIX}${eventCode}:${displayCode.trim().toUpperCase()}`;
+function isUndoResult(value: unknown, registrationId: string, displayCode: string): value is BtcUndoCheckInResult {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return row.registrationId === registrationId && row.displayCode === displayCode && row.status === "registered"
+    && Number.isSafeInteger(row.version) && (row.version as number) > 1 && row.checkedAt === null;
+}
+function readPendingBtcUndo(eventCode: string, displayCode: string, principalEmail: string): PendingBtcUndo | null {
+  if (typeof window === "undefined") return null;
+  const key = undoStorageKey(eventCode, displayCode);
+  let raw: string | null = null;
+  try { raw = sessionStorage.getItem(key); } catch { return null; }
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid pending");
+    if (value.principalEmail !== principalEmail) { clearPendingBtcMutations(); return null; }
+    const normalizedCode = displayCode.trim().toUpperCase();
+    if (value.eventCode !== eventCode || value.displayCode !== normalizedCode) throw new Error("Scope mismatch");
+    const parsed = parseBtcUndoCheckIn(value);
+    return { principalEmail, eventCode, displayCode: normalizedCode, ...parsed };
+  } catch {
+    try { sessionStorage.removeItem(key); } catch { /* Không xóa được vẫn an toàn. */ }
+    return null;
+  }
+}
 function isRegistrationDetail(value: unknown, eventCode: string): value is BtcRegistrationDetail {
   if (!value || typeof value !== "object") return false;
   const row = value as Record<string, unknown>;
@@ -206,7 +288,12 @@ function isRegistrationDetail(value: unknown, eventCode: string): value is BtcRe
     && Number.isSafeInteger(row.version) && (row.version as number) > 0
     && typeof row.createdAt === "string" && (row.checkedAt === null || typeof row.checkedAt === "string");
 }
-function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; displayCode: string }) {
+function RegistrationDetail({ event, principal, displayCode }: { event: BtcEventDetail; principal: BtcPrincipal; displayCode: string }) {
+  const router = useRouter();
+  const canCheckIn = event.permissions.includes("check_in");
+  const canUndo = event.permissions.includes("undo_check_in");
+  const storageKey = checkInStorageKey(event.eventCode, displayCode);
+  const undoKey = undoStorageKey(event.eventCode, displayCode);
   const [backHref] = useState(() => {
     const parsed = parseBtcRegistrationQuery(new URLSearchParams(window.location.search));
     const params = new URLSearchParams();
@@ -214,17 +301,307 @@ function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; dis
     if (parsed.status) params.set("status", parsed.status);
     return `/btc/events/${encodeURIComponent(event.eventCode)}/registrations${params.size ? `?${params}` : ""}`;
   });
+  const [pending, setPending] = useState<PendingBtcCheckIn | null>(() => readPendingBtcCheckIn(event.eventCode, displayCode, principal.email));
+  const [checkedResult, setCheckedResult] = useState<BtcCheckInResult | null>(null);
+  const [checkInBusy, setCheckInBusy] = useState(false);
+  const [undoPending, setUndoPending] = useState<PendingBtcUndo | null>(() => readPendingBtcUndo(event.eventCode, displayCode, principal.email));
+  const [undoBusy, setUndoBusy] = useState(false);
+  const [undoResult, setUndoResult] = useState<BtcUndoCheckInResult | null>(null);
+  const [undoReason, setUndoReason] = useState("");
+  const [undoReasonError, setUndoReasonError] = useState("");
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [alertState, setAlertState] = useState<{ title: string; message: string; tone: "warning" | "danger"; tick: number } | null>(() =>
+    readPendingBtcCheckIn(event.eventCode, displayCode, principal.email)
+      ? {
+          title: "Chưa xác định kết quả check-in",
+          message: "Lượt xác nhận trước đang được giữ trong tab này. Bấm “Đối soát lượt check-in” để gửi lại đúng lượt đó, không tạo lượt mới.",
+          tone: "warning",
+          tick: 0,
+        }
+      : null,
+  );
+  const [successState, setSuccessState] = useState<{ title: string; message: string; tick: number } | null>(null);
   const accept = useCallback((value: unknown): value is BtcRegistrationDetail => isRegistrationDetail(value, event.eventCode), [event.eventCode]);
-  const { data, failure, busy, reload } = useBtcResource(
+  const { data: fetched, failure, busy, reload } = useBtcResource(
     `/api/btc/events/${encodeURIComponent(event.eventCode)}/registrations/${encodeURIComponent(displayCode)}`,
     accept,
     { keepOnError: true },
   );
+  const data = fetched && checkedResult?.registrationId === fetched.registrationId && checkedResult.version >= fetched.version
+    ? { ...fetched, status: "checked" as const, version: checkedResult.version, checkedAt: checkedResult.checkedAt }
+    : fetched && undoResult?.registrationId === fetched.registrationId && undoResult.version >= fetched.version
+      ? { ...fetched, status: "registered" as const, version: undoResult.version, checkedAt: null }
+      : fetched;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const undoDialogRef = useRef<HTMLDialogElement>(null);
+  const undoOpenerRef = useRef<HTMLButtonElement>(null);
+  const undoReasonRef = useRef<HTMLTextAreaElement>(null);
   const focused = useRef(false);
+  const inFlightRef = useRef(false);
+  const undoInFlightRef = useRef(false);
+  const mountedRef = useRef(false);
+  const tickRef = useRef(0);
   useEffect(() => {
-    if (data && !focused.current) { focused.current = true; headingRef.current?.focus(); }
-  }, [data]);
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+  useEffect(() => {
+    if (fetched && !focused.current) { focused.current = true; headingRef.current?.focus(); }
+  }, [fetched]);
+  useEffect(() => {
+    if (alertState && alertState.tick > 0) alertRef.current?.focus();
+  }, [alertState]);
+  useEffect(() => {
+    if (successState) successRef.current?.focus();
+  }, [successState]);
+  function showAlert(title: string, message: string, tone: "warning" | "danger" = "warning") {
+    tickRef.current += 1;
+    setSuccessState(null);
+    setAlertState({ title, message, tone, tick: tickRef.current });
+  }
+  function clearPending() {
+    try { sessionStorage.removeItem(storageKey); } catch { /* Không xóa được vẫn an toàn khi replay. */ }
+    setPending(null);
+  }
+  async function sendCheckIn(command: PendingBtcCheckIn) {
+    if (inFlightRef.current || busy) return;
+    if (!navigator.onLine) {
+      showAlert("Chưa xác định kết quả check-in", "Đang mất kết nối. Lượt gửi vẫn được giữ trong tab này; hãy kết nối lại rồi bấm “Đối soát lượt check-in”.");
+      return;
+    }
+    inFlightRef.current = true;
+    setCheckInBusy(true);
+    setAlertState(null);
+    setSuccessState(null);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8_000);
+    try {
+      const response = await fetch(`/api/btc/events/${encodeURIComponent(event.eventCode)}/check-in`, {
+        method: "POST",
+        cache: "no-store",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registrationId: command.registrationId,
+          expectedVersion: command.expectedVersion,
+          requestKey: command.requestKey,
+        }),
+      });
+      const body = await response.json().catch(() => null) as { code?: unknown; message?: unknown; data?: unknown; requestId?: unknown } | null;
+      if (response.status === 401) {
+        clearPendingBtcMutations();
+        if (!mountedRef.current) return;
+        setPending(null);
+        setSessionExpired(true);
+        router.replace("/btc/login?reason=expired");
+        return;
+      }
+      if (response.ok) {
+        if (!body || typeof body.requestId !== "string" || !body.requestId.trim() || !isCheckInResult(body.data, command.registrationId, command.displayCode)) {
+          throw new Error("Invalid check-in result");
+        }
+        try { sessionStorage.removeItem(storageKey); } catch { /* Bỏ qua lỗi xóa sau commit. */ }
+        if (!mountedRef.current) return;
+        setPending(null);
+        setCheckedResult(body.data);
+        tickRef.current += 1;
+        setSuccessState({
+          title: "Đã ghi nhận tham dự",
+          message: `Đã ghi nhận tham dự cho ${body.data.displayCode}. Trạng thái hiện tại là “Đã tham dự”.`,
+          tick: tickRef.current,
+        });
+        return;
+      }
+      if (response.status === 403) {
+        clearPending();
+        if (!mountedRef.current) return;
+        showAlert("Không có quyền thực hiện", typeof body?.message === "string" && body.message ? body.message : "Bạn chưa có quyền thực hiện thao tác này.", "danger");
+        void reload();
+        return;
+      }
+      if (response.status === 404) {
+        clearPending();
+        if (!mountedRef.current) return;
+        void reload();
+        return;
+      }
+      if ((response.status === 409 && body?.code === "STATE_CONFLICT") || response.status === 422) {
+        clearPending();
+        if (!mountedRef.current) return;
+        setCheckedResult(null);
+        const reason = typeof body?.message === "string" && body.message ? body.message : "Trạng thái hoặc phiên bản hồ sơ đã thay đổi trên máy chủ.";
+        showAlert("Không thể ghi nhận tham dự", `${reason} Đã đọc lại trạng thái hiện tại để đối chiếu.`, "warning");
+        void reload();
+        return;
+      }
+      throw new Error("Temporary failure");
+    } catch {
+      if (!mountedRef.current) return;
+      showAlert(
+        "Chưa xác định kết quả check-in",
+        "Chưa nhận được phản hồi xác định từ máy chủ. Lượt gửi đang được giữ trong tab này; hãy kiểm tra kết nối rồi bấm “Đối soát lượt check-in” để gửi lại đúng lượt đó, không tạo lượt mới.",
+        "warning",
+      );
+    } finally {
+      window.clearTimeout(timeout);
+      inFlightRef.current = false;
+      if (mountedRef.current) setCheckInBusy(false);
+    }
+  }
+  function confirmCheckIn() {
+    if (!data || data.status !== "registered" || !canCheckIn || inFlightRef.current || busy) return;
+    if (!navigator.onLine) {
+      showAlert("Đang mất kết nối", "Đang mất kết nối. Chưa thể cập nhật trạng thái; hồ sơ vẫn giữ nguyên.");
+      return;
+    }
+    const command: PendingBtcCheckIn = {
+      principalEmail: principal.email,
+      eventCode: event.eventCode,
+      displayCode: data.displayCode,
+      registrationId: data.registrationId,
+      expectedVersion: data.version,
+      requestKey: crypto.randomUUID(),
+    };
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(command));
+    } catch {
+      showAlert("Chưa thể gửi yêu cầu", "Trình duyệt không cho phép giữ tạm lượt gửi trong tab này. Hãy bật lưu trữ phiên rồi thử lại.");
+      return;
+    }
+    setPending(command);
+    void sendCheckIn(command);
+  }
+  function clearUndoPending() {
+    try { sessionStorage.removeItem(undoKey); } catch { /* Dữ liệu hợp lệ vẫn được máy chủ xác nhận. */ }
+    setUndoPending(null);
+  }
+  async function sendUndo(command: PendingBtcUndo) {
+    if (undoInFlightRef.current || busy) return;
+    if (!navigator.onLine) {
+      showAlert("Chưa xác định kết quả hoàn tác", "Đang mất kết nối. Lượt hoàn tác đang được giữ trong tab; kết nối lại rồi đối soát cùng lượt.");
+      return;
+    }
+    undoInFlightRef.current = true;
+    setUndoBusy(true);
+    setAlertState(null);
+    setSuccessState(null);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8_000);
+    try {
+      const response = await fetch(`/api/btc/events/${encodeURIComponent(event.eventCode)}/undo-check-in`, {
+        method: "POST",
+        cache: "no-store",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registrationId: command.registrationId,
+          expectedVersion: command.expectedVersion,
+          requestKey: command.requestKey,
+          reason: command.reason,
+        }),
+      });
+      const body = await response.json().catch(() => null) as { code?: unknown; message?: unknown; fieldErrors?: Record<string, string>; data?: unknown; requestId?: unknown } | null;
+      if (response.status === 401) {
+        clearPendingBtcMutations();
+        if (!mountedRef.current) return;
+        setUndoPending(null);
+        setSessionExpired(true);
+        router.replace("/btc/login?reason=expired");
+        return;
+      }
+      if (response.ok) {
+        if (!body || typeof body.requestId !== "string" || !body.requestId.trim() || !isUndoResult(body.data, command.registrationId, command.displayCode)) {
+          throw new Error("Invalid undo result");
+        }
+        try { sessionStorage.removeItem(undoKey); } catch { /* Bỏ qua lỗi xóa sau commit. */ }
+        if (!mountedRef.current) return;
+        setUndoPending(null);
+        setUndoResult(body.data);
+        tickRef.current += 1;
+        setSuccessState({
+          title: "Đã hoàn tác tham dự",
+          message: `Đã hoàn tác tham dự cho ${body.data.displayCode}; lý do đã được lưu cùng dấu vết. Trạng thái hiện tại là “Đã đăng ký”.`,
+          tick: tickRef.current,
+        });
+        return;
+      }
+      if (response.status === 403) {
+        clearUndoPending();
+        showAlert("Không có quyền hoàn tác", typeof body?.message === "string" && body.message ? body.message : "Bạn chưa có quyền hoàn tác tham dự.", "danger");
+        void reload();
+        return;
+      }
+      if (response.status === 404) {
+        clearUndoPending();
+        void reload();
+        return;
+      }
+      if ((response.status === 409 && body?.code === "STATE_CONFLICT") || response.status === 422) {
+        clearUndoPending();
+        setUndoReason(command.reason);
+        setUndoReasonError(body?.fieldErrors?.reason ?? "");
+        const reason = typeof body?.message === "string" && body.message ? body.message : "Lý do hoặc phiên bản hồ sơ không hợp lệ.";
+        showAlert("Không thể hoàn tác tham dự", reason, "warning");
+        void reload();
+        return;
+      }
+      throw new Error("Temporary failure");
+    } catch {
+      if (!mountedRef.current) return;
+      showAlert(
+        "Chưa xác định kết quả hoàn tác",
+        "Chưa nhận được phản hồi xác định. Lượt hoàn tác được giữ trong tab; kết nối lại rồi bấm “Đối soát lượt hoàn tác” để gửi lại cùng payload.",
+        "warning",
+      );
+    } finally {
+      window.clearTimeout(timeout);
+      undoInFlightRef.current = false;
+      if (mountedRef.current) setUndoBusy(false);
+    }
+  }
+  function openUndoDialog() {
+    if (!data || data.status !== "checked" || !canUndo || undoInFlightRef.current || busy) return;
+    setUndoReason("");
+    setUndoReasonError("");
+    undoDialogRef.current?.showModal();
+    window.setTimeout(() => undoReasonRef.current?.focus(), 0);
+  }
+  function confirmUndo() {
+    if (!data || data.status !== "checked" || !canUndo || undoInFlightRef.current || busy) return;
+    let reason = "";
+    try { reason = undoReason.replace(/\0/g, "").trim(); } catch { reason = ""; }
+    if ([...reason].length < 1 || [...reason].length > 300) {
+      setUndoReasonError("Nhập lý do từ 1 đến 300 ký tự.");
+      undoReasonRef.current?.focus();
+      return;
+    }
+    if (!navigator.onLine) {
+      setUndoReasonError("Đang mất kết nối. Chưa thể cập nhật trạng thái.");
+      undoReasonRef.current?.focus();
+      return;
+    }
+    const command: PendingBtcUndo = {
+      principalEmail: principal.email,
+      eventCode: event.eventCode,
+      displayCode: data.displayCode,
+      registrationId: data.registrationId,
+      expectedVersion: data.version,
+      requestKey: crypto.randomUUID(),
+      reason,
+    };
+    try { sessionStorage.setItem(undoKey, JSON.stringify(command)); }
+    catch {
+      setUndoReasonError("Trình duyệt không cho giữ lượt hoàn tác trong tab. Hãy bật lưu trữ phiên rồi thử lại.");
+      undoReasonRef.current?.focus();
+      return;
+    }
+    undoDialogRef.current?.close();
+    setUndoPending(command);
+    void sendUndo(command);
+  }
+  if (sessionExpired) return <Checking leaving={true} text="Đang chuyển tới trang đăng nhập…" />;
   if (failure === "forbidden") return <FailureNotice failure="forbidden" />;
   if (failure === "not_found") {
     return <div className="notice warning" role="alert">
@@ -251,12 +628,14 @@ function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; dis
     </div>;
   }
   if (!data) return <Checking leaving={false} text="Đang tải chi tiết người đăng ký…" />;
+  const ownPending = canCheckIn && pending?.registrationId === data.registrationId ? pending : null;
+  const ownUndoPending = canUndo && undoPending?.registrationId === data.registrationId ? undoPending : null;
   return <section aria-labelledby="btc-reg-detail-title">
     <div className="btc-detail-top">
       <Link className="back-link" href={backHref}>← Quay lại danh sách</Link>
-      <button type="button" className="button secondary btc-reload" onClick={() => void reload()} disabled={busy}>{busy ? "Đang tải…" : "Làm mới"}</button>
+      <button type="button" className="button secondary btc-reload" onClick={() => void reload()} disabled={busy || checkInBusy}>{busy ? "Đang tải…" : "Làm mới"}</button>
     </div>
-    {failure === "unavailable" && <p className="notice warning" role="status">Chưa làm mới được chi tiết; đang giữ thông tin lần trước (chưa làm mới). <button type="button" className="btc-link-button" onClick={() => void reload()} disabled={busy}>Thử lại</button></p>}
+    {failure === "unavailable" && <p className="notice warning" role="status">Chưa làm mới được chi tiết; đang giữ thông tin lần trước (chưa làm mới). <button type="button" className="btc-link-button" onClick={() => void reload()} disabled={busy || checkInBusy}>Thử lại</button></p>}
     <div className="btc-card btc-detail-card">
       <div className="btc-detail-head">
         <div><p className="btc-card-label">{data.displayCode}</p><h2 id="btc-reg-detail-title" ref={headingRef} tabIndex={-1}>{data.name}</h2></div>
@@ -271,13 +650,89 @@ function RegistrationDetail({ event, displayCode }: { event: BtcEventDetail; dis
         {data.checkedAt && <><dt>Tham dự lúc</dt><dd>{longTime(data.checkedAt, event.timezone)}</dd></>}
         <dt>Phiên bản hồ sơ</dt><dd>{data.version}</dd>
       </dl>
+      <div className="btc-checkin-box">
+        {alertState && <div ref={alertRef} tabIndex={-1} role="alert" aria-labelledby="btc-checkin-alert-title" className={`notice ${alertState.tone}`}>
+          <h3 id="btc-checkin-alert-title">{alertState.title}</h3>
+          <p>{alertState.message}</p>
+        </div>}
+        {successState && !alertState && <div ref={successRef} tabIndex={-1} role="status" aria-labelledby="btc-checkin-success-title" className="notice success">
+          <h3 id="btc-checkin-success-title">{successState.title}</h3>
+          <p>{successState.message}</p>
+        </div>}
+        {!canCheckIn && data.status !== "checked"
+          ? <p className="btc-checkin-reason" role="note">Bạn chưa có quyền thực hiện thao tác này. Cần quyền <strong>Ghi nhận tham dự</strong> trên sự kiện để xác nhận tại bàn.</p>
+          : ownPending
+            ? <div className="btc-checkin-actions">
+              <button type="button" className="button primary" onClick={() => void sendCheckIn(ownPending)} disabled={busy || checkInBusy}>
+                {checkInBusy ? "Đang đối soát check-in…" : "Đối soát lượt check-in"}
+              </button>
+              <p className="btc-checkin-reason" role="status" aria-live="polite">
+                {checkInBusy ? "Đang gửi lại cùng lượt xác nhận tới máy chủ…" : "Giữ nguyên mã yêu cầu của lượt trước để đối soát an toàn, không tạo lượt mới."}
+              </p>
+            </div>
+            : data.status === "registered"
+              ? <div className="btc-checkin-actions">
+                <button type="button" className="button primary" onClick={confirmCheckIn} disabled={busy || checkInBusy}>
+                  {checkInBusy ? "Đang xác nhận check-in…" : "Xác nhận check-in"}
+                </button>
+                <p className="btc-checkin-reason" role="status" aria-live="polite">
+                  {checkInBusy ? "Đang chờ máy chủ xác nhận tham dự…" : "Đối chiếu họ tên, email và mã với người đang có mặt trước khi xác nhận."}
+                </p>
+              </div>
+            : data.status === "checked"
+              ? <div className="btc-checkin-actions">
+                {ownUndoPending
+                  ? <button type="button" className="button secondary" onClick={() => void sendUndo(ownUndoPending)} disabled={busy || undoBusy}>
+                      {undoBusy ? "Đang đối soát hoàn tác…" : "Đối soát lượt hoàn tác"}
+                    </button>
+                  : canUndo
+                    ? <button ref={undoOpenerRef} type="button" className="button secondary" onClick={openUndoDialog} disabled={busy || undoBusy || checkInBusy}>
+                        Hoàn tác ghi nhận tham dự
+                      </button>
+                    : <button type="button" className="button secondary" disabled>Hoàn tác ghi nhận tham dự</button>}
+                <p className="btc-checkin-reason">
+                  {undoBusy
+                    ? "Đang hoàn tác cùng dấu vết trong giao dịch máy chủ…"
+                    : !canUndo
+                      ? "Bạn chưa có quyền hoàn tác tham dự. Cần quyền riêng trên sự kiện."
+                      : "Chỉ hoàn tác hồ sơ đã tham dự; lý do bắt buộc và được lưu cùng audit."}
+                </p>
+              </div>
+              : <div className="btc-checkin-actions">
+                <button type="button" className="button secondary" disabled>Xác nhận check-in</button>
+                <p className="btc-checkin-reason">
+                  Hồ sơ này đã hủy đăng ký nên không thể ghi nhận tham dự.
+                </p>
+              </div>}
+      </div>
       <p className="btc-detail-note">Thông tin chỉ để đối chiếu tại bàn. Mở trang này không tự ghi nhận tham dự.</p>
     </div>
+    <dialog ref={undoDialogRef} className="confirm-dialog" aria-labelledby="undo-dialog-title" aria-describedby="undo-dialog-description" onClose={() => undoOpenerRef.current?.focus()}>
+      <h2 id="undo-dialog-title">Hoàn tác ghi nhận tham dự?</h2>
+      <p id="undo-dialog-description">Hồ sơ {data.displayCode} sẽ chuyển từ “Đã tham dự” về “Đã đăng ký”. Lịch sử check-in sẽ được giữ nguyên.</p>
+      <div className="field">
+        <label htmlFor="undo-reason">Lý do hoàn tác</label>
+        <textarea
+          ref={undoReasonRef}
+          id="undo-reason"
+          value={undoReason}
+          onChange={(event) => { setUndoReason(event.target.value); if (undoReasonError) setUndoReasonError(""); }}
+          aria-invalid={undoReasonError ? "true" : "false"}
+          aria-describedby={undoReasonError ? "undo-reason-error" : "undo-reason-help"}
+        />
+        <p id="undo-reason-help" className="helper">Nhập từ 1 đến 300 ký tự. Lý do được lưu như văn bản thuần.</p>
+        {undoReasonError && <p id="undo-reason-error" className="field-error" role="alert">{undoReasonError}</p>}
+      </div>
+      <div className="actions">
+        <button type="button" className="button secondary" onClick={() => undoDialogRef.current?.close()}>Giữ trạng thái</button>
+        <button type="button" className="button danger-action" onClick={confirmUndo} disabled={undoBusy}>Xác nhận hoàn tác</button>
+      </div>
+    </dialog>
   </section>;
 }
 export function BtcRegistrationDetailView({ displayCode }: { displayCode: string }) {
-  const { event } = useWorkspace();
-  return <RegistrationDetail key={`${event.eventCode}:${displayCode}`} event={event} displayCode={displayCode} />;
+  const { event, principal } = useWorkspace();
+  return <RegistrationDetail key={`${event.eventCode}:${displayCode}:${principal.email}`} event={event} principal={principal} displayCode={displayCode} />;
 }
 
 function isTeam(value: unknown): value is BtcTeam {
