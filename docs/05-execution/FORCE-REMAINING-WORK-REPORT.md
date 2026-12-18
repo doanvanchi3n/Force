@@ -16,6 +16,7 @@ namespace: force-core-2026-11-27
 - Trên `7919875`, push CI [#50327233350](https://github.com/doanvanchi3n/Force/actions/runs/50327233350) và PR CI [#50327245334](https://github.com/doanvanchi3n/Force/actions/runs/50327245334) đều `success`.
 - CI trên commit trước đó `2a10360` (#50295796950, #50295787400) là lịch sử; không dùng làm trạng thái CI hiện tại.
 - Commit `a8b196c` nâng `actions/checkout` lên `v7.0.1` và `actions/setup-node` lên `v7.2.0`. CI push [#50334042837](https://github.com/doanvanchi3n/Force/actions/runs/50334042837) và PR [#50334057205](https://github.com/doanvanchi3n/Force/actions/runs/50334057205) đều `success`; log không còn cảnh báo action runtime Node.js 20. Còn cảnh báo PostgreSQL locale/trust và một `pg` deprecation warning từ integration test; không che giấu các warning này.
+- Commit `7aa7cd6` (bổ sung đối chiếu evidence sau kiểm tra action) cũng có CI push [#50335466237](https://github.com/doanvanchi3n/Force/actions/runs/50335466237) và PR [#50335475436](https://github.com/doanvanchi3n/Force/actions/runs/50335475436) `success`, gồm link/whitespace checks.
 - Local QA rerun sau cập nhật: lint, typecheck, 120 Unit, 86 Integration, build, 60 Core E2E, Automated UAT 4 groups đều pass. Các lệnh chạy tuần tự.
 
 ## 2. Bằng chứng kỹ thuật và lịch sử lỗi
@@ -36,7 +37,7 @@ namespace: force-core-2026-11-27
 
 | Issue | Deliverable | Trạng thái | Evidence / phần còn thiếu |
 |---|---|---|---|
-| #65 | Test Execution Report | PASS | Local 120 Unit, 86 Integration, 60 E2E, 4 UAT groups; CI trên `a8b196c` pass |
+| #65 | Test Execution Report | PASS | Local 120 Unit, 86 Integration, 60 E2E, 4 UAT groups; CI trên `7aa7cd6` pass |
 | #65 | Defect Log | PASS | DEF-01…06 được phân loại; rủi ro quản trị mở được nêu rõ |
 | #65 | UAT Results | PARTIAL / DEFERRED | Automated mappings hoàn tất; Human UAT chưa thực hiện theo D-15 |
 | #65 | Deployed MVP | PARTIAL | Local Docker demo; chưa có staging URL/hosting được duyệt |

@@ -52,7 +52,7 @@ namespace: force-core-2026-11-27
 | --- | --- | --- |
 | **Version Consistency** | **Ready (`0.1.0-rc` proposed)** | `package.json` (`0.1.0`), `.nvmrc` (`24.23.0`), `compose.yaml` (`postgres:16.16-alpine`, `mailpit:v1.21`) |
 | **Production Build & Migrations** | **Verified** | `npm run build` (28 routes) & migrations `001`–`007` idempotent |
-| **Automated QA & CI** | **Verified** | Local QA rerun: `120` Unit, `86` Integration, `60` Core E2E; Automated UAT runner `4/4` groups (15 scenario mappings). CI push `#50334042837` and PR `#50334057205` passed on `a8b196c`; upgraded actions ran without the Node.js 20 runtime warning. |
+| **Automated QA & CI** | **Verified** | Local QA rerun: `120` Unit, `86` Integration, `60` Core E2E; Automated UAT runner `4/4` groups (15 scenario mappings). CI push `#50335466237` and PR `#50335475436` passed on `7aa7cd6`; upgraded actions ran without the Node.js 20 runtime warning. |
 | **Security Configuration** | **Verified (Dev)** | `Origin/Host` CSRF, `HttpOnly` cookie, OTP hash + `btcLimiter`, role tách `force_admin`/`force_app`, CSV neutralization |
 | **Backup, Restore & Rollback** | **Documented** | `deployment-guide.md` (`pg_dump`/`pg_restore` + rollback container) |
 | **Human UAT & Release Tag** | **Deferred / Pending Approval** | Automated UAT: **15 scenario mappings completed; 4/4 test groups passed** · Human UAT: **Not Performed / Deferred** (D-15). Chờ nhóm chốt tag nếu phát hành chính thức |

@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 > [!IMPORTANT]
 > **Trạng thái theo quyết định D-15 (`2026-12-18`):**
-> - **Automated UAT:** 15 scenario mappings in `tests/uat/uat-acceptance.spec.ts` are covered by 4 Playwright test groups; CI runs `#50334042837` (push) and `#50334057205` (PR) on `a8b196c` passed. The mappings are not 15 independent test cases.
+> - **Automated UAT:** 15 scenario mappings in `tests/uat/uat-acceptance.spec.ts` are covered by 4 Playwright test groups; CI runs `#50335466237` (push) and `#50335475436` (PR) on `7aa7cd6` passed. The mappings are not 15 independent test cases.
 > - **Human UAT:** **`Not Performed / Deferred`** — người dùng quyết định không thực hiện 15 kịch bản kiểm thử thủ công và không yêu cầu thành viên nhóm thực hiện. Tài liệu này được giữ lại làm hướng dẫn tham khảo nếu dự án mở lại UAT trước khi triển khai Pilot dữ liệu thật.
 > - Theo D-15, không khởi chạy các bước hoặc thu thập dữ liệu UAT theo tài liệu này trong đợt hiện tại.
 
