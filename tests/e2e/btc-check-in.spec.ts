@@ -120,8 +120,8 @@ test("AC-08.1 & AC-08.2: S05 → S06 check-in bằng bàn phím, bỏ tab Check-
   await expect(successNotice).toBeFocused();
   await expect(page.locator(".btc-detail-card .btc-status.checked")).toHaveText("Đã tham dự");
   await expect(page.locator(".btc-detail-card")).toContainText("Tham dự lúc");
-  await expect(page.getByRole("button", { name: "Xác nhận check-in" })).toBeDisabled();
-  await expect(page.locator(".btc-checkin-box")).toContainText("không cộng lặp");
+  await expect(page.getByRole("button", { name: "Xác nhận check-in" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Hoàn tác ghi nhận tham dự" })).toBeDisabled();
   expect(await pendingKeys(page)).toEqual([]);
 
   // DB khớp chính xác checked_at = occurred_at, version = 2.
