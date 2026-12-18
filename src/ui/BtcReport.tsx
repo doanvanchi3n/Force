@@ -4,6 +4,7 @@ import { type BtcSummary } from "../contracts/btc-access";
 import { computeEventSummary } from "../domain/summary";
 import { useWorkspace } from "./BtcEvent";
 import { FailureNotice, isSummary, useBtcResource } from "./BtcSession";
+import { ReportExportPanel } from "./ReportExportPanel";
 
 function ReportSummaryContent({ eventCode, canExport }: { eventCode: string; canExport: boolean }) {
   const accept = useCallback((value: unknown): value is BtcSummary => isSummary(value), []);
@@ -126,8 +127,8 @@ function ReportSummaryContent({ eventCode, canExport }: { eventCode: string; can
             <p className="btc-detail-note">
               Số liệu được đọc trực tiếp từ một snapshot dữ liệu hồ sơ của sự kiện.{" "}
               {canExport
-                ? "Tài khoản có quyền Xuất báo cáo (tính năng xuất tệp CSV sẽ nối tiếp ở bước sau)."
-                : "Tài khoản hiện không có quyền Xuất báo cáo."}
+                ? "Bạn có thể xem trước và tải đúng tệp CSV ở mục Xuất báo cáo CSV bên dưới."
+                : "Tài khoản hiện không có quyền Xuất dữ liệu."}
             </p>
           </section>
         </>
@@ -138,17 +139,24 @@ function ReportSummaryContent({ eventCode, canExport }: { eventCode: string; can
 
 export function BtcReportView() {
   const { event } = useWorkspace();
-  if (!event.permissions.includes("report")) {
-    return (
-      <p className="btc-stat-note" role="status">
-        Số liệu báo cáo cần quyền <strong>Xem báo cáo</strong>. Không có dữ liệu nào được hiển thị.
-      </p>
-    );
-  }
+  const canReport = event.permissions.includes("report");
+  const canExport = event.permissions.includes("export");
+
   return (
-    <ReportSummaryContent
-      eventCode={event.eventCode}
-      canExport={event.permissions.includes("export")}
-    />
+    <div className="btc-report-stack">
+      {canReport ? (
+        <ReportSummaryContent eventCode={event.eventCode} canExport={canExport} />
+      ) : (
+        <p className="btc-stat-note" role="status">
+          Số liệu báo cáo cần quyền <strong>Xem báo cáo</strong>. Không có dữ liệu nào được hiển thị.
+        </p>
+      )}
+      <ReportExportPanel
+        key={`${event.eventCode}:${canExport ? "1" : "0"}`}
+        eventCode={event.eventCode}
+        canExport={canExport}
+        timezone={event.timezone}
+      />
+    </div>
   );
 }
