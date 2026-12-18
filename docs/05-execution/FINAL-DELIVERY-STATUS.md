@@ -31,7 +31,7 @@ Báo cáo tổng hợp trạng thái mã nguồn, hồ sơ bàn giao, kiểm th�
 - **Kiểm chứng local trong phiên finalization này:** Sau `npm run build`, `npm run start` đã được khởi chạy với các container Docker đang hoạt động. `GET /api/events/force-dev`, `/events/force-dev` và Mailpit `/api/v1/info` đều trả HTTP `200`. DB dev hiện có 3 sự kiện và 98 lượt đăng ký mẫu; không chạy `db:seed`/`db:demo` trong lần xác minh này để không ghi đè cấu hình/dữ liệu sẵn có.
 - **Automated UAT:** `npm run test:uat` passed locally (`4/4` Playwright groups); 15 scenarios được mapping trong tài liệu. Human UAT vẫn `Not Performed / Deferred (D-15)`.
 - **GitHub Actions xác minh trên delivery baseline:** Push run [#50327233350](https://github.com/doanvanchi3n/Force/actions/runs/50327233350) và PR run [#50327245334](https://github.com/doanvanchi3n/Force/actions/runs/50327245334), cả hai trên commit `7919875`, `completed / success`; kiểm tra lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT.
-- **CI mới nhất:** Push [#50335466237](https://github.com/doanvanchi3n/Force/actions/runs/50335466237) và PR [#50335475436](https://github.com/doanvanchi3n/Force/actions/runs/50335475436) trên commit `7aa7cd6` đều `completed / success`, gồm doc links/whitespace, lint, typecheck, Unit, Integration, Build, E2E và Automated UAT.
+- **CI trên commit sửa warning test:** Push [#50337740226](https://github.com/doanvanchi3n/Force/actions/runs/50337740226) và PR [#50337755485](https://github.com/doanvanchi3n/Force/actions/runs/50337755485) trên commit `e6a8c96` đều `completed / success`, gồm doc links/whitespace, lint, typecheck, Unit, Integration, Build, E2E và Automated UAT.
 - **Local verification rerun:** Sau các cập nhật hiện tại, `npm run lint`, `npm run typecheck`, `npm test` (`120/120`), `npm run db:test:setup`, `npm run test:integration` (`86/86`), `npm run build`, `npm run test:e2e` (`60/60`) và `npm run test:uat` (`4/4` groups) đều thành công theo thứ tự. Local Docker API và Mailpit trả HTTP `200`; không chạy `db:seed`/`db:demo`.
 - **Action/test warnings:** `actions/checkout@v7.0.1` và `actions/setup-node@v7.2.0` chạy thành công, không còn warning action runtime Node.js 20. Truy nguyên `pg` deprecation đến các truy vấn song song trên cùng client trong `tests/integration/cancel.test.ts`, đổi sang tuần tự; integration rerun với `NODE_OPTIONS=--trace-deprecation` đạt `86/86` và không còn warning. PostgreSQL locale/trust warnings khi tạo container vẫn còn.
 - **Ảnh chụp giao diện thực tế (12 màn hình):**
@@ -44,7 +44,7 @@ Báo cáo tổng hợp trạng thái mã nguồn, hồ sơ bàn giao, kiểm th�
 
 ## 2. Trạng thái làm việc hiện tại
 
-- Hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation được đối chiếu theo evidence. Commit có CI mới nhất `7aa7cd6` đã push; CI push/PR đều pass. Human UAT giữ `Not Performed / Deferred` (D-15); Automated UAT ghi 15 scenario mappings qua 4 test groups, không gọi là 15 test cases độc lập.
+- Hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation được đối chiếu theo evidence. Commit `e6a8c96` với thay đổi test-only đã push; CI push/PR đều pass. Human UAT giữ `Not Performed / Deferred` (D-15); Automated UAT ghi 15 scenario mappings qua 4 test groups, không gọi là 15 test cases độc lập.
 - Thay đổi chỉ nằm trên nhánh `docs/final-delivery-handoff`; `.idea/` chưa theo dõi từ trước và được giữ nguyên.
 - Trạng thái commit, push và CI mới nhất được xác nhận tại PR #67; không merge PR, đóng Issues hoặc chuyển PR khỏi Draft.
 
