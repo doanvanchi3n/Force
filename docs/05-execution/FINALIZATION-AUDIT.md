@@ -7,7 +7,7 @@ namespace: force-core-2026-11-27
 
 # FINALIZATION-AUDIT — Kiểm toán Toàn diện Dự án Force
 
-> **Lưu ý phạm vi thời gian:** Đây là ảnh chụp kiểm toán trước khi hồ sơ bàn giao và CI được hoàn thiện; các mục “In Progress”, “Not Started” và “Blocked” bên dưới mô tả thời điểm kiểm toán cũ, không phải trạng thái hiện tại. Dùng [FINAL-DELIVERY-STATUS](FINAL-DELIVERY-STATUS.md) và [Issues #65/#66 Compliance Audit](ISSUES-65-66-COMPLIANCE-AUDIT.md) để xem kết quả cập nhật.
+> **Lưu ý phạm vi thời gian:** Đây là ảnh chụp kiểm toán ban đầu trước khi hồ sơ bàn giao và CI được hoàn thiện. Các mục “In Progress”, “Not Started” và “Blocked” bên dưới chỉ mô tả thời điểm kiểm toán đó, không phải trạng thái hiện tại và không phải danh sách việc đang chờ. Dùng [FINAL-DELIVERY-STATUS](FINAL-DELIVERY-STATUS.md), [FORCE-REMAINING-WORK-REPORT](FORCE-REMAINING-WORK-REPORT.md) và [Issues #65/#66 Compliance Audit](ISSUES-65-66-COMPLIANCE-AUDIT.md) làm nguồn trạng thái hiện hành.
 
 Báo cáo này tổng hợp hiện trạng thực tế của repository `doanvanchi3n/Force` tại thời điểm `2026-12-18`, đối chiếu giữa mã nguồn, hệ thống kiểm thử, tài liệu SDLC (`docs/`), GitHub Issues (#65, #66) và Pull Requests (đặc biệt PR #64).
 
@@ -30,7 +30,7 @@ Báo cáo này tổng hợp hiện trạng thực tế của repository `doanvan
   - PR #62 (`feat/us-09-undo-dev`) — US-09
   - PR #63 (`feat/us-10-summary-dev`) — US-10
   - PR #64 (`feat/us-11-export-dev`) — US-11 (`+1626 / -13` dòng, 12 file)
-- **PR đang mở:** PR #43 (`feat/tv03-huynh-thanh-thuan`, mở ngày 2026-11-27, thuộc nhánh tài liệu/prototype cũ).
+- **PR trong phạm vi kiểm toán hiện hành:** PR #67 Open/Draft trên `docs/final-delivery-handoff`; trạng thái CI và checklist được ghi ở báo cáo bàn giao hiện hành.
 - **GitHub Issues đang mở (giao cho `imduw`):**
   - **Issue #65 (`Verify & Release`):** Test Execution Report, Defect Log, UAT Results, Release Notes, Deployed MVP, Product Usage Guide.
   - **Issue #66 (`Validate & Showcase`):** Final Working Product, AI Skills Kit, Final Presentation, Complete SDLC Artifact Repository, Product Value Assessment, Team Retrospective, Deploy.
@@ -94,13 +94,11 @@ Báo cáo này tổng hợp hiện trạng thực tế của repository `doanvan
    - Cần người dùng cuối (Student, Event Organizer, Administrator, Collaborator) thực hiện UAT thực tế và các thành viên nhóm đóng góp ý kiến cá nhân cho Retrospective.
 3. **Version chính thức & Public Production Deploy:**
    - Cần nhóm thống nhất số phiên bản chính thức (hiện `package.json` là `0.1.0`) và phê duyệt hạ tầng/tài nguyên triển khai công khai.
-4. **GitHub Actions (Merge/Close Issue/PR):**
-   - Xử lý PR #43 đang mở và đóng Issues #65, #66 sau khi nghiệm thu.
+4. **GitHub Actions (quản trị #65/#66/#67):**
+   - Chỉ người có thẩm quyền quyết định chuyển PR #67 khỏi Draft, merge PR và đóng Issues #65/#66; snapshot này không đưa ra hành động quản trị.
 
 ---
 
-## 4. Kế hoạch Hành động Tiếp theo (Tự động thực hiện ngay)
+## 4. Kế hoạch Hành động tại thời điểm kiểm toán ban đầu (đã superseded)
 
-1. **Giai đoạn 2:** Review chi tiết code của PR #64 (`src/domain/export.ts`, `src/application/export.ts`, `src/infrastructure/export.ts`, `app/api/btc/events/[eventCode]/exports/route.ts`, `src/ui/ReportExportPanel.tsx`) và kiểm tra tính nhất quán bảo mật, snapshot, CSV formula neutralization.
-2. **Giai đoạn 3–9:** Tạo đầy đủ các tài liệu bàn giao chuẩn mực, trung thực, có cấu trúc rõ ràng trong `docs/` (và slide `.pptx` có thể chỉnh sửa), cập nhật `docs/00-index.md`, `README.md`, `current-sprint-or-phase.md`, `tasks-checklist.md`.
-3. **Giai đoạn 10:** Chạy lại toàn bộ kiểm tra khả dụng (`lint`, `typecheck`, `test`, `build`, link check, `git diff --check`, secret scan) và xuất báo cáo tổng kết trạng thái Final Delivery.
+Kế hoạch cũ đã được thay bằng hồ sơ hiện hành. Xem `FORCE-REMAINING-WORK-REPORT.md` để biết phần còn lại, `ISSUES-65-66-COMPLIANCE-AUDIT.md` để biết trạng thái từng checklist và `FINAL-DELIVERY-STATUS.md` để biết bằng chứng CI/kiểm thử mới nhất.

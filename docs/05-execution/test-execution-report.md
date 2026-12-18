@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 ## 1. Test Environment & Build Information
 
-- **Repository / Commit:** `doanvanchi3n/Force`, core source baseline `main` (`c8be2ce`); full local verification rerun on working tree based on delivery commit `7919875` after the current documentation/workflow updates.
+- **Repository / Commit:** `doanvanchi3n/Force`, core source baseline `main` (`c8be2ce`); full local verification rerun on delivery branch commit `a8b196c`.
 - **Ngày kiểm thử:** `2026-12-18`
 - **Hệ điều hành:** Windows
 - **Runtime thực tế:** Node.js `v24.21.0` (manifest yêu cầu `24.23.0`), npm `11.19.0` (manifest pin `10.8.2`)
@@ -62,10 +62,10 @@ Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ li
 - `npm run test:e2e` (`7/7` files, `60/60` passed): `btc-access.spec.ts` (9), `btc-check-in.spec.ts` (8), `btc-export.spec.ts` (4), `btc-registrations.spec.ts` (4), `cancel.spec.ts` (5), `owner-access.spec.ts` (18), `registration.spec.ts` (12).
 - `npm run test:uat` uses `playwright.uat.config.ts` and an isolated server to avoid sharing the `btcLimiter` 30-requests/minute window with the core E2E suite. The UAT mapping lists 15 scenarios; the Playwright runner reports 4 test groups. This report does not count those groups and mapped scenarios as independent tests.
 - *Cách ly test:* `tests/e2e/btc-registrations.spec.ts` dùng `openBtcSession` ghi trực tiếp bảng `btc_sessions` (giống pattern `btc-check-in.spec.ts`) để không tiêu tốn hạn ngạch `btcLimiter` (30 OTP/phút toàn tiến trình) đang được kiểm tra trong `btc-access.spec.ts`, giữ nguyên 100% rate limiter và test bảo mật của ứng dụng.
-- **Lần rerun local hiện tại:** `npm run lint`, `npm run typecheck`, `npm test` (120/120), `npm run db:test:setup`, `npm run test:integration` (86/86), `npm run build`, `npm run test:e2e` (60/60) và `npm run test:uat` (4/4 groups) đều exit thành công; chạy tuần tự. Local Python doc-link checker không chạy được do Python Windows Store stub; CI cuối sẽ là bằng chứng kiểm tra links/workflow.
+- **Lần rerun local hiện tại:** `npm run lint`, `npm run typecheck`, `npm test` (120/120), `npm run db:test:setup`, `npm run test:integration` (86/86), `npm run build`, `npm run test:e2e` (60/60) và `npm run test:uat` (4/4 groups) đều exit thành công; chạy tuần tự. Local Python doc-link checker không chạy được do Python Windows Store stub; CI push `#50334042837` và PR `#50334057205` đã kiểm tra links/whitespace.
 
 ## 4. Final QA Assessment
 
 - **Kết luận QA Kỹ thuật:** **Đạt (Verified)** trên toàn bộ 4 tầng kiểm thử tự động (`120` Unit, `86` Integration/API, `60` E2E, `lint`, `typecheck`, `build`) với dữ liệu giả trên môi trường Docker cục bộ ngày `2026-12-18`.
-- **Giới hạn bằng chứng:** Các lần chạy local xác nhận code/build/test sau thay đổi; CI push/PR trên `7919875` đều thành công. Thay đổi action versions Node.js 24 cần CI chạy trên commit chứa workflow update để xác nhận.
+- **Giới hạn bằng chứng:** Các lần chạy local và CI trên `a8b196c` xác nhận code/build/test; workflow action update được kiểm tra bởi cả push và PR workflows.
 - **Hạng mục chưa thực hiện:** Human UAT — **Not Performed / Deferred theo D-15**; không phải đề nghị thực hiện hiện tại. `OQ-01…10` vẫn mở theo phạm vi decision log; không triển khai pilot dữ liệu thật nếu chưa có phê duyệt phù hợp.

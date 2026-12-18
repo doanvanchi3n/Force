@@ -4,13 +4,13 @@ status: active
 created: 2026-12-18
 branch: docs/final-delivery-handoff
 base_commit: c8be2ce
-latest_verified_commit: 7919875
+latest_verified_commit: a8b196c
 namespace: force-core-2026-11-27
 ---
 
 # ISSUES-65-66-COMPLIANCE-AUDIT — Kiểm toán GitHub Issue #65 & #66
 
-Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong repository. Core source baseline `main` là `c8be2ce`; delivery branch/PR #67 ở commit `7919875` trước đợt rà soát này. Human UAT giữ `Not Performed / Deferred` theo D-15; checklist chỉ đánh dấu deliverable có evidence.
+Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong repository. Core source baseline `main` là `c8be2ce`; delivery branch/PR #67 hiện xác minh ở `a8b196c`. Human UAT giữ `Not Performed / Deferred` theo D-15; checklist chỉ đánh dấu deliverable có evidence.
 
 ---
 
@@ -33,7 +33,7 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 ### 2.1. Test Execution Report
 1. **Yêu cầu:** Báo cáo kết quả kiểm thử chức năng, phi chức năng, hồi quy và tự động hóa (Unit, Integration, E2E).
 2. **Tài liệu / chức năng liên quan:** [test-execution-report.md](test-execution-report.md), `tests/unit/`, `tests/integration/`, `tests/e2e/`.
-3. **Bằng chứng:** Lần chạy local được ghi nhận ngày `2026-12-18`: `npm run lint`, `npm run typecheck`, `npm test` (**7 files, 120 passed**), `npm run db:test:setup`, `npm run test:integration` (**8 files, 86 passed**), `npm run build`, `npm run test:e2e` (**60 passed**) và `npm run test:uat` (**4 test groups passed**). CI trên `7919875`: push run `#50327233350` và PR run `#50327245334` đều thành công. CI mới kiểm chứng thay đổi action runtime trên commit sau này sẽ được ghi riêng.
+3. **Bằng chứng:** Local rerun trên working tree `a8b196c`: lint, typecheck, `npm test` (**120 passed**), `npm run db:test:setup`, `npm run test:integration` (**86 passed**), build, E2E (**60 passed**) và Automated UAT (**4 groups passed**). Push run [#50334042837](https://github.com/doanvanchi3n/Force/actions/runs/50334042837) và PR run [#50334057205](https://github.com/doanvanchi3n/Force/actions/runs/50334057205) trên `a8b196c` đều thành công; workflow action Node 24 update được chạy qua CI.
 4. **Trạng thái:** **PASS**
 5. **Phần còn thiếu:** Kiểm thử tải/hiệu năng quy mô thật chưa thực hiện (`OQ-09` đang mở); dữ liệu hoàn toàn là fixture giả.
 6. **Hành động cần thực hiện:** Duy trì chạy lại nếu có thay đổi code mới.
@@ -111,7 +111,7 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 ### 3.4. Complete SDLC Artifact Repository
 1. **Yêu cầu:** Kho tài liệu SDLC hoàn chỉnh, nhất quán và truy vết được toàn bộ vòng đời dự án.
 2. **Tài liệu / chức năng liên quan:** [docs/00-index.md](../00-index.md), `docs/01…05`, [FINALIZATION-AUDIT.md](FINALIZATION-AUDIT.md), [FINAL-DELIVERY-STATUS.md](FINAL-DELIVERY-STATUS.md).
-3. **Bằng chứng:** Bản đồ 20 hồ sơ SDLC ở `docs/00-index.md`; CI run trên commit `7919875` kiểm tra links và whitespace thành công. Các trạng thái Human UAT/Team Input/OQ được giữ rõ trong hồ sơ sở hữu, không bị thay bằng tuyên bố đã đạt.
+3. **Bằng chứng:** Bản đồ 20 hồ sơ SDLC ở `docs/00-index.md`; CI run `#50334042837` trên `a8b196c` kiểm tra links và whitespace thành công. Các trạng thái Human UAT/Team Input/OQ được giữ rõ trong hồ sơ sở hữu, không bị thay bằng tuyên bố đã đạt.
 4. **Trạng thái:** **PASS** cho repository artifact/index trong phạm vi evidence được cung cấp.
 5. **Giới hạn:** Human UAT/Team Input/OQ chưa được quyết định; repository ghi rõ deferred/open chứ không giả nhận đã nghiệm thu.
 6. **Hành động cần thực hiện:** Giữ trạng thái Open/Deferred tại các hồ sơ sở hữu; đây không phải phê duyệt Pilot.
@@ -172,7 +172,7 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 
 ### 6.1. Công việc Đã hoàn thành
 - Toàn bộ mã nguồn US-01…US-11 trên `main` (`c8be2ce`), sửa 3 điểm trễ fixture/isolation test (`499e920`).
-- Kiểm chứng local `lint`, `typecheck`, `120` Unit, `86` Integration, `60` Core E2E, build và Automated UAT runner `4` groups trên trạng thái trước thay đổi tài liệu hiện tại; CI push/PR trên `7919875` pass.
+- Kiểm chứng local `lint`, `typecheck`, `120` Unit, `86` Integration, `60` Core E2E, build và Automated UAT runner `4` groups; CI trên `a8b196c` xác minh cùng pipeline và tài liệu.
 - Chụp 12 ảnh giao diện thực tế (`a170df5`), hoàn thiện `product-usage-guide.md`, `test-execution-report.md`, `defect-log.md`, `release-notes.md`, `deployment-guide.md`, `ai-skills-kit.md`, `Force-Final-Presentation.pptx`, `FINALIZATION-AUDIT.md`, `FINAL-DELIVERY-STATUS.md`.
 
 ### 6.2. Việc đã hoàn thiện trong đợt Giai đoạn 2
