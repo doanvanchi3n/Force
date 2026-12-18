@@ -7,6 +7,8 @@ namespace: force-core-2026-11-27
 
 # FINALIZATION-AUDIT — Kiểm toán Toàn diện Dự án Force
 
+> **Lưu ý phạm vi thời gian:** Đây là ảnh chụp kiểm toán trước khi hồ sơ bàn giao và CI được hoàn thiện; các mục “In Progress”, “Not Started” và “Blocked” bên dưới mô tả thời điểm kiểm toán cũ, không phải trạng thái hiện tại. Dùng [FINAL-DELIVERY-STATUS](FINAL-DELIVERY-STATUS.md) và [Issues #65/#66 Compliance Audit](ISSUES-65-66-COMPLIANCE-AUDIT.md) để xem kết quả cập nhật.
+
 Báo cáo này tổng hợp hiện trạng thực tế của repository `doanvanchi3n/Force` tại thời điểm `2026-12-18`, đối chiếu giữa mã nguồn, hệ thống kiểm thử, tài liệu SDLC (`docs/`), GitHub Issues (#65, #66) và Pull Requests (đặc biệt PR #64).
 
 > [!IMPORTANT]
@@ -102,4 +104,3 @@ Báo cáo này tổng hợp hiện trạng thực tế của repository `doanvan
 1. **Giai đoạn 2:** Review chi tiết code của PR #64 (`src/domain/export.ts`, `src/application/export.ts`, `src/infrastructure/export.ts`, `app/api/btc/events/[eventCode]/exports/route.ts`, `src/ui/ReportExportPanel.tsx`) và kiểm tra tính nhất quán bảo mật, snapshot, CSV formula neutralization.
 2. **Giai đoạn 3–9:** Tạo đầy đủ các tài liệu bàn giao chuẩn mực, trung thực, có cấu trúc rõ ràng trong `docs/` (và slide `.pptx` có thể chỉnh sửa), cập nhật `docs/00-index.md`, `README.md`, `current-sprint-or-phase.md`, `tasks-checklist.md`.
 3. **Giai đoạn 10:** Chạy lại toàn bộ kiểm tra khả dụng (`lint`, `typecheck`, `test`, `build`, link check, `git diff --check`, secret scan) và xuất báo cáo tổng kết trạng thái Final Delivery.
-
