@@ -38,7 +38,13 @@ namespace: force-core-2026-11-27
   - Cập nhật `.github/workflows/ci.yml` chạy tuần tự `npm run test:e2e` (`60/60`) rồi `npm run test:uat` (`4/4` suites / `15/15` scenarios).
 - **Kiểm chứng ổn định cục bộ:** Chạy `npm run test:uat` **3 lần độc lập** liên tiếp đều đạt `4/4 passed` (`12.2s`, `9.7s`, `10.5s`), sau đó chạy lại toàn bộ `lint`, `typecheck`, `120` Unit, `86` Integration, `build` và `60` E2E đều **Passed**.
 - **CI Runs trước đây (`b485b1f`):** [#50283475380](https://github.com/doanvanchi3n/Force/actions/runs/50283475380) (`success`), [#50283478026](https://github.com/doanvanchi3n/Force/actions/runs/50283478026) (`success`).
-- **CI Runs mới nhất (sau khi push fix):** Xem kết quả tại tab Actions của PR #67.
+- **CI Runs mới nhất (`46e49b5` — sau khi tách server UAT):**
+  - **PR #67 (`pull_request`):** https://github.com/doanvanchi3n/Force/actions/runs/50291890432 — **`success`** (`2m45s`, toàn bộ ESLint, Typecheck, Unit, Integration, Build, Doc links, E2E `60/60` & Automated UAT `15/15` đều xanh).
+  - **Push (`push`):** https://github.com/doanvanchi3n/Force/actions/runs/50291883815 — **`success`**.
+- **Tài liệu bổ sung cho Human UAT & OQ & Release Readiness:**
+  - Tạo [HUMAN-UAT-QUICK-START.md](HUMAN-UAT-QUICK-START.md) gom trọn Quick Start, tài khoản mẫu, 15 kịch bản và bảng điền Pass/Fail, Time-on-task, CSAT, Feedback.
+  - Cập nhật trạng thái giải quyết Core Dev cho `OQ-02…10` trong `docs/05-execution/decision-log.md` (giữ nguyên phần phê duyệt Pilot/VSC cho con người).
+  - Bổ sung bảng **Release Readiness Checklist** (`0.1.0-rc`) trong `release-notes.md` và **Project Timeline + bảng phản hồi từng thành viên** (`Pending Team Input`) trong `team-retrospective.md`.
 
 ---
 
@@ -111,7 +117,7 @@ namespace: force-core-2026-11-27
 |---|---|---|---|---|
 | **#65** | Test Execution Report | **PASS** | `test-execution-report.md` (`120` Unit, `86` Int, `64` E2E, CI `success`) | Không còn (phạm vi core dev) |
 | **#65** | Defect Log | **PASS** | `defect-log.md` (`DEF-01`, `DEF-02`, `DEF-06` Resolved; `DEF-03..05` minh bạch) | Cập nhật nếu phát sinh lỗi khi Human UAT |
-| **#65** | UAT Results | **PARTIAL** | `uat-results.md` + `uat-acceptance.spec.ts` (**15/15 Automated UAT Passed**) | Người dùng thật chạy 15 kịch bản & ký xác nhận |
+| **#65** | UAT Results | **PARTIAL** | `uat-results.md` + `HUMAN-UAT-QUICK-START.md` + `tests/uat/uat-acceptance.spec.ts` (**15/15 Automated UAT Passed 3x**) | Người dùng thật chạy 15 kịch bản & điền phiếu |
 | **#65** | Deployed MVP | **PARTIAL** | `deployment-guide.md` + Local Docker Demo + `.github/workflows/ci.yml` | Deploy Staging URL công khai (nếu cần) hoặc chốt Demo Local |
 | **#65** | Release Notes | **PARTIAL** | `release-notes.md` (đồng bộ `0.1.0-rc`, `DEF-06`, CI) | Chốt Release Version chính thức & tạo tag |
 | **#65** | Product Usage Guide | **PASS** | `product-usage-guide.md` + 12 screenshots thật | Không còn |
@@ -128,4 +134,4 @@ namespace: force-core-2026-11-27
 
 1. **Chạy Human UAT (15 kịch bản)** theo hướng dẫn trong `docs/05-execution/uat-results.md` và ghi lại điểm hài lòng / góp ý vào `product-value-assessment.md`.
 2. **Điền ý kiến cá nhân** của các thành viên vào mục 6 của `docs/05-execution/team-retrospective.md`.
-3. **Ra quyết định quản trị:** Chốt Release Version chính thức, phương án Demo/Staging, đóng các `OQ-01…10` (nếu mở Pilot thật), xử lý PR #43, merge PR #67 và đóng Issues #65, #66.
+3. **Ra quyết định quản trị:** Chốt Release Version chính thức, phương án Demo/Staging, xác nhận `OQ-01/10` (nếu mở Pilot thật), merge PR #67 và đóng Issues #65, #66.
