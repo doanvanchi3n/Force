@@ -1,80 +1,126 @@
 ---
-title: Force — Báo cáo Hoàn thiện Công việc Còn lại (Issue #65 & #66)
+title: Force — Báo cáo Hoàn thiện Tự động & Bàn giao Cuối (Issue #65 & #66)
 status: active
 created: 2026-12-18
+updated: 2026-12-18
 branch: docs/final-delivery-handoff
 pr: https://github.com/doanvanchi3n/Force/pull/67
 namespace: force-core-2026-11-27
 ---
 
-# FORCE-REMAINING-WORK-REPORT — Tổng hợp Kết quả Đợt Hoàn thiện Tiếp theo
+# FORCE-REMAINING-WORK-REPORT — Tổng hợp Kết quả Đợt Thực thi Tự động
 
-## 1. Công việc Đã hoàn thành
+## 1. Tổng kết Công việc Agent đã Tự hoàn thành
 
-1. **Tạo GitHub Actions CI Workflow (`.github/workflows/ci.yml`):** Tự động hóa toàn bộ quy trình kiểm chứng (`lint`, `typecheck`, `120` Unit, `86` Integration với service `postgres:16.16-alpine`, `build`, `check-doc-links.py`, `git diff --check`, `60` E2E Chromium).
-2. **Hoàn thiện Chuẩn bị UAT (`docs/05-execution/uat-results.md`):** Lập bảng đối chiếu `15/15` kịch bản UAT ↔ Automated Tests (`E2E` & `Integration`), chuẩn bị sẵn tài khoản mẫu (`ngan@example.com`, `hoang.nam@example.com`, `thu.ha@example.com`) và hướng dẫn chạy từng bước cho 4 vai trò; giữ nguyên `0/15` **Pending UAT** cho phần xác nhận của người dùng thật.
-3. **Chuẩn hóa Local Docker Demo Runbook (`docs/05-execution/deployment-guide.md`):** Bổ sung quy trình khởi chạy demo 1 lượt, kiểm tra health endpoint `GET /api/events/force-dev` và tách bạch các điều kiện còn thiếu cho Staging/Production.
-4. **Đo Benchmark Hiệu năng Thực tế (`docs/05-execution/product-value-assessment.md`):** Đo tự động bằng Playwright Chromium trên bản production cục bộ (`force_dev`, `33` bản ghi) cho 6 luồng chính (`175 ms` – `482 ms`), tách bạch rõ với phần `Pending Measurement (Human UAT)`.
-5. **Làm giàu Team Retrospective (`docs/05-execution/team-retrospective.md`):** Tổng hợp số liệu Git thực tế (`9` PRs core dev `#44`, `#57`–`#64`, danh sách contributor từ `git shortlog -sn main`) và bổ sung mẫu điền ý kiến cho từng thành viên (`Pending Team Input`).
-6. **Cập nhật Release Notes & Final Presentation (`release-notes.md`, `Force-Final-Presentation.pptx`):** Cập nhật thông tin CI/QA và bổ sung bảng đối chiếu **Product Outcome vs. Product Output** kèm số liệu benchmark thực tế trên Slide 9 & Slide 11.
+1. **Xác minh GitHub Actions CI (`.github/workflows/ci.yml`):** Workflow `Force CI` đã chạy thành công trên GitHub Actions (`pull_request` run `#50283478026` & `push` run `#50283475380` — `completed / success`).
+2. **Tạo & Thực thi 15/15 Automated UAT Scenarios (`tests/e2e/uat-acceptance.spec.ts`):** Bao phủ trọn vẹn 4 vai trò (`Student`, `Event Organizer`, `Administrator`, `Collaborator`) trên PostgreSQL `_test` & Chromium (`4/4` suites, `15/15` scenarios **Passed**).
+3. **Phát hiện & Sửa lỗi UI State thực tế (`DEF-06` trong `src/ui/BtcEvent.tsx`):** Khi check-in rồi hoàn tác liên tiếp trên cùng trang S06 mà không reload, `checkedResult` (version cũ) che khuất `undoResult` (version mới). Đã sửa logic so sánh `version` và xóa state cũ khi mutation thành công.
+4. **Đo Benchmark 5 Lần Độc lập (Min / Median / P95 / Max):** Đo trên production build cục bộ (`force_dev`, `34–38` bản ghi) và cập nhật vào `product-value-assessment.md` & `Force-Final-Presentation.pptx`.
+5. **Hoàn thiện Deployment & Rollback Runbook (`deployment-guide.md`):** Kiểm tra khả năng Staging (chưa có hosting/credentials công khai), chuẩn hóa Local Docker Demo 1 lượt, bổ sung chiến lược Backup/Restore/Rollback PostgreSQL.
+6. **Hoàn thiện Team Retrospective, Release Notes, Presentation & Phân tích `OQ-01…10`.**
 
-## 2. Thay đổi Code & Tài liệu trong Đợt này
+---
 
-- **Tạo mới:** `.github/workflows/ci.yml`, `docs/05-execution/FORCE-REMAINING-WORK-REPORT.md`.
-- **Cập nhật:** `docs/00-index.md`, `docs/05-execution/uat-results.md`, `docs/05-execution/deployment-guide.md`, `docs/05-execution/product-value-assessment.md`, `docs/05-execution/team-retrospective.md`, `docs/05-execution/release-notes.md`, `docs/05-execution/Force-Final-Presentation.pptx`.
-- *(Không thay đổi nghiệp vụ ứng dụng `US-01…US-11`; không ghi đè `.env.local`/`.env.test`.)*
+## 2. Những Thay đổi Code & Tài liệu trong Đợt này
 
-## 3. CI Workflow & Trạng thái Chạy
+- **Source code (`src/ui/BtcEvent.tsx`):** Sửa lỗi `DEF-06` (state `checkedResult` vs `undoResult` theo `version`).
+- **Automated UAT (`tests/e2e/uat-acceptance.spec.ts`):** Thêm suite E2E kiểm chứng end-to-end 15 kịch bản UAT cho 4 vai trò.
+- **Tài liệu cập nhật:** `docs/05-execution/defect-log.md`, `docs/05-execution/uat-results.md`, `docs/05-execution/test-execution-report.md`, `docs/05-execution/product-value-assessment.md`, `docs/05-execution/deployment-guide.md`, `docs/05-execution/release-notes.md`, `docs/05-execution/team-retrospective.md`, `docs/05-execution/Force-Final-Presentation.pptx`, `docs/05-execution/FORCE-REMAINING-WORK-REPORT.md`.
 
-- **File:** `.github/workflows/ci.yml` (`push` trên `main`, `docs/**`, `feat/**` và `pull_request` vào `main`).
-- **Bảo mật CI:** Không hardcode production secrets; dùng `.env.test.example` tạo `.env.test` tổng hợp và container `postgres:16.16-alpine` riêng cho test.
-- **Trạng thái trên GitHub:** Sẽ tự động kích hoạt ngay sau khi push các commit mới lên nhánh `docs/final-delivery-handoff` (PR #67).
+---
 
-## 4. Kết quả Kiểm thử Mới nhất (Local Verified)
+## 3. GitHub Actions Run URL & Kết quả CI
+
+- **CI Run #1 (Push `b485b1f`):** https://github.com/doanvanchi3n/Force/actions/runs/50283475380 — **`success`** (`2m11s`)
+- **CI Run #2 (PR #67 `b485b1f`):** https://github.com/doanvanchi3n/Force/actions/runs/50283478026 — **`success`** (`2m46s`)
+- *(Sau khi push bản sửa `DEF-06` và `uat-acceptance.spec.ts`, CI sẽ tự động chạy lại cho toàn bộ `64/64` E2E.)*
+
+---
+
+## 4. Kết quả Automated UAT từng Scenario (`tests/e2e/uat-acceptance.spec.ts`)
+
+| Nhóm / Vai trò | Scenarios | Trạng thái Automated UAT | Trạng thái Human UAT |
+| --- | --- | --- | --- |
+| **Student** | `UAT-ST-01`…`UAT-ST-05` | **5/5 Passed** (mobile 360px, validation, 256-bit code, incognito lookup, cancel + Escape) | **Pending UAT** |
+| **Event Organizer** | `UAT-EO-01`…`UAT-EO-04` | **4/4 Passed** (OTP outbox, search/filter giữ URL, BR-12 summary 50%, tải CSV UTF-8) | **Pending UAT** |
+| **Administrator** | `UAT-AD-01`…`UAT-AD-03` | **3/3 Passed** (tạo sự kiện mới, thêm CTV + phân quyền, khóa tài khoản chặn phiên đang mở) | **Pending UAT** |
+| **Collaborator** | `UAT-CO-01`…`UAT-CO-03` | **3/3 Passed** (chặn `/btc/users` & `/new`, check-in 1 lần, hoàn tác có lý do & audit) | **Pending UAT** |
+
+---
+
+## 5. Kết quả Regression Testing (Sau khi sửa `DEF-06`)
 
 | Lớp kiểm thử | Lệnh | Kết quả |
 | --- | --- | --- |
-| ESLint | `npm run lint` | **Passed** (0 lỗi) |
-| TypeScript | `npm run typecheck` | **Passed** (0 lỗi) |
+| ESLint & TypeScript | `npm run lint` · `npm run typecheck` | **Passed** (`0` lỗi) |
 | Unit Tests | `npm test` | **Passed** (`7/7` files, `120/120` tests) |
 | Integration Tests | `npm run test:integration` | **Passed** (`8/8` files, `86/86` tests trên `force_test`) |
 | Production Build | `npm run build` | **Passed** (28 routes) |
-| E2E Tests | `npm run test:e2e` | **Passed** (`7/7` files, `60/60` tests trên Chromium) |
-| Doc Links & Diff | `check-links.mjs` & `git diff --check` | **Passed** (0 broken links, 0 lỗi diff) |
+| E2E + Automated UAT | `npm run test:e2e` | **Passed** (`8/8` files, `64/64` tests trên Chromium) |
+| Doc Links & Diff | `check-links.mjs` · `git diff --check` | **Passed** (`0` broken links, `0` lỗi diff) |
 
-## 5. UAT Automation Coverage
+---
 
-- **Automated Coverage:** `15/15` kịch bản (`UAT-ST-01…05`, `UAT-EO-01…04`, `UAT-AD-01…03`, `UAT-CO-01…03`) đã có automated E2E/Integration tests bao phủ và đạt.
-- **Human UAT:** `0/15` (**Pending UAT** — chờ người dùng thực tế chạy và điền kết quả).
+## 6. Deployment Status & Staging Feasibility
 
-## 6. Deployment Status
+- **Kiểm tra cấu hình hosting trong repo:** Không có file cấu hình Vercel/Cloudflare/Railway/Fly/Render hay GitHub Secrets cho deploy môi trường từ xa; không có tài nguyên cloud miễn phí được cấu hình sẵn. Theo quy tắc an toàn, **không tự đăng ký dịch vụ trả phí hoặc công khai Production**.
+- **Local Docker Demo (`127.0.0.1:3000`):** Đã kiểm chứng hoạt động đầy đủ (`force-db-1`, `force-mail-1`, `next start`, health check `GET /api/events/force-dev` → `200`, Mailpit `:8025`) với quy trình tái hiện chuẩn hóa tại `docs/05-execution/deployment-guide.md`.
 
-- **Local Docker Production Demo:** Hoạt động đầy đủ (`force-db-1`, `force-mail-1`, `next start` tại `http://127.0.0.1:3000`).
-- **Staging / Public Production:** **Chưa triển khai** (thiếu tài khoản hosting/VPS, tên miền HTTPS, SMTP provider thật và phê duyệt `OQ-01…10`).
+---
 
-## 7. Product Value Measurement (Synthetic vs. Human)
+## 7. Benchmark 5 Lần & Phương pháp Đo (`product-value-assessment.md`)
 
-- **Synthetic Benchmark (`2026-12-18`):** `S01` = `336 ms`, `S02` = `329 ms`, `S04→S03` = `332 ms`, `S05` = `482 ms`, `S06` = `175 ms`, `S07` = `320 ms` (trên `33` bản ghi mẫu).
-- **Human Value Measurement:** **Pending Measurement** (chờ đo thời gian thao tác thật và điểm hài lòng 1–5 trong buổi UAT).
+- **Phương pháp:** Playwright Chromium headless trên `next start` (`127.0.0.1:3000`) + PostgreSQL `16.16-alpine` (`force_dev`, `34–38` bản ghi), chạy lặp **5 lần độc lập** và dọn dữ liệu benchmark sau đo.
+- **Kết quả Median / P95:** `S01` = **133 ms** (P95 `219`), `S02` = **179 ms** (P95 `266`), `S04→S03` = **214 ms** (P95 `228`), `S05` = **295 ms** (P95 `321`), `S06` = **208 ms** (P95 `215`), `S07` = **150 ms** (P95 `155`).
+- **Tách bạch:** Số liệu trên là **Synthetic Benchmark**; thời gian thao tác thật và mức độ hài lòng người dùng giữ trạng thái **Pending Measurement (Human UAT)**.
 
-## 8. Team Retrospective & Release Notes / Presentation
+---
 
-- `team-retrospective.md`: Đủ dữ liệu Git thực tế; ý kiến cá nhân giữ `Pending Team Input`.
-- `release-notes.md`: Đề xuất `0.1.0-rc` (chưa chốt version chính thức).
-- `Force-Final-Presentation.pptx`: 13 slides có thể chỉnh sửa, đã phân tách **Product Output vs. Product Outcome** và khớp toàn bộ số liệu QA/Benchmark.
+## 8. Release Readiness & Final Presentation
 
-## 9. Các Công việc Còn Cần Người thật Xác nhận
+- **Release Notes (`release-notes.md`):** Đồng bộ tính năng `US-01…US-11`, sửa lỗi `DEF-01`, `DEF-02`, `DEF-06`, CI workflow và đề xuất phiên bản `0.1.0-rc` (chờ nhóm chốt chính thức).
+- **Presentation (`Force-Final-Presentation.pptx`):** 13 slides có thể chỉnh sửa, đã cập nhật số liệu `270/270` test cases (`120` Unit, `86` Integration, `64` E2E), bảng **Product Outcome vs. Product Output** kèm Median 5x benchmark và 12 ảnh UI thực tế.
 
-1. Thực hiện **15 kịch bản UAT** cho 4 vai trò và điền điểm hài lòng / thời gian thao tác thực tế (`uat-results.md`, `product-value-assessment.md`).
-2. Điền **ý kiến thành viên** vào `team-retrospective.md`.
-3. **Chốt Release Version** chính thức, phương án **Staging/Demo** và xử lý `OQ-01…10`, PR #43, PR #67, đóng Issues #65 & #66.
+---
 
-## 10. Trạng thái Mới nhất của Issue #65 và #66
+## 9. Phân tích Open Questions (`OQ-01` → `OQ-10`)
 
-| Issue | PASS | PARTIAL | FAIL | NOT VERIFIED |
-| --- | ---: | ---: | ---: | ---: |
-| **#65 (Verify & Release)** | 3 | 3 | 0 | 0 |
-| **#66 (Validate & Showcase)** | 1 | 5 | 0 | 0 |
+| OQ | Trạng thái | Phân tích kỹ thuật & Lý do giữ Mở / Đề xuất |
+| --- | --- | --- |
+| `OQ-01` | **Open (Business/Client)** | Chờ xác nhận hợp tác chính thức và người duyệt từ VSC; không thể tự giải quyết bằng code. |
+| `OQ-02` | **Partially Mitigated (Dev)** | Stack (`Next.js/TS/PostgreSQL`), Auth dev (`OTP Mailpit`) và CI (`Force CI`) đã chốt & chạy thật. Hosting/SMTP production thật chờ nhóm phê duyệt. |
+| `OQ-03` | **Mitigated for Dev (D-07)** | Core dev khóa 2 trường `name` + `email`; thêm MSSV/điện thoại cần quyết định nghiệp vụ trước dữ liệu thật. |
+| `OQ-04` | **Mitigated for Dev (D-07/D-14)** | Cờ `accepting_registrations` trên DB server + tạo sự kiện BTC đã hoạt động; sức chứa/waitlist/duyệt tay chờ VSC chốt. |
+| `OQ-05` | **Mitigated for Dev (US-05)** | Hủy `registered → cancelled` một lần, không đăng ký lại cùng email đã triển khai; hạn hủy & quy định đi thay chờ VSC. |
+| `OQ-06` | **Mitigated for Dev (D-08)** | Mã 256-bit + cookie `HttpOnly` 8h đã triển khai; quy trình cấp lại mã khi mất trên môi trường thật chờ chính sách xác minh danh tính. |
+| `OQ-07` | **Mitigated for Dev (D-09…D-14)** | Phân quyền BTC/CTV + audit `undo_check_in` (lý do 1–300 ký tự) đã hoạt động; phân công ai được quyền undo ngoài thực tế chờ BTC chốt. |
+| `OQ-08` | **Mitigated for Dev (US-11)** | CSV 4 cột core + chống formula injection đã hoạt động; mẫu cột bổ sung & thời hạn lưu trữ (retention) chờ người quản lý dữ liệu. |
+| `OQ-09` | **Measured Synthetic / Open Prod** | Đã đo 5x Synthetic Benchmark (`133–295 ms`); ngưỡng SLA/tải tại cửa thật chờ đo thực tế. |
+| `OQ-10` | **Mitigated for Dev / Open Prod** | Đã có Backup/Restore/Rollback runbook cho Docker DB; người vận hành, chi phí hosting và diễn tập restore production chờ nhóm chốt. |
 
-*(Chưa tăng số PASS vì các mục `PARTIAL` đều phụ thuộc xác nhận/dữ liệu từ người dùng thật, môi trường Staging hoặc quyết định version chính thức.)*
+---
 
+## 10. Bảng Trạng thái Mới nhất cho 12 Deliverables (Issue #65 & #66)
+
+| Issue | Deliverable | Status | Evidence | Remaining Work |
+|---|---|---|---|---|
+| **#65** | Test Execution Report | **PASS** | `test-execution-report.md` (`120` Unit, `86` Int, `64` E2E, CI `success`) | Không còn (phạm vi core dev) |
+| **#65** | Defect Log | **PASS** | `defect-log.md` (`DEF-01`, `DEF-02`, `DEF-06` Resolved; `DEF-03..05` minh bạch) | Cập nhật nếu phát sinh lỗi khi Human UAT |
+| **#65** | UAT Results | **PARTIAL** | `uat-results.md` + `uat-acceptance.spec.ts` (**15/15 Automated UAT Passed**) | Người dùng thật chạy 15 kịch bản & ký xác nhận |
+| **#65** | Deployed MVP | **PARTIAL** | `deployment-guide.md` + Local Docker Demo + `.github/workflows/ci.yml` | Deploy Staging URL công khai (nếu cần) hoặc chốt Demo Local |
+| **#65** | Release Notes | **PARTIAL** | `release-notes.md` (đồng bộ `0.1.0-rc`, `DEF-06`, CI) | Chốt Release Version chính thức & tạo tag |
+| **#65** | Product Usage Guide | **PASS** | `product-usage-guide.md` + 12 screenshots thật | Không còn |
+| **#66** | Final Working Product | **PARTIAL** | `main` + `DEF-06` fix + `270/270` tests passed | Xác nhận Human UAT & môi trường demo/staging |
+| **#66** | AI Skills Kit | **PASS** | `ai-skills-kit.md` + BMAD `6.12.4` + UI UX Pro Max `2.15.0` | Không còn |
+| **#66** | Final Presentation | **PARTIAL** | `Force-Final-Presentation.pptx` (13 slides, ảnh thật, 5x median, Output vs Outcome) | Bổ sung số liệu Human UAT/CSAT sau khi đo thật |
+| **#66** | Complete SDLC Artifact Repository | **PARTIAL** | `docs/00-index.md` (20 hồ sơ SDLC, 0 broken links) | Bổ sung đầu vào Human UAT, Team Input, đóng `OQ-01…10` |
+| **#66** | Product Value Assessment | **PARTIAL** | `product-value-assessment.md` (5x Synthetic Benchmark + QA metrics) | Đo thời gian thao tác & điểm hài lòng từ người thật |
+| **#66** | Team Retrospective | **PARTIAL** | `team-retrospective.md` (Git metrics + bài học + Action Items) | Các thành viên điền ý kiến cá nhân (`Pending Team Input`) |
+
+---
+
+## 11. Những Việc Duy nhất Còn Cần Người thật Thực hiện
+
+1. **Chạy Human UAT (15 kịch bản)** theo hướng dẫn trong `docs/05-execution/uat-results.md` và ghi lại điểm hài lòng / góp ý vào `product-value-assessment.md`.
+2. **Điền ý kiến cá nhân** của các thành viên vào mục 6 của `docs/05-execution/team-retrospective.md`.
+3. **Ra quyết định quản trị:** Chốt Release Version chính thức, phương án Demo/Staging, đóng các `OQ-01…10` (nếu mở Pilot thật), xử lý PR #43, merge PR #67 và đóng Issues #65, #66.

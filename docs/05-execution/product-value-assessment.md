@@ -14,18 +14,18 @@ Báo cáo này đánh giá giá trị sản phẩm **Force Core Dev MVP** trên 
 
 ---
 
-## 1. Benchmark Hiệu năng Kỹ thuật (Synthetic — `2026-12-18`)
+## 1. Benchmark Hiệu năng Kỹ thuật (Synthetic 5-Iteration — `2026-12-18`)
 
-*Môi trường đo:* `next start` (`127.0.0.1:3000`) + PostgreSQL `16.16-alpine` (Docker local `force_dev`, `33` bản ghi) + Playwright Chromium headless.
+*Môi trường & phương pháp đo:* `next start` (`127.0.0.1:3000`) + PostgreSQL `16.16-alpine` (Docker local `force_dev`, `34–38` bản ghi mẫu) + Playwright Chromium headless, chạy lặp **5 lần độc lập** cho mỗi luồng (tạo mới bản ghi, tra cứu, tìm lọc, check-in, xuất báo cáo rồi dọn dữ liệu benchmark).
 
-| Luồng nghiệp vụ | Thời gian đo được (ms) | Ghi chú |
-| --- | ---: | --- |
-| `S01` Tải trang chi tiết sự kiện (`/events/force-dev`) | **336 ms** | Đọc DB + render server |
-| `S02` Gửi đăng ký → Màn hình bàn giao mã riêng | **329 ms** | Ghi DB + audit + receipt trong transaction |
-| `S04 → S03` Tra cứu hồ sơ riêng (đổi mã 256-bit → cookie 8h) | **332 ms** | Exchange hash + mở trang S03 |
-| `S05` Tìm kiếm & lọc danh sách BTC (`33` dòng) | **482 ms** | Tải danh sách + nhập query + Enter lọc còn 1 dòng |
-| `S06` Xác nhận check-in tại cửa | **175 ms** | Khóa hàng `FOR UPDATE` + audit + cập nhật UI |
-| `S07` Tải báo cáo tổng hợp & Snapshot CSV (`33` dòng) | **320 ms** | `REPEATABLE READ READ ONLY` + serialize preview |
+| Luồng nghiệp vụ | Min (ms) | Median (ms) | P95 (ms) | Max (ms) | Ghi chú |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `S01` Tải trang chi tiết sự kiện (`/events/force-dev`) | 121 | **133** | 219 | 219 | Đọc DB + render server |
+| `S02` Gửi đăng ký → Màn hình bàn giao mã riêng | 164 | **179** | 266 | 266 | Ghi DB + audit + receipt trong transaction |
+| `S04 → S03` Tra cứu hồ sơ riêng (đổi mã 256-bit → cookie 8h) | 194 | **214** | 228 | 228 | Exchange hash + mở trang S03 |
+| `S05` Tìm kiếm & lọc danh sách BTC (`34–38` dòng) | 282 | **295** | 321 | 321 | Tải danh sách + Enter lọc còn 1 dòng |
+| `S06` Xác nhận check-in tại cửa | 152 | **208** | 215 | 215 | Khóa hàng `FOR UPDATE` + audit + UI |
+| `S07` Tải báo cáo tổng hợp & Snapshot CSV (`38` dòng) | 147 | **150** | 155 | 155 | `REPEATABLE READ READ ONLY` + preview |
 
 ---
 

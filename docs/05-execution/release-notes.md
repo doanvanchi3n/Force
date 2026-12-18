@@ -38,6 +38,7 @@ namespace: force-core-2026-11-27
 
 - Đồng bộ hồ sơ kiểm toán, tài liệu pha hiện tại và danh sách lỗi thực tế (`DEF-01` đã xử lý).
 - Khắc phục 3 điểm trễ fixture/assertion sau migration `007` & US-09 trong `tests/integration/btc-check-in.test.ts` và `tests/e2e/btc-check-in.spec.ts`, đồng thời cách ly phiên `btc_sessions` trong `tests/e2e/btc-registrations.spec.ts` (`DEF-02` đã xử lý).
+- Sửa lỗi hiển thị badge trạng thái trong `src/ui/BtcEvent.tsx` khi thực hiện check-in rồi hoàn tác liên tiếp trên cùng trang chi tiết S06 mà không reload (`DEF-06` đã xử lý, xác minh bởi `tests/e2e/uat-acceptance.spec.ts`).
 
 ## 4. Giới hạn đã biết (Known Limitations)
 

@@ -10,18 +10,18 @@ namespace: force-core-2026-11-27
 
 > [!IMPORTANT]
 > **Phân biệt trạng thái kiểm thử:**
-> - **Automated Test Passed:** Toàn bộ `15/15` kịch bản nghiệp vụ đã được bao phủ bởi kiểm thử tự động (`60/60` E2E + `86/86` Integration + `120/120` Unit ngày `2026-12-18`).
+> - **Automated Acceptance Test Passed:** Toàn bộ `15/15` kịch bản nghiệp vụ đã được thực thi trực tiếp end-to-end trong `tests/e2e/uat-acceptance.spec.ts` (`4` suites, `15/15` scenarios **Passed** trong `6.5s` ngày `2026-12-18` trên PostgreSQL `_test` & Chromium), đồng thời phát hiện và sửa lỗi `DEF-06` trong `src/ui/BtcEvent.tsx`.
 > - **Human UAT Pending:** Chưa có người dùng cuối thực tế thực hiện và ký xác nhận (`0/15` Human UAT). Tuyệt đối không chuyển trạng thái Human UAT sang `Passed` khi chưa có người thật kiểm thử.
 
 ## 1. Bảng Tổng hợp Trạng thái UAT
 
 | Vai trò (Role) | Số lượng kịch bản | Automated Coverage | Human Passed | Human Failed | Human Pending |
 | --- | --- | --- | --- | --- | --- |
-| **Student (Sinh viên)** | 5 (`UAT-ST-01`…`05`) | 5/5 Covered (E2E) | 0 | 0 | **5 (Pending UAT)** |
-| **Event Organizer (Ban tổ chức)** | 4 (`UAT-EO-01`…`04`) | 4/4 Covered (E2E) | 0 | 0 | **4 (Pending UAT)** |
-| **Administrator (Quản trị viên BTC)** | 3 (`UAT-AD-01`…`03`) | 3/3 Covered (E2E) | 0 | 0 | **3 (Pending UAT)** |
-| **Collaborator (Cộng tác viên)** | 3 (`UAT-CO-01`…`03`) | 3/3 Covered (E2E) | 0 | 0 | **3 (Pending UAT)** |
-| **Tổng cộng** | **15** | **15/15 Automated Passed** | **0** | **0** | **15 (Pending UAT)** |
+| **Student (Sinh viên)** | 5 (`UAT-ST-01`…`05`) | 5/5 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **5 (Pending UAT)** |
+| **Event Organizer (Ban tổ chức)** | 4 (`UAT-EO-01`…`04`) | 4/4 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **4 (Pending UAT)** |
+| **Administrator (Quản trị viên BTC)** | 3 (`UAT-AD-01`…`03`) | 3/3 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **3 (Pending UAT)** |
+| **Collaborator (Cộng tác viên)** | 3 (`UAT-CO-01`…`03`) | 3/3 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **3 (Pending UAT)** |
+| **Tổng cộng** | **15** | **15/15 Automated UAT Passed** | **0** | **0** | **15 (Pending UAT)** |
 
 ---
 

@@ -71,9 +71,9 @@ Truy cập ứng dụng tại `http://127.0.0.1:3000` và hộp thư OTP tại `
 - **Authentication & Email OTP:** BTC đăng nhập không mật khẩu qua OTP 6 số (hạn 10 phút, tối đa 5 lần sai, gửi lại sau 60 giây, DB chỉ lưu hash). Sinh viên dùng mã riêng 256-bit đổi cookie `HttpOnly; SameSite=Strict` 8 giờ.
 - **Security:** `APP_ORIGIN` bắt buộc khớp `Origin`/`Host` cho các endpoint mutation; role `force_app` không có quyền DDL hoặc xóa/sửa ngoài phạm vi cho phép.
 - **Health Check:** Hiện ứng dụng chưa có route `/api/health` chuyên biệt; có thể kiểm tra sống bằng HTTP `200` tại `/events/force-dev` hoặc `pg_isready` ở mức container PostgreSQL.
-- **Backup & Recovery (PostgreSQL):**
-  - Sao lưu: `docker compose exec db pg_dump -U force_admin -d force_dev -F c -f /tmp/force_backup.dump`
-  - Khôi phục: `docker compose exec db pg_restore -U force_admin -d force_dev --clean /tmp/force_backup.dump`
+- **Backup, Recovery & Rollback Strategy (PostgreSQL):**
+  - Sao lưu trước khi nâng cấp migration: `docker compose exec db pg_dump -U force_admin -d force_dev -F c -f /tmp/force_backup.dump`
+  - Khôi phục / Rollback: Các migration `001`–`007` theo hướng tiến (forward-only, idempotent qua `schema_migrations`). Khi cần rollback phiên bản DB, khôi phục từ bản snapshot `pg_restore -U force_admin -d force_dev --clean /tmp/force_backup.dump` kết hợp chuyển lại mã nguồn/container bản trước đó.
   - **Lưu ý:** Không chạy `docker compose down -v` trên môi trường đang giữ dữ liệu thử nghiệm vì sẽ xóa volume `force_dev`.
 
 ## 5. Phương án Local Docker Demo Chuẩn hóa (Showcase Runbook)
