@@ -30,18 +30,19 @@ Báo cáo tổng hợp trạng thái thực tế của toàn bộ mã nguồn, t
   - `npm run test:e2e` (Playwright Chromium — Full Suite): **Passed** — **7/7 files, 60/60 tests passed (1.1m)** trong một lần chạy duy nhất (sau khi cách ly phiên `btc_sessions` ở `tests/e2e/btc-registrations.spec.ts` và cập nhật assertion sau US-09 ở `tests/e2e/btc-check-in.spec.ts`).
 - **Kiểm chứng local trong phiên finalization này:** Sau `npm run build`, `npm run start` đã được khởi chạy với các container Docker đang hoạt động. `GET /api/events/force-dev`, `/events/force-dev` và Mailpit `/api/v1/info` đều trả HTTP `200`. DB dev hiện có 3 sự kiện và 98 lượt đăng ký mẫu; không chạy `db:seed`/`db:demo` trong lần xác minh này để không ghi đè cấu hình/dữ liệu sẵn có.
 - **Automated UAT:** `npm run test:uat` passed locally (`4/4` Playwright groups); 15 scenarios được mapping trong tài liệu. Human UAT vẫn `Not Performed / Deferred (D-15)`.
-- **GitHub Actions trước đợt đồng bộ tài liệu này:** PR run `#50295796950` và push run `#50295787400`, cả hai trên commit `2a10360`, `completed / success`. CI gồm lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT; trạng thái cho cập nhật mới được theo dõi tại PR #67.
+- **GitHub Actions trước đợt đồng bộ tài liệu này:** PR run `#50295796950` và push run `#50295787400`, cả hai trên commit `2a10360`, `completed / success`. CI gồm lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT.
+- **CI cho đợt đồng bộ tài liệu:** Push run [#50326599530](https://github.com/doanvanchi3n/Force/actions/runs/50326599530) trên commit `ee05746` `completed / success`; toàn bộ lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT đạt.
 - **Ảnh chụp giao diện thực tế (12 màn hình):**
   - Đã khởi chạy ứng dụng production cục bộ (`http://127.0.0.1:3000`), chụp đủ 12 màn hình thực tế vào `docs/05-execution/screenshots/` và nhúng vào `docs/05-execution/product-usage-guide.md` cùng `docs/05-execution/Force-Final-Presentation.pptx`.
 - **Kiểm tra đồng bộ tài liệu & liên kết:**
   - `git diff --check`: **Passed**.
-  - `python3 scripts/check-doc-links.py` không chạy được trên máy Windows do Python trỏ tới Store stub; CI trên commit `2a10360` báo link check thành công. CI trên cập nhật hiện tại sẽ được xác minh sau khi push.
+  - `python3 scripts/check-doc-links.py` không chạy được trên máy Windows do Python trỏ tới Store stub; CI run `#50326599530` đã chạy bước kiểm tra links và `git diff --check` thành công.
 
 ---
 
 ## 2. Trạng thái làm việc hiện tại
 
-- Giai đoạn 2 đã đồng bộ hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation theo evidence; Human UAT vẫn `Not Performed / Deferred` (D-15).
+- Giai đoạn 2 đã đồng bộ hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation theo evidence; Human UAT vẫn `Not Performed / Deferred` (D-15). Commit `ee05746` đã push; CI trên commit này thành công.
 - Thay đổi chỉ nằm trên nhánh `docs/final-delivery-handoff`; `.idea/` chưa theo dõi từ trước và được giữ nguyên.
 - Trạng thái commit, push và CI mới nhất được xác nhận tại PR #67; không merge PR, đóng Issues hoặc chuyển PR khỏi Draft.
 
@@ -57,7 +58,7 @@ Báo cáo tổng hợp trạng thái thực tế của toàn bộ mã nguồn, t
 
 ## 4. Blocked by Environment (Bị chặn bởi môi trường hiện tại)
 
-1. **Script chính thức `python3 scripts/check-doc-links.py`:** Không chạy local vì Python trên máy Windows trỏ tới Store stub; CI mới nhất chạy bước kiểm tra links và `git diff --check` thành công.
+1. **Script chính thức `python3 scripts/check-doc-links.py`:** Không chạy local vì Python trên máy Windows trỏ tới Store stub; CI run `#50326599530` đã chạy bước kiểm tra links và `git diff --check` thành công.
 2. **Source Artifact (`https://claude.ai/artifact/P4n5zVN9U6prFjyUQzEd36#overview`):**
    - **Nguyên nhân:** Trang yêu cầu trình duyệt/Cloudflare/đăng nhập, không đọc tĩnh được qua CLI.
 
