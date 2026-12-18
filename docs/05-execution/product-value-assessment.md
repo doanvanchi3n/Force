@@ -8,7 +8,7 @@ namespace: force-core-2026-11-27
 
 # Product Value Assessment — Dự án Force
 
-Báo cáo này đánh giá giá trị sản phẩm **Force Core Dev MVP** trên 9 tiêu chí. Mọi số liệu được phân tách nghiêm ngặt thành:
+Báo cáo này đánh giá giá trị sản phẩm **Force Core Dev MVP** trên 10 tiêu chí. Mọi số liệu được phân tách nghiêm ngặt thành:
 - **`Measured (Automated / Synthetic Benchmark)`**: Bằng chứng kiểm thử tự động gồm `120` Unit, `86` Integration, `60` Core E2E và Automated UAT được mapping thành `15` kịch bản (`4` test groups). Benchmark trình duyệt Playwright là số tổng hợp được ghi từ lần đo trước trên bản production cục bộ (`force_dev`, `34–38` bản ghi).
 - **`Pending Measurement / Deferred (Human UAT)`**: Phần đo trên người dùng thật (thời gian thao tác thực tế, tỷ lệ hoàn tất, CSAT/SUS) hiện là **Not Performed / Deferred** theo quyết định D-15 (`2026-12-18`). Không lấy benchmark kỹ thuật thay cho trải nghiệm người dùng thật và không tạo số liệu hài lòng giả.
 
@@ -31,7 +31,7 @@ Các giá trị dưới đây được giữ lại từ báo cáo lần đo trư
 
 ---
 
-## 2. Bảng Tổng hợp Đánh giá 9 Tiêu chí
+## 2. Bảng Tổng hợp Đánh giá 10 Tiêu chí
 
 | # | Tiêu chí | Cơ chế thiết kế & Bằng chứng kỹ thuật | Trạng thái đo lường | Giá trị / Nhận định |
 | --- | --- | --- | --- | --- |
@@ -44,6 +44,11 @@ Các giá trị dưới đây được giữ lại từ báo cáo lần đo trư
 | 7 | **Usability** | 5 trạng thái UX, reflow 360px/640px, điều hướng bàn phím, ARIA live region | **Measured (E2E)** + **Pending (Human)** | E2E xác nhận không tràn ngang 360px/640px và thao tác được bằng bàn phím; cảm nhận trực quan chờ UAT. |
 | 8 | **Security** | Server guard `authorizeBtcRequest`, CSRF `Origin/Host`, OTP hash + rate limit, chống CSV injection | **Measured (Code & QA)** | Không lưu secret/token plaintext; log không PII; vô hiệu công thức `=`, `+`, `-`, `@`, `\t`, `\r`. |
 | 9 | **User Satisfaction** | Đánh giá mức độ hài lòng của 4 vai trò (thang 1–5) & tỷ lệ hoàn tất tác vụ | **Not Performed / Deferred** | Human UAT được hoãn (D-15); không đo CSAT, SUS hay task completion và không tạo số liệu giả. |
+| 10 | **Local Recovery Readiness (Technical Output)** | Local `pg_dump` custom archive + restore vào database scratch riêng; 10 bảng public truy hồi được | **Measured (Local Dev)** | Kiểm tra ngày `2026-12-18`: archive `49,917` bytes và restore vào scratch thành công. Không phải production recovery drill, SLA hoặc bằng chứng về backup off-site/RPO/RTO. |
+
+### Phân biệt Output và Outcome
+
+Các số QA, HTTP health checks và backup/restore scratch là **Product Output / technical verification**. Chúng chứng minh hệ thống và runbook thực hiện được các thao tác kỹ thuật trong local dev; không chứng minh người dùng hoàn thành tác vụ, hài lòng, hay tổ chức đạt outcome. Human UAT, CSAT/SUS và task time vẫn `Not Performed / Deferred` theo D-15. Benchmark median/P95 được giữ từ báo cáo cũ, chưa thể tái tính vì raw samples không có trong repository.
 
 ---
 

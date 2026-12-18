@@ -28,6 +28,7 @@ __pycache__/
 # Local source checkouts, backups, and temporary machine state.
 /.tools/
 /.local/
+*.dump
 .obsidian/.obsidian/
 
 # BMAD personal configuration and rendered workflow snapshots.

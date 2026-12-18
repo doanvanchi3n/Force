@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 > [!IMPORTANT]
 > **Phân biệt trạng thái kiểm thử (Cập nhật theo quyết định D-15 ngày `2026-12-18`):**
-> - **Automated UAT:** Ma trận ghi nhận `15/15` mapped scenarios hoàn tất; Playwright runner xác minh bằng `4/4` test groups. Ba lần chạy local trước đó được ghi nhận; lần local hiện tại đạt `4/4` groups và CI mới nhất `#50295796950` thành công. 15 mappings không được tính là 15 test cases độc lập.
+> - **Automated UAT:** Ma trận ghi nhận `15/15` scenario mappings hoàn tất; Playwright runner xác minh bằng `4/4` test groups. Local runs được ghi nhận trước đây; CI push `#50327233350` và PR `#50327245334` trên `7919875` đều thành công. 15 mappings không được tính là 15 test cases độc lập, cũng không phải 15 test cases passed.
 > - **Human UAT — Not Performed / Deferred:** Theo D-15 ngày `2026-12-18`, không thực hiện 15 kịch bản thủ công và không yêu cầu thành viên nhóm thực hiện. Không tạo dữ liệu CSAT/feedback giả và không đánh dấu PASS cho tiêu chí bắt buộc Human UAT. Scenario/hướng dẫn bên dưới chỉ để lưu hồ sơ, không phải yêu cầu hành động hiện tại.
 
 ## 1. Bảng Tổng hợp Trạng thái UAT

@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 # FINAL-DELIVERY-STATUS — Báo cáo Trạng thái Bàn giao Dự án Force
 
-Báo cáo tổng hợp trạng thái thực tế của toàn bộ mã nguồn, tài liệu bàn giao, kiểm thử và tích hợp Git tại thời điểm `2026-12-18`.
+Báo cáo tổng hợp trạng thái mã nguồn, hồ sơ bàn giao, kiểm thử và GitHub. Trước các thay đổi tài liệu/workflow trong lần rà soát hiện tại, delivery branch đã ở commit `7919875`.
 
 ---
 
@@ -30,8 +30,9 @@ Báo cáo tổng hợp trạng thái thực tế của toàn bộ mã nguồn, t
   - `npm run test:e2e` (Playwright Chromium — Full Suite): **Passed** — **7/7 files, 60/60 tests passed (1.1m)** trong một lần chạy duy nhất (sau khi cách ly phiên `btc_sessions` ở `tests/e2e/btc-registrations.spec.ts` và cập nhật assertion sau US-09 ở `tests/e2e/btc-check-in.spec.ts`).
 - **Kiểm chứng local trong phiên finalization này:** Sau `npm run build`, `npm run start` đã được khởi chạy với các container Docker đang hoạt động. `GET /api/events/force-dev`, `/events/force-dev` và Mailpit `/api/v1/info` đều trả HTTP `200`. DB dev hiện có 3 sự kiện và 98 lượt đăng ký mẫu; không chạy `db:seed`/`db:demo` trong lần xác minh này để không ghi đè cấu hình/dữ liệu sẵn có.
 - **Automated UAT:** `npm run test:uat` passed locally (`4/4` Playwright groups); 15 scenarios được mapping trong tài liệu. Human UAT vẫn `Not Performed / Deferred (D-15)`.
-- **GitHub Actions trước đợt đồng bộ tài liệu này:** PR run `#50295796950` và push run `#50295787400`, cả hai trên commit `2a10360`, `completed / success`. CI gồm lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT.
-- **CI cho đợt đồng bộ tài liệu:** Push run [#50326599530](https://github.com/doanvanchi3n/Force/actions/runs/50326599530) trên commit `ee05746` `completed / success`; toàn bộ lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT đạt.
+- **GitHub Actions xác minh trên delivery baseline:** Push run [#50327233350](https://github.com/doanvanchi3n/Force/actions/runs/50327233350) và PR run [#50327245334](https://github.com/doanvanchi3n/Force/actions/runs/50327245334), cả hai trên commit `7919875`, `completed / success`; kiểm tra lint, typecheck, unit, integration, build, doc links/diff, E2E và Automated UAT.
+- **Local verification rerun:** Sau các cập nhật hiện tại, `npm run lint`, `npm run typecheck`, `npm test` (`120/120`), `npm run db:test:setup`, `npm run test:integration` (`86/86`), `npm run build`, `npm run test:e2e` (`60/60`) và `npm run test:uat` (`4/4` groups) đều thành công theo thứ tự. Local Docker API và Mailpit trả HTTP `200`; không chạy `db:seed`/`db:demo`.
+- **Action runtime:** Workflow hiện được cập nhật `actions/checkout@v7.0.1` và `actions/setup-node@v7.2.0` để chuyển khỏi Node.js 20. CI trên commit chứa cập nhật này đang chờ chạy; chưa kết luận warning đã hết.
 - **Ảnh chụp giao diện thực tế (12 màn hình):**
   - Đã khởi chạy ứng dụng production cục bộ (`http://127.0.0.1:3000`), chụp đủ 12 màn hình thực tế vào `docs/05-execution/screenshots/` và nhúng vào `docs/05-execution/product-usage-guide.md` cùng `docs/05-execution/Force-Final-Presentation.pptx`.
 - **Kiểm tra đồng bộ tài liệu & liên kết:**
@@ -42,16 +43,16 @@ Báo cáo tổng hợp trạng thái thực tế của toàn bộ mã nguồn, t
 
 ## 2. Trạng thái làm việc hiện tại
 
-- Giai đoạn 2 đã đồng bộ hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation theo evidence; Human UAT vẫn `Not Performed / Deferred` (D-15). Commit `ee05746` đã push; CI trên commit này thành công.
+- Hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation được đối chiếu theo evidence. Human UAT giữ `Not Performed / Deferred` (D-15); Automated UAT ghi 15 scenario mappings qua 4 test groups, không gọi là 15 test cases độc lập.
 - Thay đổi chỉ nằm trên nhánh `docs/final-delivery-handoff`; `.idea/` chưa theo dõi từ trước và được giữ nguyên.
 - Trạng thái commit, push và CI mới nhất được xác nhận tại PR #67; không merge PR, đóng Issues hoặc chuyển PR khỏi Draft.
 
 ---
 
-## 3. Trạng thái Git đã xác minh trước Giai đoạn 2
+## 3. Trạng thái Git đã xác minh trước đợt chỉnh sửa hiện tại
 
 - **Nhánh:** `docs/final-delivery-handoff` (tạo từ `main` tại `c8be2ce`).
-- **Commit:** `2a10360` — `docs(delivery): record D-15 Human UAT deferral and sync Week 5/6 status`.
+- **Commit:** `791987532111615997452650bba9364c194c1a7e` (`7919875`).
 - **Remote:** `origin/docs/final-delivery-handoff` đồng bộ tại cùng SHA; PR #67 open/Draft, base `main`, merge state `CLEAN`. Issues #65 và #66 open.
 
 ---

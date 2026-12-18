@@ -18,6 +18,19 @@ Báo cáo này tổng hợp các sự kiện thực tế có bằng chứng từ
 - **Phạm vi đóng góp theo `git shortlog -sn main`:** Ghi nhận các tài khoản Git tham gia đóng góp tài liệu, prototype và mã nguồn xuyên suốt 6 tuần (`DoanVanChien_23IT.EB013`/`vanchi3n`, `kimngan1805`/`Nguyễn Ánh Kim Ngân`, `phutrong0912`/`Pham Nguyen Phu Trong`, `qa5011`, `Nguyen Duc Phuc`/`DUCPHUC1612`, `HoangPhanHa23ITEB028`, `Huỳnh Văn Lợi`, `imduw`, `quynh nhi`, `Thuận`, `Lê Quang Anh`).
 - *(Lưu ý: Không dùng số lượng commit đơn lẻ để đánh giá năng lực cá nhân vì nhiều thành viên ghép cặp hoặc chuẩn hóa tài liệu qua PR gộp.)*
 
+## 1.1. Project Timeline (mốc có thể đối chiếu trong Git)
+
+| Thời điểm | Mốc dự án | Evidence |
+| --- | --- | --- |
+| `2026-11-18` | Tổ chức lại kho tri thức và BMAD trước khi core dev bắt đầu. | Commit `b1b9338` |
+| `2026-12-01` | Hợp nhất cấu trúc knowledge vault; D-05 chọn Next.js/TypeScript/PostgreSQL cho Core Dev dữ liệu giả. | Commit `0947989`; `decision-log.md` D-05 |
+| `2026-12-02` | Merge PR #44, hoàn tất US-01…04. | Merge commit `6435ae9` |
+| `2026-12-04` đến `2026-12-12` | Merge PR #57…#64 theo lát cắt US-05…11; core source đạt baseline `c8be2ce`. | First-parent history của `main`; `acceptance-criteria.md` |
+| `2026-12-18` | Ghi nhận QA/CI, sửa DEF-06, cô lập Automated UAT; D-15 giữ Human UAT deferred; bàn giao PR #67. | `defect-log.md`, `test-execution-report.md`, `decision-log.md`, lịch sử PR #67 |
+| `2026-12-18` | Chuẩn hóa báo cáo cuối: restore test local scratch, làm rõ OQ/Deployment, cập nhật hồ sơ và checklist theo evidence. | `deployment-guide.md`, `decision-log.md`, PR #67 |
+
+Timeline chỉ thể hiện sự kiện có nguồn trong Git/tài liệu, không suy luận ngày làm việc hoặc mức đóng góp cá nhân.
+
 ---
 
 ## 2. What Went Well (Điểm làm tốt — có bằng chứng)
@@ -30,7 +43,7 @@ Báo cáo này tổng hợp các sự kiện thực tế có bằng chứng từ
 
 - **Tài liệu bị trễ nhịp so với mã nguồn (`DEF-01`):** Khi các PR `#59`–`#64` merge liên tiếp (09/12–12/12), `README.md`, `current-sprint-or-phase.md` và `tasks-checklist.md` không được cập nhật đồng thời.
 - **Thiếu CI/CD và trễ fixture test (`DEF-02`):** Trước PR `#67` chưa có `.github/workflows/ci.yml`, dẫn đến 3 điểm trễ fixture/assertion sau migration `007` & US-09 không được phát hiện sớm khi merge.
-- **PR cũ còn tồn đọng:** PR #43 (`feat/tv03-huynh-thanh-thuan`, từ 27/11) vẫn đang mở sau khi kho đã tái cấu trúc ngày 01/12.
+- **Bằng chứng nghiệm thu còn phân biệt giữa kỹ thuật và người dùng:** CI/automation xác minh Core Dev, nhưng không thay cho Human UAT, team input, staging hoặc quyết định release; các mục này được ghi Deferred/Pending thay vì suy diễn kết quả.
 
 ## 4. What Could Be Improved & Lessons Learned
 
@@ -44,9 +57,9 @@ Báo cáo này tổng hợp các sự kiện thực tế có bằng chứng từ
 | --- | --- | --- | --- |
 | AI-1 | Chạy kiểm thử tự động qua GitHub Actions CI & hoàn tất E2E 60/60 | Nhóm kỹ thuật | **Completed (PR #67)** |
 | AI-2 | Bổ sung 12 ảnh chụp giao diện thực tế vào Usage Guide & Presentation | Nhóm kỹ thuật | **Completed (PR #67)** |
-| AI-3 | Chạy Automated UAT (15/15) & ghi nhận hoãn Human UAT (D-15) | Agent / Người dùng | **Automated Completed · Human Deferred** |
+| AI-3 | Chạy Automated UAT; ghi nhận scenario mapping và hoãn Human UAT (D-15) | Agent / Người dùng | **4/4 test groups passed; 15 mappings · Human Deferred** |
 | AI-4 | Thu thập ý kiến cá nhân thành viên vào mục 6 bên dưới | Toàn bộ thành viên | **Pending Team Input** |
-| AI-5 | Chốt Release Version, xử lý PR #43 và đóng Issues #65, #66 | Nhóm / Lead | **Needs Human Approval** |
+| AI-5 | Chốt Release Version/deployment và quyết định trạng thái Issue #65/#66, PR #67 | Nhóm / VSC | **Needs Human Approval** |
 
 ---
 

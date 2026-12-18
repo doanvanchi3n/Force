@@ -1,7 +1,7 @@
 ---
 title: Force — Quyết định, giả định và câu hỏi mở
 status: active
-updated: 2026-12-02
+updated: 2026-12-18
 tags: [force, decisions]
 ---
 
@@ -27,7 +27,7 @@ Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active l
 | D-13 ·04/12/2026 | TV04 yêu cầu vào sự kiện là thấy ngay các tab như trang quản lý sự kiện thật: thông tin/mô tả, danh sách người đăng ký, ban tổ chức; bỏ nhãn quyền trên thẻ sự kiện | Trang sự kiện BTC có đầu trang chung (trạng thái Sắp/Đang/Đã diễn ra, đang nhận/đã đóng đăng ký, lịch, địa điểm) và tab Tổng quan · Người đăng ký · Ban tổ chức; Check-in/Báo cáo “Sắp có”. Tab Người đăng ký làm trước phần **xem** của US-07 (AC-07.1/07.2: tìm tên/email/mã, lọc trạng thái, phân biệt rỗng/không khớp; bộ lọc giữ trên URL), cần quyền `read`, tối đa 500 dòng mới nhất; chưa có chi tiết hồ sơ/check-in (US-07 AC-07.3, US-08 còn lại). Ban tổ chức: quản trị đang hoạt động + thành viên được phân công kèm quyền. Dữ liệu chưa có trường diễn giả; thêm cần quyết định mô hình event riêng |
 | D-12 ·04/12/2026 | TV04 hỏi “mã này quản lý ở đâu, ai đưa mã”, rồi chọn thay mã BTC bằng **email + mã OTP gửi qua email** và có trang quản lý người dùng trong app; chọn “Hộp thư thử Mailpit” cho môi trường dev | Thay transport D-09: `/btc/login` nhập email → mã 6 số (10 phút, tối đa 5 lần sai, gửi lại sau 60 giây, phản hồi như nhau cho email lạ/bị khóa), DB chỉ giữ hash mã. Quản trị thêm người dùng theo email, gán vai trò, phân công event/quyền, khóa/mở tại `/btc/users`; quản trị đầu tiên tạo bằng `npm run db:btc:admin`. Không mật khẩu. Mail dev đi vào Mailpit cục bộ, E2E ghi file. Giữ D-10, BR-09; OQ-02/07 vẫn mở, pilot cần chọn dịch vụ gửi mail thật |
 | D-10 ·04/12/2026 | Khi chốt luồng BTC (đăng nhập → danh sách sự kiện → Tổng quan → sau này Danh sách/Check-in/Báo cáo), TV04 chọn “Quản trị + thành viên”: 1–2 tài khoản quản trị thấy mọi sự kiện, thành viên chỉ sự kiện được gán | Giữ AC-06.3/BR-09 cho thành viên; quản trị có đủ năm quyền trên mọi event. Vẫn là adapter dev D-09, OQ-02/07 mở |
-| D-15 ·18/12/2026 | Người dùng quyết định **bỏ qua / hoãn Human UAT** (`Not Performed / Deferred`), không yêu cầu thành viên nhóm thực hiện 15 kịch bản kiểm thử thủ công; giữ nguyên toàn bộ kết quả Automated UAT (`15/15 Passed`) làm bằng chứng kỹ thuật | `uat-results.md`, `HUMAN-UAT-QUICK-START.md`, `product-value-assessment.md`, `release-notes.md`, `Force-Final-Presentation.pptx`, `ISSUES-65-66-COMPLIANCE-AUDIT.md`: ghi rõ Automated UAT `Completed (15/15)`, Human UAT `Not Performed / Deferred`; không tạo dữ liệu CSAT/feedback giả và không đánh dấu PASS cho các tiêu chí đòi hỏi Human UAT |
+| D-15 ·18/12/2026 | Người dùng quyết định **bỏ qua / hoãn Human UAT** (`Not Performed / Deferred`), không yêu cầu thành viên nhóm thực hiện 15 kịch bản kiểm thử thủ công; giữ nguyên bằng chứng Automated UAT là `15/15 scenario mappings completed` qua runner `4/4` test groups. Không diễn giải mapping là 15 test cases độc lập hoặc 15 lần chạy Passed. | `uat-results.md`, `HUMAN-UAT-QUICK-START.md`, `product-value-assessment.md`, `release-notes.md`, `Force-Final-Presentation.pptx`, `ISSUES-65-66-COMPLIANCE-AUDIT.md`: ghi rõ mapping hoàn tất và runner groups; Human UAT `Not Performed / Deferred`; không tạo dữ liệu CSAT/feedback giả và không đánh dấu PASS cho tiêu chí đòi hỏi Human UAT |
 
 D-04 chỉ quyết định tổ chức tri thức; không chốt scope/stack/BR/AD/OQ, không sửa demo, không chấp thuận pilot. Bản gốc cùng thay đổi chưa commit có sẵn của BUSINESS_RULES được giữ trong archive; `.obsidian/graph.json` của người dùng được giữ nguyên.
 
@@ -46,22 +46,24 @@ D-04 chỉ quyết định tổ chức tri thức; không chốt scope/stack/BR/
 
 Không đồng nhất A-* của PRD với A-* tuần1/TV08/TV10; RD-A01…10 nghiên cứu được giữ riêng trong [[docs/01-product/evidence-and-traceability|Evidence]].
 
-## OQ-01…10 — đều đang mở
+## OQ-01…10 — Core Dev đã thu hẹp phạm vi; Pilot vẫn mở
 
 Owner là **đề nghị theo phân công cũ**, chưa lời nhận việc hoặc deadline mới. TV01 điều phối ghi tên/người quyết định thực tế và bằng chứng khi đóng.
 
-| ID | Cần quyết định | Owner đề nghị | Đóng khi / phạm vi bị chặn |
+Các mục “Core Dev đã chốt/triển khai” mô tả giới hạn dữ liệu giả theo quyết định được dẫn; không đóng OQ cho Pilot. Đề xuất dưới đây là phương án để nhóm/VSC xem xét, không phải quyết định đã duyệt.
+
+| ID | Trạng thái Core Dev có căn cứ | Còn mở cho Pilot / người quyết định | Đề xuất có căn cứ (chưa được duyệt) |
 | --- | --- | --- | --- |
-| OQ-01 | VSC hợp tác? Ai xác nhận quy trình/phạm vi? | TV01 + TV03/04 | Phản hồi thật có đầu mối; chặn tuyên bố client approval/pilot dữ liệu thật |
-| OQ-02 | Stack/starter/auth BTC/nơi chạy | TV01 + nhóm kỹ thuật | Đã chọn Next.js/TypeScript/PostgreSQL cho dev theo D-05; pin starter/version khi bootstrap. Auth BTC/hosting còn mở, chặn pilot; US-06 core dev dùng adapter dev D-09 |
-| OQ-03 | Định danh email/MSSV, trường thực sự cần | TV03/04 + người xác nhận nghiệp vụ | Quy tắc/mục đích từng trường; chặn form thật US-02 |
-| OQ-04 | Xác nhận ngay hay duyệt; mở/đóng/sức chứa/hàng chờ | TV01/04 + BTC được xác nhận | Chọn biến thể và cách xử lý cạnh tranh; chặn nhận đăng ký thật |
-| OQ-05 | Hạn hủy/đăng ký lại/đi thay/hủy hộ | TV03/04 + BTC | Chốt chuyển trạng thái; chặn US-05 dùng thật |
-| OQ-06 | Tìm lại quyền khi mất mã/đổi thiết bị | TV05/06 + nhóm kỹ thuật | D-08 đã chốt cách giữ/đổi thiết bị/phiên cho dev. Kênh chứng minh và cấp lại quyền dùng thật còn mở; chặn US-03/04 pilot |
-| OQ-07 | Ai check-in/undo, lý do/audit cần lưu | TV03/04 + BTC | Xác nhận quyền/ngoại lệ tại cửa; chặn US-08/09 dùng thật, cấp membership US-06 |
-| OQ-08 | Cột/phạm vi báo cáo, người nhận/mục đích/retention | TV01/04 + người quản lý dữ liệu | Mẫu báo cáo và thời hạn được đồng ý; chặn export thật US-11 |
-| OQ-09 | Quy mô/thiết bị/mạng/mục tiêu thời gian | TV04/05/07 | Đo baseline rồi ghi ngưỡng; chặn tuyên bố hiệu năng/SLA |
-| OQ-10 | Người vận hành/backup/restore/chi phí/hỗ trợ | TV01 + nhóm kỹ thuật | Có người/môi trường và diễn tập khôi phục; chặn pilot công khai |
+| OQ-01 | Chưa có xác nhận client/VSC trong hồ sơ. | VSC và đầu mối có thẩm quyền xác nhận hợp tác, quy trình, phạm vi và người nghiệm thu. | Xin xác nhận bằng văn bản phạm vi thử nghiệm, dữ liệu được phép dùng và người phê duyệt trước khi gọi đây là sản phẩm cho VSC. |
+| OQ-02 | Next.js/TypeScript/PostgreSQL được chọn cho Core Dev (D-05); phiên bản dev được pin (D-07). BTC auth dùng OTP-Mailpit trong local dev (D-12). | Nhóm kỹ thuật/VSC phải chọn auth và SMTP thật, nơi lưu trữ/hosting, vận hành, chi phí và TLS trước Pilot. | Tái dùng stack hiện tại nếu chủ sở hữu vận hành chấp thuận; so sánh hosting hiện có/free tier theo dữ liệu, SLA, vùng lưu trữ, quota và điều khoản trước khi chọn. Không có credentials/hosting hiện hữu trong repository để tự triển khai. |
+| OQ-03 | Form Core Dev chỉ thu tên và email (D-07), dùng fixture giả. | Người quyết định nghiệp vụ/dữ liệu chốt mục đích, căn cứ, trường bắt buộc và thời hạn xóa; không tự thêm MSSV/điện thoại. | Giữ tối thiểu tên/email cho Pilot thử; chỉ thêm định danh khác khi mục đích và thời hạn lưu được phê duyệt. |
+| OQ-04 | Core Dev ghi nhận đăng ký ngay khi mở cờ `accepting_registrations`; chưa có capacity/waitlist/duyệt tay. | BTC/VSC chốt điều kiện nhận, sức chứa, danh sách chờ và xử lý cạnh tranh/đầy chỗ. | Chốt một chính sách cụ thể và kiểm tra cạnh tranh ở DB trước khi dùng cho sự kiện thật; không suy cấu hình từ dữ liệu demo. |
+| OQ-05 | Hủy một lần theo luồng Core Dev; cùng email không đăng ký lại cho cùng event (D-07/US-05). | BTC/VSC chốt hạn hủy, đăng ký lại, người đi thay và hủy hộ. | Giữ hành vi một lần trong dev; quyết định riêng thời hạn và ngoại lệ nghiệp vụ trước Pilot. |
+| OQ-06 | Mã riêng 256-bit, phiên cookie HttpOnly 8 giờ; mất mã chưa hỗ trợ cấp lại (D-08). | Nhóm kỹ thuật và chủ nghiệp vụ chốt xác minh danh tính, thu hồi và khôi phục quyền trên thiết bị mới. | Mặc định thu hồi phiên/mã cũ trước khi cấp lại sau khi xác minh qua kênh độc lập; cần thiết kế và threat review trước triển khai. |
+| OQ-07 | Core Dev có role admin/member, membership theo event, quyền check-in/undo và audit lý do (D-09…D-14). | BTC xác nhận ai được phân công/check-in/undo, ngoại lệ tại cửa và thời hạn lưu audit. | Áp dụng least privilege, giới hạn undo cho người được BTC chỉ định và bắt buộc reason/audit; đây là phương án chờ phê duyệt, không phải policy thật. |
+| OQ-08 | CSV Core Dev có 4 cột và formula neutralization (US-11); chỉ dùng dữ liệu giả. | Data owner/BTC/VSC duyệt cột, người nhận, mục đích, retention và xóa export. | Giữ tập cột tối thiểu hiện tại; xác nhận access/retention và đầu mối dữ liệu trước khi export dữ liệu thật. |
+| OQ-09 | Có synthetic benchmark summary được ghi nhận; raw samples không lưu trong repo nên percentile chưa thể tính lại độc lập. | Nhóm/VSC chốt tải, thiết bị/mạng, ngưỡng, phương pháp và mục tiêu SLA trước khi tuyên bố hiệu năng. | Lặp benchmark có lưu raw samples, xác định profile tải phù hợp Pilot và đặt SLO sau khi đo; không suy SLA từ 5 lượt cũ. |
+| OQ-10 | Có Local Docker backup/restore runbook; lần kiểm tra `2026-12-18` restore thành công vào DB scratch (10 bảng public), không tác động DB dev. | Nhóm chỉ định operator, ngân sách/hosting, RPO/RTO, quyền truy cập backup, lịch và diễn tập recovery trên hạ tầng Pilot. | Chọn người vận hành và nơi lưu backup được kiểm soát; định nghĩa RPO/RTO và diễn tập restore trước khi public. Chưa có production recovery evidence. |
 
 Q học phần cũ được giữ: **Q01** yêu cầu công cụ vault chưa xác minh; **Q02** có tám template nhưng rubric/BID chính thức chưa xác nhận; **Q03** đã thống nhất đề tài nhóm, chưa client approval; **Q04** hạn tuần2 còn chờ theo hồ sơ; **Q05** hợp tác chuyển theo dõi OQ-01. Không dùng lịch học cũ làm deadline implementation.
 

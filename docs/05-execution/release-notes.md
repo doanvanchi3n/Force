@@ -8,7 +8,7 @@ namespace: force-core-2026-11-27
 # Release Notes — Force Core Dev MVP
 
 - **Phiên bản đề xuất:** `0.1.0-rc` (theo `package.json`: `"version": "0.1.0"` — **phiên bản chính thức chờ nhóm và client thống nhất**, chưa tạo Git tag phát hành)
-- **Ngày tổng hợp:** `2026-12-18` (core source baseline `main` `c8be2ce`; delivery verification is on `docs/final-delivery-handoff`)
+- **Ngày tổng hợp:** `2026-12-18` (core source baseline `main` `c8be2ce`; delivery verification is documented for branch `docs/final-delivery-handoff`)
 - **Phạm vi & Tương thích:** Core Dev MVP chạy dữ liệu giả trên Node.js `24.23.0` (`.nvmrc`), npm `10.8.2`, PostgreSQL `16.16-alpine`, Mailpit `v1.21`.
 
 ## 1. Tính năng mới (Features — US-01 → US-11)
@@ -44,7 +44,7 @@ namespace: force-core-2026-11-27
 
 - Chỉ sử dụng **dữ liệu hư cấu** và hộp thư thử **Mailpit** (`127.0.0.1:8025`); chưa tích hợp dịch vụ gửi email thật, mã QR thật hay camera quét vé.
 - Mất mã riêng của sinh viên hiện **chưa hỗ trợ cấp lại tự động** (theo D-08, `OQ-06` đang mở).
-- **Automated UAT:** ma trận ghi nhận `15/15` scenario mappings hoàn tất; Playwright runner xác minh `4/4` test groups. 15 mappings không phải 15 test cases độc lập. **Human UAT** được ghi nhận là **Not Performed / Deferred** theo quyết định D-15 (`2026-12-18`). Chưa mở production công khai với dữ liệu sinh viên thật (`OQ-01…10`).
+- **Automated UAT:** ma trận ghi nhận `15/15` scenario mappings hoàn tất; Playwright runner xác minh `4/4` test groups. Mappings không phải 15 test cases hoặc 15 passed tests độc lập. **Human UAT** được ghi nhận là **Not Performed / Deferred** theo quyết định D-15 (`2026-12-18`). Chưa mở production công khai với dữ liệu sinh viên thật (`OQ-01…10`).
 
 ## 5. Release Readiness Checklist (Phạm vi `0.1.0-rc` Core Dev)
 
@@ -52,10 +52,10 @@ namespace: force-core-2026-11-27
 | --- | --- | --- |
 | **Version Consistency** | **Ready (`0.1.0-rc` proposed)** | `package.json` (`0.1.0`), `.nvmrc` (`24.23.0`), `compose.yaml` (`postgres:16.16-alpine`, `mailpit:v1.21`) |
 | **Production Build & Migrations** | **Verified** | `npm run build` (28 routes) & migrations `001`–`007` idempotent |
-| **Automated QA & CI** | **Verified** | Latest local run: `120` Unit, `86` Integration, `60` Core E2E; Automated UAT runner `4/4` test groups passed (15 mapped scenarios). Latest CI PR run `#50295796950` and push run `#50295787400` both `success`. |
+| **Automated QA & CI** | **Verified** | Local QA recorded: `120` Unit, `86` Integration, `60` Core E2E; Automated UAT runner `4/4` groups (15 scenario mappings). CI push `#50327233350` and PR `#50327245334` passed on `7919875`. Current workflow action upgrade still awaits CI confirmation on its resulting commit. |
 | **Security Configuration** | **Verified (Dev)** | `Origin/Host` CSRF, `HttpOnly` cookie, OTP hash + `btcLimiter`, role tách `force_admin`/`force_app`, CSV neutralization |
 | **Backup, Restore & Rollback** | **Documented** | `deployment-guide.md` (`pg_dump`/`pg_restore` + rollback container) |
-| **Human UAT & Release Tag** | **Deferred / Pending Approval** | Automated UAT: **15/15 mapped scenarios complete; 4/4 test groups passed** · Human UAT: **Not Performed / Deferred** (D-15). Chờ nhóm chốt tag nếu phát hành chính thức |
+| **Human UAT & Release Tag** | **Deferred / Pending Approval** | Automated UAT: **15 scenario mappings completed; 4/4 test groups passed** · Human UAT: **Not Performed / Deferred** (D-15). Chờ nhóm chốt tag nếu phát hành chính thức |
 
 ## 6. Cài đặt & Triển khai
 

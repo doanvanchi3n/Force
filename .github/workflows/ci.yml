@@ -32,10 +32,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
@@ -77,4 +77,3 @@ jobs:
 
       - name: Run Automated UAT (15 Scenarios)
         run: npm run test:uat
-
