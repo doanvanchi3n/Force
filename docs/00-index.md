@@ -22,7 +22,7 @@ Force là website hỗ trợ đăng ký và quản lý tham dự sự kiện CLB
 | Bootstrap/chọn công nghệ | [Stack và AD](02-architecture/tech-stack-and-adr.md) + [Code, kiểm thử và tooling](04-engineering-rules/coding-and-testing-rules.md) |
 | UI/component | [Design system](03-ui-ux/design-system.md) + [Screen specs và DX-01…08](03-ui-ux/screen-specs.md); HTML chỉ là tham khảo |
 | Chọn việc/đổi phạm vi | [Task checklist](05-execution/tasks-checklist.md) + [Quyết định, giả định và OQ](05-execution/decision-log.md) |
-| Kiểm toán, QA & Bàn giao | [Audit](../FINALIZATION-AUDIT.md) · [Test Report](05-execution/test-execution-report.md) · [Defect Log](05-execution/defect-log.md) · [UAT](05-execution/uat-results.md) · [PR #64 Review](05-execution/pr-64-review.md) |
+| Kiểm toán, QA & Bàn giao | [Audit](05-execution/FINALIZATION-AUDIT.md) · [Issues #65/#66 Audit](05-execution/ISSUES-65-66-COMPLIANCE-AUDIT.md) · [Delivery Status](05-execution/FINAL-DELIVERY-STATUS.md) · [Test Report](05-execution/test-execution-report.md) · [Defect Log](05-execution/defect-log.md) · [UAT](05-execution/uat-results.md) · [PR #64 Review](05-execution/pr-64-review.md) |
 | Phát hành, Triển khai & Hướng dẫn | [Release Notes](05-execution/release-notes.md) · [Deployment Guide](05-execution/deployment-guide.md) · [Product Usage Guide](05-execution/product-usage-guide.md) |
 | AI Skills, Đánh giá & Tổng kết | [AI Skills Kit](04-engineering-rules/ai-skills-kit.md) · [Value Assessment](05-execution/product-value-assessment.md) · [Retrospective](05-execution/team-retrospective.md) |
 | Tìm bản gốc/lịch sử | [Kho lưu trữ](_archive/README.md); không nạp toàn bộ archive khi implement |
@@ -41,7 +41,7 @@ Force là website hỗ trợ đăng ký và quản lý tham dự sự kiện CLB
 | 8 | API Documentation | [Data và API contracts](02-architecture/data-and-api-contracts.md) |
 | 9 | Security Documentation | [Bảo mật và DoD](04-engineering-rules/security-and-dod.md), [PR #64 Review](05-execution/pr-64-review.md) |
 | 10 | Project Management | [Pha hiện tại](05-execution/current-sprint-or-phase.md), [Checklist](05-execution/tasks-checklist.md), [Decision log](05-execution/decision-log.md) |
-| 11 | Source Code and Git History | Nhánh `main` (`app/`, `src/`, `tests/`, `db/`), [Audit](../FINALIZATION-AUDIT.md) |
+| 11 | Source Code and Git History | Nhánh `main` (`app/`, `src/`, `tests/`, `db/`), [Audit](05-execution/FINALIZATION-AUDIT.md), [Delivery Status](05-execution/FINAL-DELIVERY-STATUS.md) |
 | 12 | Test Plan and Test Cases | [Code & kiểm thử](04-engineering-rules/coding-and-testing-rules.md), `tests/` |
 | 13 | Test Execution Report | [Test Execution Report](05-execution/test-execution-report.md) |
 | 14 | Defect Log | [Defect Log](05-execution/defect-log.md) |

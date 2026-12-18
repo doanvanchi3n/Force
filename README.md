@@ -11,7 +11,7 @@ Kho đã được tinh gọn ngày 01/12/2026 theo cấu trúc PDF: sản phẩm
 - [Task checklist](docs/05-execution/tasks-checklist.md) và [quyết định/OQ](docs/05-execution/decision-log.md)
 - [Bàn giao cho thành viên/AI tiếp tục](docs/05-execution/team-handoff.md) — nhánh, mốc đã làm, cách resume và xử lý lỗi môi trường
 - [Hướng dẫn khu Ban tổ chức](docs/05-execution/btc-guide.md) — đăng nhập OTP, vai trò, tạo sự kiện, quản lý người dùng và luồng US-07…11
-- [Hồ sơ bàn giao Finalization](FINALIZATION-AUDIT.md) — kiểm toán, [QA Report](docs/05-execution/test-execution-report.md), [Release Notes](docs/05-execution/release-notes.md), [Deployment Guide](docs/05-execution/deployment-guide.md), [Usage Guide](docs/05-execution/product-usage-guide.md) và [AI Skills Kit](docs/04-engineering-rules/ai-skills-kit.md)
+- [Hồ sơ bàn giao Finalization](docs/05-execution/FINALIZATION-AUDIT.md) — kiểm toán, [QA Report](docs/05-execution/test-execution-report.md), [Release Notes](docs/05-execution/release-notes.md), [Deployment Guide](docs/05-execution/deployment-guide.md), [Usage Guide](docs/05-execution/product-usage-guide.md) và [AI Skills Kit](docs/04-engineering-rules/ai-skills-kit.md)
 - [Prototype Campus Friendly](docs/03-ui-ux/prototypes/index.html) — HTML cục bộ có fixture và sai khác DX, không là ứng dụng vận hành
 - [Cài BMAD/UI UX Pro Max và quy trình nhóm](docs/04-engineering-rules/coding-and-testing-rules.md)
 
