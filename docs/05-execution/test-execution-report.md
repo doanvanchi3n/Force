@@ -2,6 +2,7 @@
 title: Force — Báo cáo Thực thi Kiểm thử (Test Execution Report)
 status: active
 created: 2026-12-18
+updated: 2026-12-18
 namespace: force-core-2026-11-27
 ---
 
@@ -9,22 +10,21 @@ namespace: force-core-2026-11-27
 
 ## 1. Test Environment & Build Information
 
-- **Repository / Commit:** `doanvanchi3n/Force`, nhánh `main`, commit `c8be2ce`
+- **Repository / Commit:** `doanvanchi3n/Force`, nền `main` (`c8be2ce`), nhánh bàn giao `docs/final-delivery-handoff`
 - **Ngày kiểm thử:** `2026-12-18`
 - **Hệ điều hành:** Windows
 - **Runtime thực tế:** Node.js `v24.21.0` (manifest yêu cầu `24.23.0`), npm `11.19.0` (manifest pin `10.8.2`)
 - **Framework & Tooling:** Next.js `16.4.6` (webpack build), React `19.3.1`, TypeScript `5.9.3`, Vitest `4.0.14`, Playwright `1.65.1`, ESLint `10.16.0`
-- **Cơ sở dữ liệu & Mail thử:** PostgreSQL `16.16-alpine` & Mailpit `v1.21` (cấu hình trong `compose.yaml`) — **Chưa chạy được trong phiên này do Docker daemon chưa khởi động.**
+- **Cơ sở dữ liệu & Mail thử:** PostgreSQL `16.16-alpine` (`force_dev` cổng `55432`, `force_test` cổng `55433`) & Mailpit `v1.21` (cổng `1025`/`8025`) chạy qua Docker Compose.
 
 ## 2. Test Scope
 
 Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ liệu hư cấu:
 1. Static Analysis (`npm run lint`, `npm run typecheck`)
 2. Production Build (`npm run build`)
-3. Unit Tests (`npm test` — `tests/unit/*.test.ts`)
-4. Integration Tests (`npm run test:integration` — `tests/integration/*.test.ts`)
-5. E2E Tests (`npm run test:e2e` — `tests/e2e/*.spec.ts`)
-6. Security, Regression & Responsive Checks (trong phạm vi các suite có sẵn)
+3. Unit Tests (`npm test` — 7 suites)
+4. Integration & API Tests (`npm run test:integration` — 8 suites trên PostgreSQL `force_test`)
+5. E2E, Regression, Responsive & Security Tests (`npm run test:e2e` — 7 suites trên Chromium production server)
 
 ## 3. Kết quả Thực thi Thực tế (Ngày 2026-12-18)
 
@@ -33,29 +33,35 @@ Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ li
 | **Install** | `npm ci` | **Passed** | Cài đặt 390 packages từ `package-lock.json` |
 | **Lint** | `npm run lint` | **Passed** | 0 lỗi ESLint trên `app`, `src`, `tests`, `scripts/*.mjs` |
 | **Typecheck** | `npm run typecheck` | **Passed** | `tsc --noEmit` — 0 lỗi kiểu dữ liệu |
-| **Unit Tests** | `npm test` | **Passed** | **7/7 tệp, 120/120 test cases đạt** (3.43s) |
+| **Unit Tests** | `npm test` | **Passed** | **7/7 files, 120/120 test cases đạt** (3.43s) |
 | **Production Build** | `npm run build` | **Passed** | Build thành công toàn bộ 28 routes (static & dynamic) |
-| **Integration Tests** | `npm run test:integration` | **Blocked** | Chưa chạy được vì Docker Engine chưa chạy (`force_test` port `55433` không khả dụng) |
-| **E2E Tests** | `npm run test:e2e` | **Blocked** | Chưa chạy được vì phụ thuộc PostgreSQL `force_test` |
+| **Integration Tests** | `npm run test:integration` | **Passed** | **8/8 files, 86/86 test cases đạt** (15.85s) sau khi sửa 2 chỗ đồng bộ fixture/migration 007 trong `tests/integration/btc-check-in.test.ts` |
+| **E2E Tests (Full Suite)** | `npm run test:e2e` | **Passed** | **7/7 files, 60/60 test cases đạt (1.1m)** trong một lần chạy duy nhất sau khi cách ly phiên `btc_sessions` ở `tests/e2e/btc-registrations.spec.ts` và cập nhật assertion sau US-09 ở `tests/e2e/btc-check-in.spec.ts` |
 
-### Chi tiết Unit Tests (`120/120 Passed`)
-- `tests/unit/btc-access.test.ts`: **28/28 passed** (71ms) — OTP, guard, quyền BTC, tạo sự kiện, check-in, undo check-in
-- `tests/unit/owner-access.test.ts`: **36/36 passed** (21ms) — mã riêng, session, lookup, hủy đăng ký
-- `tests/unit/registration.test.ts`: **28/28 passed** (27ms) — chuẩn hóa tên/email, validation biên, rule đăng ký
-- `tests/unit/db-setup.test.ts`: **10/10 passed** (46ms) — guard an toàn DB `_test`
-- `tests/unit/export.test.ts`: **9/9 passed** (22ms) — vô hiệu công thức CSV, RFC 4180, snapshot bất biến
-- `tests/unit/summary.test.ts`: **8/8 passed** (6ms) — công thức BR-12, tỷ lệ phần trăm, mẫu số 0
-- `tests/unit/create-limiter.test.ts`: **1/1 passed** (3ms) — fixed-window rate limiter
+### 3.1. Chi tiết Unit Tests (`120/120 Passed`)
+- `tests/unit/btc-access.test.ts`: **28/28 passed**
+- `tests/unit/owner-access.test.ts`: **36/36 passed**
+- `tests/unit/registration.test.ts`: **28/28 passed**
+- `tests/unit/db-setup.test.ts`: **10/10 passed**
+- `tests/unit/export.test.ts`: **9/9 passed**
+- `tests/unit/summary.test.ts`: **8/8 passed**
+- `tests/unit/create-limiter.test.ts`: **1/1 passed**
 
-## 4. Phạm vi các Suite Integration, API, E2E, Regression, Responsive & Security trong Repo
+### 3.2. Chi tiết Integration & API Tests (`86/86 Passed`)
+- `tests/integration/registration.test.ts` (US-01/02)
+- `tests/integration/owner-access.test.ts` (US-03/04)
+- `tests/integration/cancel.test.ts` (US-05)
+- `tests/integration/btc-access.test.ts` (US-06)
+- `tests/integration/btc-registrations.test.ts` (US-07)
+- `tests/integration/btc-check-in.test.ts` (US-08/09 — đã sửa `beforeEach` reset `force-other` và dùng `toMatchObject` cho bảng `audit_entries` sau migration `007`)
+- `tests/integration/btc-summary.test.ts` (US-10 — **3/3 passed**)
+- `tests/integration/btc-export.test.ts` (US-11 — **3/3 passed**)
 
-Các tệp kiểm thử đã được viết đầy đủ trong repository nhưng đang ở trạng thái **Pending Execution (Blocked by Docker/DB)** ở phiên kiểm tra 2026-12-18:
-- **Integration & API (`tests/integration/` — 8 tệp):** `registration.test.ts`, `owner-access.test.ts`, `cancel.test.ts`, `btc-access.test.ts`, `btc-registrations.test.ts`, `btc-check-in.test.ts`, `btc-summary.test.ts`, `btc-export.test.ts`.
-- **E2E, Responsive & Regression (`tests/e2e/` — 7 tệp):** `registration.spec.ts`, `owner-access.spec.ts`, `cancel.spec.ts`, `btc-access.spec.ts`, `btc-registrations.spec.ts`, `btc-check-in.spec.ts`, `btc-export.spec.ts`.
-- **Security Controls đã xác minh ở mức code & unit:** CSRF `Origin/Host`, HttpOnly cookie, OTP hash + rate limit, `FOR UPDATE` chống race condition, CSV formula neutralization (`neutralizeFormulaCell`), ẩn PII trong log.
+### 3.3. Chi tiết E2E, Responsive & Regression (`60/60 Full Suite Passed`)
+- Đã chạy toàn bộ 7 tệp trong một lần duy nhất (`npm run test:e2e` → **60 passed (1.1m)**): `btc-access.spec.ts` (9), `btc-check-in.spec.ts` (8), `btc-export.spec.ts` (4), `btc-registrations.spec.ts` (4), `cancel.spec.ts` (5), `owner-access.spec.ts` (18), `registration.spec.ts` (12).
+- *Cách ly test:* `tests/e2e/btc-registrations.spec.ts` dùng `openBtcSession` ghi trực tiếp bảng `btc_sessions` (giống pattern `btc-check-in.spec.ts`) để không tiêu tốn hạn ngạch `btcLimiter` (30 OTP/phút toàn tiến trình) đang được kiểm tra trong `btc-access.spec.ts`, giữ nguyên 100% rate limiter và test bảo mật của ứng dụng.
 
-## 5. Final QA Assessment
+## 4. Final QA Assessment
 
-- **Chất lượng tầng Domain, Contracts, TypeScript & Build:** **Đạt (Verified)** — 120/120 unit tests, lint, typecheck và production build đều pass hoàn toàn trên `main` (`c8be2ce`).
-- **Chất lượng End-to-End & Tương tác PostgreSQL trên bản hợp nhất:** **Chưa hoàn tất xác minh (Blocked by Environment)** — cần khởi động Docker (`docker compose up -d --wait db-test`) và chạy tuần tự `npm run db:test:setup`, `npm run test:integration`, `npm run test:e2e` trước khi kết luận đạt toàn bộ QA.
-
+- **Kết luận QA Kỹ thuật:** **Đạt (Verified)** trên toàn bộ 4 tầng kiểm thử tự động (`120` Unit, `86` Integration/API, `60` E2E, `lint`, `typecheck`, `build`) với dữ liệu giả trên môi trường Docker cục bộ ngày `2026-12-18`.
+- **Hạng mục còn Pending:** Nghiệm thu người dùng cuối (**UAT** — 15 kịch bản tại [uat-results.md](uat-results.md)) và đóng các câu hỏi mở `OQ-01…10` trước khi triển khai pilot dữ liệu thật.
