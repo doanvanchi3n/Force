@@ -1,7 +1,7 @@
 ---
 title: Force — Bản đồ tri thức triển khai
 status: active
-updated: 2026-12-01
+updated: 2026-12-18
 tags: [force, knowledge]
 ---
 
@@ -22,7 +22,35 @@ Force là website hỗ trợ đăng ký và quản lý tham dự sự kiện CLB
 | Bootstrap/chọn công nghệ | [Stack và AD](02-architecture/tech-stack-and-adr.md) + [Code, kiểm thử và tooling](04-engineering-rules/coding-and-testing-rules.md) |
 | UI/component | [Design system](03-ui-ux/design-system.md) + [Screen specs và DX-01…08](03-ui-ux/screen-specs.md); HTML chỉ là tham khảo |
 | Chọn việc/đổi phạm vi | [Task checklist](05-execution/tasks-checklist.md) + [Quyết định, giả định và OQ](05-execution/decision-log.md) |
+| Kiểm toán, QA & Bàn giao | [Audit](../FINALIZATION-AUDIT.md) · [Test Report](05-execution/test-execution-report.md) · [Defect Log](05-execution/defect-log.md) · [UAT](05-execution/uat-results.md) · [PR #64 Review](05-execution/pr-64-review.md) |
+| Phát hành, Triển khai & Hướng dẫn | [Release Notes](05-execution/release-notes.md) · [Deployment Guide](05-execution/deployment-guide.md) · [Product Usage Guide](05-execution/product-usage-guide.md) |
+| AI Skills, Đánh giá & Tổng kết | [AI Skills Kit](04-engineering-rules/ai-skills-kit.md) · [Value Assessment](05-execution/product-value-assessment.md) · [Retrospective](05-execution/team-retrospective.md) |
 | Tìm bản gốc/lịch sử | [Kho lưu trữ](_archive/README.md); không nạp toàn bộ archive khi implement |
+
+## Bản đồ 20 Hồ sơ SDLC (SDLC Artifact Repository)
+
+| # | Hồ sơ SDLC | Tệp sở hữu trong `docs/` |
+| --- | --- | --- |
+| 1 | Product Vision and Scope | [Tổng quan sản phẩm](01-product/overview.md) |
+| 2 | Requirements and User Stories | [Acceptance criteria](01-product/acceptance-criteria.md), [User flows](01-product/user-flows-and-screens.md) |
+| 3 | Acceptance Criteria and Business Rules | [Acceptance criteria & BR-01…14](01-product/acceptance-criteria.md), [Evidence](01-product/evidence-and-traceability.md) |
+| 4 | User Research | [Bằng chứng & truy vết](01-product/evidence-and-traceability.md) (gốc tuần 1–2 tại [Archive](_archive/README.md)) |
+| 5 | UX/UI Design | [Design system](03-ui-ux/design-system.md), [Screen specs](03-ui-ux/screen-specs.md), [Prototype](03-ui-ux/prototypes/index.html) |
+| 6 | System Architecture | [Stack và AD-1…8](02-architecture/tech-stack-and-adr.md), [Ranh giới module](02-architecture/module-boundaries.md) |
+| 7 | Database Design | [Data/API](02-architecture/data-and-api-contracts.md), `db/migrations/001…007` |
+| 8 | API Documentation | [Data và API contracts](02-architecture/data-and-api-contracts.md) |
+| 9 | Security Documentation | [Bảo mật và DoD](04-engineering-rules/security-and-dod.md), [PR #64 Review](05-execution/pr-64-review.md) |
+| 10 | Project Management | [Pha hiện tại](05-execution/current-sprint-or-phase.md), [Checklist](05-execution/tasks-checklist.md), [Decision log](05-execution/decision-log.md) |
+| 11 | Source Code and Git History | Nhánh `main` (`app/`, `src/`, `tests/`, `db/`), [Audit](../FINALIZATION-AUDIT.md) |
+| 12 | Test Plan and Test Cases | [Code & kiểm thử](04-engineering-rules/coding-and-testing-rules.md), `tests/` |
+| 13 | Test Execution Report | [Test Execution Report](05-execution/test-execution-report.md) |
+| 14 | Defect Log | [Defect Log](05-execution/defect-log.md) |
+| 15 | UAT Results | [UAT Results](05-execution/uat-results.md) |
+| 16 | Release Notes | [Release Notes](05-execution/release-notes.md) |
+| 17 | Deployment Guide | [Deployment Guide](05-execution/deployment-guide.md) |
+| 18 | Product Usage Guide | [Product Usage Guide](05-execution/product-usage-guide.md), [Hướng dẫn khu BTC](05-execution/btc-guide.md) |
+| 19 | Product Value Assessment | [Product Value Assessment](05-execution/product-value-assessment.md) |
+| 20 | Team Retrospective | [Team Retrospective](05-execution/team-retrospective.md) |
 
 ## Một chủ sở hữu cho mỗi loại tri thức
 
