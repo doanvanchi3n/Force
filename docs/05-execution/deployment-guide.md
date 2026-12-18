@@ -76,10 +76,30 @@ Truy cập ứng dụng tại `http://127.0.0.1:3000` và hộp thư OTP tại `
   - Khôi phục: `docker compose exec db pg_restore -U force_admin -d force_dev --clean /tmp/force_backup.dump`
   - **Lưu ý:** Không chạy `docker compose down -v` trên môi trường đang giữ dữ liệu thử nghiệm vì sẽ xóa volume `force_dev`.
 
-## 5. Điều kiện Còn thiếu trước khi Public Production
+## 5. Phương án Local Docker Demo Chuẩn hóa (Showcase Runbook)
 
-1. **Hosting & TLS (`OQ-02`, `OQ-10`):** Chưa chọn nền tảng deploy chính thức, tên miền HTTPS và người chịu trách nhiệm vận hành/chi phí.
+Khi chưa có Staging URL công khai hoặc dịch vụ SMTP thật, sử dụng **Local Docker Demo** với dữ liệu giả ổn định:
+
+```bash
+# Khởi chạy DB + Mailpit và nạp dữ liệu trình diễn (~100 hồ sơ mẫu, 3 sự kiện)
+docker compose up -d --wait db mail
+npm run db:migrate
+npm run db:seed
+npm run db:demo
+npm run db:btc:admin -- --email ngan@example.com --name "Ngân"
+npm run build
+npm run start
+```
+
+- **Kiểm tra Health sau khởi chạy:**
+  - `GET http://127.0.0.1:3000/api/events/force-dev` trả về HTTP `200` JSON thông tin sự kiện.
+  - Mailpit tại `http://127.0.0.1:8025` nhận được OTP khi đăng nhập `/btc/login`.
+  - Dừng server sạch bằng `Ctrl+C`; không chạy `docker compose down -v` nếu muốn giữ dữ liệu demo.
+
+## 6. Điều kiện Còn thiếu trước khi Staging / Public Production
+
+1. **Hosting, CI/CD Deploy & TLS (`OQ-02`, `OQ-10`):** Repository đã có CI kiểm thử tự động (`.github/workflows/ci.yml`), nhưng chưa có tài khoản hosting (VPS/PaaS), tên miền HTTPS và người chịu trách nhiệm vận hành/chi phí.
 2. **Dịch vụ Email thật (`OQ-02`):** Cần thay Mailpit bằng SMTP provider thực tế (có SPF/DKIM/DMARC) khi triển khai cho BTC thật.
-3. **Diễn tập Backup/Restore & SLA (`OQ-09`, `OQ-10`):** Chưa đo baseline tải thực tế và chưa diễn tập khôi phục dữ liệu trên hạ tầng production.
+3. **Diễn tập Backup/Restore & SLA (`OQ-09`, `OQ-10`):** Chưa đo baseline tải thực tế trên mạng công khai và chưa diễn tập khôi phục dữ liệu trên hạ tầng production.
 4. **Phê duyệt Nghiệp vụ & Dữ liệu thật (`OQ-01`, `OQ-03`…`08`):** Chờ xác nhận từ VSC/nhóm.
 

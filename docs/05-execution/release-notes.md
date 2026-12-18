@@ -7,9 +7,9 @@ namespace: force-core-2026-11-27
 
 # Release Notes — Force Core Dev MVP
 
-- **Phiên bản đề xuất:** `0.1.0-rc` (theo `package.json`: `"version": "0.1.0"` — **phiên bản chính thức chờ nhóm và client thống nhất**)
-- **Ngày tổng hợp:** `2026-12-18` (trên nền commit `c8be2ce` của nhánh `main`)
-- **Phạm vi:** Core Dev MVP chạy dữ liệu giả trên môi trường cục bộ / staging nội bộ.
+- **Phiên bản đề xuất:** `0.1.0-rc` (theo `package.json`: `"version": "0.1.0"` — **phiên bản chính thức chờ nhóm và client thống nhất**, chưa tạo Git tag phát hành)
+- **Ngày tổng hợp:** `2026-12-18` (trên nền `main` `c8be2ce`, cập nhật QA & CI tại nhánh `docs/final-delivery-handoff`)
+- **Phạm vi & Tương thích:** Core Dev MVP chạy dữ liệu giả trên Node.js `24.23.0` (`.nvmrc`), npm `10.8.2`, PostgreSQL `16.16-alpine`, Mailpit `v1.21`.
 
 ## 1. Tính năng mới (Features — US-01 → US-11)
 
@@ -27,15 +27,17 @@ namespace: force-core-2026-11-27
   - **US-10:** Báo cáo tổng hợp số liệu theo BR-12 (`/btc/events/[eventCode]/report`).
   - **US-11:** Xem trước và tải tệp CSV UTF-8 4 cột từ cùng snapshot `REPEATABLE READ READ ONLY`, có chống CSV formula injection.
 
-## 2. Cải tiến kỹ thuật (Improvements)
+## 2. Cải tiến kỹ thuật & Kiểm chứng (Improvements & QA)
 
 - Tách quyền DB rõ ràng giữa `force_admin` (chạy migration `001`–`007`) và `force_app` (ứng dụng runtime).
 - Tách biệt hoàn toàn dữ liệu `force_dev` (volume bền vững) và `force_test` (tmpfs).
 - Bảo vệ CSRF (`Origin`/`Host`), rate limiting ở các endpoint nhạy cảm và ẩn PII trong log kỹ thuật.
+- Bổ sung GitHub Actions CI (`.github/workflows/ci.yml`) chạy `lint`, `typecheck`, `120` Unit, `86` Integration (PostgreSQL), `build`, `check-doc-links.py` và `60` E2E Chromium.
 
 ## 3. Sửa lỗi (Bug Fixes)
 
-- Đồng bộ hồ sơ kiểm toán, tài liệu pha hiện tại và danh sách lỗi thực tế trong đợt Finalization (`DEF-01` đã xử lý).
+- Đồng bộ hồ sơ kiểm toán, tài liệu pha hiện tại và danh sách lỗi thực tế (`DEF-01` đã xử lý).
+- Khắc phục 3 điểm trễ fixture/assertion sau migration `007` & US-09 trong `tests/integration/btc-check-in.test.ts` và `tests/e2e/btc-check-in.spec.ts`, đồng thời cách ly phiên `btc_sessions` trong `tests/e2e/btc-registrations.spec.ts` (`DEF-02` đã xử lý).
 
 ## 4. Giới hạn đã biết (Known Limitations)
 
