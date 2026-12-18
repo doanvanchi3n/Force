@@ -38,15 +38,26 @@ namespace: force-core-2026-11-27
 
 - Đồng bộ hồ sơ kiểm toán, tài liệu pha hiện tại và danh sách lỗi thực tế (`DEF-01` đã xử lý).
 - Khắc phục 3 điểm trễ fixture/assertion sau migration `007` & US-09 trong `tests/integration/btc-check-in.test.ts` và `tests/e2e/btc-check-in.spec.ts`, đồng thời cách ly phiên `btc_sessions` trong `tests/e2e/btc-registrations.spec.ts` (`DEF-02` đã xử lý).
-- Sửa lỗi hiển thị badge trạng thái trong `src/ui/BtcEvent.tsx` khi thực hiện check-in rồi hoàn tác liên tiếp trên cùng trang chi tiết S06 mà không reload (`DEF-06` đã xử lý, xác minh bởi `tests/e2e/uat-acceptance.spec.ts`).
+- Sửa lỗi hiển thị badge trạng thái trong `src/ui/BtcEvent.tsx` khi thực hiện check-in rồi hoàn tác liên tiếp trên cùng trang chi tiết S06 mà không reload (`DEF-06` đã xử lý, xác minh bởi `tests/uat/uat-acceptance.spec.ts`).
 
 ## 4. Giới hạn đã biết (Known Limitations)
 
 - Chỉ sử dụng **dữ liệu hư cấu** và hộp thư thử **Mailpit** (`127.0.0.1:8025`); chưa tích hợp dịch vụ gửi email thật, mã QR thật hay camera quét vé.
 - Mất mã riêng của sinh viên hiện **chưa hỗ trợ cấp lại tự động** (theo D-08, `OQ-06` đang mở).
-- Toàn bộ `OQ-01…10` và `UAT` vẫn đang mở/chờ xác nhận từ nhóm và VSC; chưa được phép public production với dữ liệu sinh viên thật.
+- **Automated UAT** đã hoàn tất (`15/15 Passed`); **Human UAT** được ghi nhận là **Not Performed / Deferred** theo quyết định D-15 (`2026-12-18`); chưa mở public production với dữ liệu sinh viên thật (`OQ-01…10`).
 
-## 5. Cài đặt & Triển khai
+## 5. Release Readiness Checklist (Phạm vi `0.1.0-rc` Core Dev)
+
+| Hạng mục kiểm tra | Trạng thái | Bằng chứng |
+| --- | --- | --- |
+| **Version Consistency** | **Ready (`0.1.0-rc` proposed)** | `package.json` (`0.1.0`), `.nvmrc` (`24.23.0`), `compose.yaml` (`postgres:16.16-alpine`, `mailpit:v1.21`) |
+| **Production Build & Migrations** | **Verified** | `npm run build` (28 routes) & migrations `001`–`007` idempotent |
+| **Automated QA & CI** | **Verified** | `120` Unit, `86` Integration, `60` E2E, `15/15` Automated UAT (`3x` pass), GitHub Actions CI `success` (`#50293935439`) |
+| **Security Configuration** | **Verified (Dev)** | `Origin/Host` CSRF, `HttpOnly` cookie, OTP hash + `btcLimiter`, role tách `force_admin`/`force_app`, CSV neutralization |
+| **Backup, Restore & Rollback** | **Documented** | `deployment-guide.md` (`pg_dump`/`pg_restore` + rollback container) |
+| **Human UAT & Release Tag** | **Deferred / Pending Approval** | Automated UAT: **Completed (`15/15`)** · Human UAT: **Not Performed / Deferred** (D-15). Chờ nhóm chốt tag nếu phát hành chính thức |
+
+## 6. Cài đặt & Triển khai
 
 Xem chi tiết quy trình cài đặt, biến môi trường, migration và chạy demo tại [Deployment Guide](deployment-guide.md) và [README.md](../../README.md).
 

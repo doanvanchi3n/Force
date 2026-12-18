@@ -59,15 +59,13 @@ Báo cáo tổng hợp trạng thái thực tế của toàn bộ mã nguồn, t
 
 ---
 
-## 5. Pending Human Approval (Chờ con người / Nhóm / Client phê duyệt)
+## 5. Pending Human Approval & Deferred Items (Cập nhật D-15)
 
-- **UAT (15 kịch bản cho 4 vai trò):** Giữ nguyên trạng thái `Pending UAT` trong `docs/05-execution/uat-results.md`.
+- **Human UAT (`15` kịch bản cho 4 vai trò):** **`Not Performed / Deferred`** theo quyết định D-15 ngày `2026-12-18` (Automated UAT `15/15` đã `Completed / Passed` trên CI `#50293935439`).
 - **Team Input (Retrospective):** Giữ nguyên trạng thái `Pending Team Input` trong `docs/05-execution/team-retrospective.md`.
 - **Release Version chính thức:** Đề xuất `0.1.0-rc`, chờ nhóm thống nhất.
-- **Staging Deployment & Production Approval:** Chờ quyết định hạ tầng công khai, tên miền HTTPS, dịch vụ SMTP thật và đóng `OQ-01…10` (xác nhận từ VSC).
-- **Xử lý Git / GitHub:**
-  - Duyệt commit phần cập nhật mới lên nhánh `docs/final-delivery-handoff`, push và mở PR vào `main`.
-  - Xử lý **PR #43** (`feat/tv03-huynh-thanh-thuan`) và đóng **Issues #65, #66**.
+- **Staging Deployment & Production Approval:** Chờ quyết định hạ tầng công khai, tên miền HTTPS, dịch vụ SMTP thật và đóng `OQ-01/10` (xác nhận từ VSC).
+- **Xử lý Git / GitHub:** PR #67 đang ở trạng thái Draft trên nhánh `docs/final-delivery-handoff`; chờ quyết định bỏ Draft / merge và đóng Issues #65, #66.
 
 ---
 

@@ -9,19 +9,19 @@ namespace: force-core-2026-11-27
 # UAT Results — Nghiệm thu Người dùng Dự án Force
 
 > [!IMPORTANT]
-> **Phân biệt trạng thái kiểm thử:**
-> - **Automated Acceptance Test Passed:** Toàn bộ `15/15` kịch bản nghiệp vụ đã được thực thi trực tiếp end-to-end trong `tests/uat/uat-acceptance.spec.ts` (`npm run test:uat` với `playwright.uat.config.ts` khởi chạy server độc lập; đã chạy kiểm chứng **3 lần độc lập**, cả 3 lần đạt `4/4` suites / `15/15` scenarios **Passed** trong `9.7s–12.2s` ngày `2026-12-18`), đồng thời phát hiện và sửa lỗi `DEF-06` trong `src/ui/BtcEvent.tsx`.
-> - **Human UAT Pending:** Chưa có người dùng cuối thực tế thực hiện và ký xác nhận (`0/15` Human UAT). Tuyệt đối không chuyển trạng thái Human UAT sang `Passed` khi chưa có người thật kiểm thử.
+> **Phân biệt trạng thái kiểm thử (Cập nhật theo quyết định D-15 ngày `2026-12-18`):**
+> - **Automated UAT — Completed (`15/15 Passed`):** Toàn bộ `15/15` kịch bản nghiệp vụ đã được thực thi trực tiếp end-to-end trong `tests/uat/uat-acceptance.spec.ts` (`npm run test:uat` với `playwright.uat.config.ts` khởi chạy server độc lập; đã chạy kiểm chứng **3 lần độc lập** `9.7s–12.2s` và xác nhận xanh trên GitHub Actions CI `#50293935439`), đồng thời phát hiện và sửa lỗi `DEF-06` trong `src/ui/BtcEvent.tsx`.
+> - **Human UAT — Not Performed / Deferred:** Theo quyết định của người dùng ngày `2026-12-18` (`D-15`), không thực hiện 15 kịch bản kiểm thử thủ công và không yêu cầu thành viên nhóm chạy UAT thủ công. Không tạo dữ liệu CSAT/feedback giả và không đánh dấu `PASS` cho phần Human UAT.
 
 ## 1. Bảng Tổng hợp Trạng thái UAT
 
-| Vai trò (Role) | Số lượng kịch bản | Automated Coverage | Human Passed | Human Failed | Human Pending |
-| --- | --- | --- | --- | --- | --- |
-| **Student (Sinh viên)** | 5 (`UAT-ST-01`…`05`) | 5/5 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **5 (Pending UAT)** |
-| **Event Organizer (Ban tổ chức)** | 4 (`UAT-EO-01`…`04`) | 4/4 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **4 (Pending UAT)** |
-| **Administrator (Quản trị viên BTC)** | 3 (`UAT-AD-01`…`03`) | 3/3 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **3 (Pending UAT)** |
-| **Collaborator (Cộng tác viên)** | 3 (`UAT-CO-01`…`03`) | 3/3 Passed (`uat-acceptance.spec.ts`) | 0 | 0 | **3 (Pending UAT)** |
-| **Tổng cộng** | **15** | **15/15 Automated UAT Passed** | **0** | **0** | **15 (Pending UAT)** |
+| Vai trò (Role) | Số lượng kịch bản | Automated UAT | Human UAT |
+| --- | --- | --- | --- |
+| **Student (Sinh viên)** | 5 (`UAT-ST-01`…`05`) | **5/5 Completed (Passed)** | **Not Performed / Deferred** |
+| **Event Organizer (Ban tổ chức)** | 4 (`UAT-EO-01`…`04`) | **4/4 Completed (Passed)** | **Not Performed / Deferred** |
+| **Administrator (Quản trị viên BTC)** | 3 (`UAT-AD-01`…`03`) | **3/3 Completed (Passed)** | **Not Performed / Deferred** |
+| **Collaborator (Cộng tác viên)** | 3 (`UAT-CO-01`…`03`) | **3/3 Completed (Passed)** | **Not Performed / Deferred** |
+| **Tổng cộng** | **15** | **15/15 Completed (Passed)** | **Not Performed / Deferred** |
 
 ---
 

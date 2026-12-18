@@ -44,7 +44,7 @@ Báo cáo này tổng hợp các sự kiện thực tế có bằng chứng từ
 | --- | --- | --- | --- |
 | AI-1 | Chạy kiểm thử tự động qua GitHub Actions CI & hoàn tất E2E 60/60 | Nhóm kỹ thuật | **Completed (PR #67)** |
 | AI-2 | Bổ sung 12 ảnh chụp giao diện thực tế vào Usage Guide & Presentation | Nhóm kỹ thuật | **Completed (PR #67)** |
-| AI-3 | Tổ chức phiên UAT thực tế cho 4 vai trò (15 kịch bản) & đo lường giá trị | Nhóm + Người thử | **Pending UAT** |
+| AI-3 | Chạy Automated UAT (15/15) & ghi nhận hoãn Human UAT (D-15) | Agent / Người dùng | **Automated Completed · Human Deferred** |
 | AI-4 | Thu thập ý kiến cá nhân thành viên vào mục 6 bên dưới | Toàn bộ thành viên | **Pending Team Input** |
 | AI-5 | Chốt Release Version, xử lý PR #43 và đóng Issues #65, #66 | Nhóm / Lead | **Needs Human Approval** |
 

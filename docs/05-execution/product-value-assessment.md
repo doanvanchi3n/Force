@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 Báo cáo này đánh giá giá trị sản phẩm **Force Core Dev MVP** trên 9 tiêu chí. Mọi số liệu được phân tách nghiêm ngặt thành:
 - **`Measured (Automated / Synthetic Benchmark)`**: Đo trực tiếp từ mã nguồn, kiểm thử tự động (`120` Unit, `86` Integration, `60` E2E) và benchmark trình duyệt Playwright trên bản production cục bộ (`force_dev`, `33` bản ghi mẫu).
-- **`Pending Measurement (Human UAT)`**: Chờ đo trên người dùng thật (thời gian thao tác thực tế, tỷ lệ hoàn tất, CSAT/SUS). Không lấy benchmark kỹ thuật thay cho trải nghiệm người dùng thật.
+- **`Pending Measurement / Deferred (Human UAT)`**: Phần đo trên người dùng thật (thời gian thao tác thực tế, tỷ lệ hoàn tất, CSAT/SUS) hiện là **Not Performed / Deferred** theo quyết định D-15 (`2026-12-18`). Không lấy benchmark kỹ thuật thay cho trải nghiệm người dùng thật và không tạo số liệu hài lòng giả.
 
 ---
 
@@ -41,15 +41,15 @@ Báo cáo này đánh giá giá trị sản phẩm **Force Core Dev MVP** trên 
 | 6 | **Report Generation** | Công thức BR-12 + CSV snapshot `REPEATABLE READ READ ONLY`, synthetic S07 = `320 ms` | **Measured (DB & Synthetic)** | Khớp 100% giữa preview và tệp CSV tải về (`btc-summary` & `btc-export` passed). |
 | 7 | **Usability** | 5 trạng thái UX, reflow 360px/640px, điều hướng bàn phím, ARIA live region | **Measured (E2E)** + **Pending (Human)** | E2E xác nhận không tràn ngang 360px/640px và thao tác được bằng bàn phím; cảm nhận trực quan chờ UAT. |
 | 8 | **Security** | Server guard `authorizeBtcRequest`, CSRF `Origin/Host`, OTP hash + rate limit, chống CSV injection | **Measured (Code & QA)** | Không lưu secret/token plaintext; log không PII; vô hiệu công thức `=`, `+`, `-`, `@`, `\t`, `\r`. |
-| 9 | **User Satisfaction** | Đánh giá mức độ hài lòng của 4 vai trò (thang 1–5) & tỷ lệ hoàn tất tác vụ | **Pending Measurement** | Chưa thu thập; không tự tạo số liệu giả. |
+| 9 | **User Satisfaction** | Đánh giá mức độ hài lòng của 4 vai trò (thang 1–5) & tỷ lệ hoàn tất tác vụ | **Not Performed / Deferred** | Human UAT được hoãn (D-15); không tự tạo số liệu giả. |
 
 ---
 
-## 3. Bảng Ghi nhận Dữ liệu UAT Thực tế (Dành cho Người thử điền)
+## 3. Ghi nhận Dữ liệu UAT Thực tế (Human UAT: Not Performed / Deferred)
 
-| Vai trò | Số người thử | Tỷ lệ hoàn tất tác vụ (%) | Thời gian TB đăng ký / check-in | Điểm hài lòng TB (1–5) | Góp ý chính |
+| Vai trò | Số người thử | Tỷ lệ hoàn tất tác vụ (%) | Thời gian TB đăng ký / check-in | Điểm hài lòng TB (1–5) | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| Student | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
-| Event Organizer | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
-| Administrator | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
-| Collaborator | *Pending* | *Pending* | *Pending* | *Pending* | *Pending* |
+| Student | 0 | *Not Performed* | *Not Performed* | *Not Performed* | **Deferred (D-15)** |
+| Event Organizer | 0 | *Not Performed* | *Not Performed* | *Not Performed* | **Deferred (D-15)** |
+| Administrator | 0 | *Not Performed* | *Not Performed* | *Not Performed* | **Deferred (D-15)** |
+| Collaborator | 0 | *Not Performed* | *Not Performed* | *Not Performed* | **Deferred (D-15)** |

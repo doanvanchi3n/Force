@@ -52,10 +52,10 @@ namespace: force-core-2026-11-27
 
 | Nhóm / Vai trò | Scenarios | Trạng thái Automated UAT | Trạng thái Human UAT |
 | --- | --- | --- | --- |
-| **Student** | `UAT-ST-01`…`UAT-ST-05` | **5/5 Passed** (mobile 360px, validation, 256-bit code, incognito lookup, cancel + Escape) | **Pending UAT** |
-| **Event Organizer** | `UAT-EO-01`…`UAT-EO-04` | **4/4 Passed** (OTP outbox, search/filter giữ URL, BR-12 summary 50%, tải CSV UTF-8) | **Pending UAT** |
-| **Administrator** | `UAT-AD-01`…`UAT-AD-03` | **3/3 Passed** (tạo sự kiện mới, thêm CTV + phân quyền, khóa tài khoản chặn phiên đang mở) | **Pending UAT** |
-| **Collaborator** | `UAT-CO-01`…`UAT-CO-03` | **3/3 Passed** (chặn `/btc/users` & `/new`, check-in 1 lần, hoàn tác có lý do & audit) | **Pending UAT** |
+| **Student** | `UAT-ST-01`…`UAT-ST-05` | **5/5 Completed (Passed)** (mobile 360px, validation, 256-bit code, incognito lookup, cancel + Escape) | **Not Performed / Deferred (D-15)** |
+| **Event Organizer** | `UAT-EO-01`…`UAT-EO-04` | **4/4 Completed (Passed)** (OTP outbox, search/filter giữ URL, BR-12 summary 50%, tải CSV UTF-8) | **Not Performed / Deferred (D-15)** |
+| **Administrator** | `UAT-AD-01`…`UAT-AD-03` | **3/3 Completed (Passed)** (tạo sự kiện mới, thêm CTV + phân quyền, khóa tài khoản chặn phiên đang mở) | **Not Performed / Deferred (D-15)** |
+| **Collaborator** | `UAT-CO-01`…`UAT-CO-03` | **3/3 Completed (Passed)** (chặn `/btc/users` & `/new`, check-in 1 lần, hoàn tác có lý do & audit) | **Not Performed / Deferred (D-15)** |
 
 ---
 
@@ -83,7 +83,7 @@ namespace: force-core-2026-11-27
 
 - **Phương pháp:** Playwright Chromium headless trên `next start` (`127.0.0.1:3000`) + PostgreSQL `16.16-alpine` (`force_dev`, `34–38` bản ghi), chạy lặp **5 lần độc lập** và dọn dữ liệu benchmark sau đo.
 - **Kết quả Median / P95:** `S01` = **133 ms** (P95 `219`), `S02` = **179 ms** (P95 `266`), `S04→S03` = **214 ms** (P95 `228`), `S05` = **295 ms** (P95 `321`), `S06` = **208 ms** (P95 `215`), `S07` = **150 ms** (P95 `155`).
-- **Tách bạch:** Số liệu trên là **Synthetic Benchmark**; thời gian thao tác thật và mức độ hài lòng người dùng giữ trạng thái **Pending Measurement (Human UAT)**.
+- **Tách bạch:** Số liệu trên là **Synthetic Benchmark**; trải nghiệm người dùng thật (`Human UAT`) giữ trạng thái **Not Performed / Deferred (D-15)** — không tạo số liệu hài lòng giả.
 
 ---
 
@@ -117,21 +117,21 @@ namespace: force-core-2026-11-27
 |---|---|---|---|---|
 | **#65** | Test Execution Report | **PASS** | `test-execution-report.md` (`120` Unit, `86` Int, `64` E2E, CI `success`) | Không còn (phạm vi core dev) |
 | **#65** | Defect Log | **PASS** | `defect-log.md` (`DEF-01`, `DEF-02`, `DEF-06` Resolved; `DEF-03..05` minh bạch) | Cập nhật nếu phát sinh lỗi khi Human UAT |
-| **#65** | UAT Results | **PARTIAL** | `uat-results.md` + `HUMAN-UAT-QUICK-START.md` + `tests/uat/uat-acceptance.spec.ts` (**15/15 Automated UAT Passed 3x**) | Người dùng thật chạy 15 kịch bản & điền phiếu |
+| **#65** | UAT Results | **PARTIAL** | `uat-results.md` + `HUMAN-UAT-QUICK-START.md` + `tests/uat/uat-acceptance.spec.ts` (**15/15 Automated UAT Passed 3x**) | Human UAT: **Not Performed / Deferred (D-15)** — không đánh dấu PASS khi chưa có Human Acceptance |
 | **#65** | Deployed MVP | **PARTIAL** | `deployment-guide.md` + Local Docker Demo + `.github/workflows/ci.yml` | Deploy Staging URL công khai (nếu cần) hoặc chốt Demo Local |
 | **#65** | Release Notes | **PARTIAL** | `release-notes.md` (đồng bộ `0.1.0-rc`, `DEF-06`, CI) | Chốt Release Version chính thức & tạo tag |
 | **#65** | Product Usage Guide | **PASS** | `product-usage-guide.md` + 12 screenshots thật | Không còn |
-| **#66** | Final Working Product | **PARTIAL** | `main` + `DEF-06` fix + `270/270` tests passed | Xác nhận Human UAT & môi trường demo/staging |
+| **#66** | Final Working Product | **PARTIAL** | `main` + `DEF-06` fix + `281` automated checks passed (`120` Unit, `86` Int, `60` E2E, `15` UAT) | Chưa deploy Staging URL công khai; Human UAT được hoãn (D-15) |
 | **#66** | AI Skills Kit | **PASS** | `ai-skills-kit.md` + BMAD `6.12.4` + UI UX Pro Max `2.15.0` | Không còn |
-| **#66** | Final Presentation | **PARTIAL** | `Force-Final-Presentation.pptx` (13 slides, ảnh thật, 5x median, Output vs Outcome) | Bổ sung số liệu Human UAT/CSAT sau khi đo thật |
-| **#66** | Complete SDLC Artifact Repository | **PARTIAL** | `docs/00-index.md` (20 hồ sơ SDLC, 0 broken links) | Bổ sung đầu vào Human UAT, Team Input, đóng `OQ-01…10` |
-| **#66** | Product Value Assessment | **PARTIAL** | `product-value-assessment.md` (5x Synthetic Benchmark + QA metrics) | Đo thời gian thao tác & điểm hài lòng từ người thật |
+| **#66** | Final Presentation | **PARTIAL** | `Force-Final-Presentation.pptx` (13 slides, ảnh thật, 5x median, Output vs Outcome) | Phần Human UAT & CSAT ghi trung thực `Not Performed / Deferred` (D-15) |
+| **#66** | Complete SDLC Artifact Repository | **PARTIAL** | `docs/00-index.md` (20 hồ sơ SDLC, 0 broken links) | Human UAT được hoãn (D-15); còn thiếu `Pending Team Input` & xác nhận `OQ-01/10` |
+| **#66** | Product Value Assessment | **PARTIAL** | `product-value-assessment.md` (5x Synthetic Benchmark + QA metrics) | Đo trải nghiệm người dùng thật (`Not Performed / Deferred` theo D-15) |
 | **#66** | Team Retrospective | **PARTIAL** | `team-retrospective.md` (Git metrics + bài học + Action Items) | Các thành viên điền ý kiến cá nhân (`Pending Team Input`) |
 
 ---
 
-## 11. Những Việc Duy nhất Còn Cần Người thật Thực hiện
+## 11. Trạng thái Các Hạng mục Còn lại & Quyết định Cần Người dùng
 
-1. **Chạy Human UAT (15 kịch bản)** theo hướng dẫn trong `docs/05-execution/uat-results.md` và ghi lại điểm hài lòng / góp ý vào `product-value-assessment.md`.
-2. **Điền ý kiến cá nhân** của các thành viên vào mục 6 của `docs/05-execution/team-retrospective.md`.
-3. **Ra quyết định quản trị:** Chốt Release Version chính thức, phương án Demo/Staging, xác nhận `OQ-01/10` (nếu mở Pilot thật), merge PR #67 và đóng Issues #65, #66.
+1. **Human UAT (15 kịch bản & CSAT):** **`Not Performed / Deferred`** theo quyết định D-15 (`2026-12-18`).
+2. **Team Retrospective (`Pending Team Input`):** Chờ ý kiến cá nhân thành viên vào mục 6 của `docs/05-execution/team-retrospective.md` (hoặc xác nhận chốt mà không bổ sung thêm).
+3. **Ra quyết định quản trị:** Chốt Release Version chính thức (`0.1.0-rc`), quyết định phương án Demo Local / Staging, xử lý `OQ-01/10` (nếu mở Pilot thật), bỏ Draft / merge PR #67 và đóng Issues #65, #66.
