@@ -1,6 +1,6 @@
 # Force / Chuyende3
 
-Kho tri thức và core dev website đăng ký sự kiện CLB sinh viên. Core hiện triển khai US-01…04: thông tin sự kiện → form tên/email → giữ mã riêng → tra cứu trạng thái qua phiên chủ hồ sơ, dùng dữ liệu hư cấu và chỉ bind loopback. Chưa mở pilot, auth BTC, hủy/check-in hoặc email/QR thật.
+Kho tri thức và core dev website đăng ký sự kiện CLB sinh viên. Core trên `main` (`c8be2ce`) đã triển khai đầy đủ **US-01…US-11** (xem sự kiện → đăng ký → giữ mã riêng → tra cứu → hủy đăng ký; khu BTC với OTP Mailpit → tìm/lọc → check-in → undo check-in → báo cáo tổng hợp → xuất CSV), dùng dữ liệu hư cấu và chỉ bind loopback. Chưa mở pilot, client approval hay email/QR thật.
 
 Bắt đầu tại [docs/00-index.md](docs/00-index.md), rồi chọn việc ở [pha hiện tại](docs/05-execution/current-sprint-or-phase.md). Mở thư mục gốc bằng Obsidian như một vault; không cần plugin cộng đồng. Liên kết trong tài liệu dùng định dạng Obsidian, README này mở được trên GitHub.
 
@@ -10,7 +10,8 @@ Kho đã được tinh gọn ngày 01/12/2026 theo cấu trúc PDF: sản phẩm
 - [11 story,36 AC và14 business rules](docs/01-product/acceptance-criteria.md)
 - [Task checklist](docs/05-execution/tasks-checklist.md) và [quyết định/OQ](docs/05-execution/decision-log.md)
 - [Bàn giao cho thành viên/AI tiếp tục](docs/05-execution/team-handoff.md) — nhánh, mốc đã làm, cách resume và xử lý lỗi môi trường
-- [Hướng dẫn khu Ban tổ chức](docs/05-execution/btc-guide.md) — đăng nhập OTP, vai trò, tạo sự kiện, cách gắn US-07…11 vào guard và tab có sẵn
+- [Hướng dẫn khu Ban tổ chức](docs/05-execution/btc-guide.md) — đăng nhập OTP, vai trò, tạo sự kiện, quản lý người dùng và luồng US-07…11
+- [Hồ sơ bàn giao Finalization](docs/05-execution/FINALIZATION-AUDIT.md) — kiểm toán, [QA Report](docs/05-execution/test-execution-report.md), [Release Notes](docs/05-execution/release-notes.md), [Deployment Guide](docs/05-execution/deployment-guide.md), [Usage Guide](docs/05-execution/product-usage-guide.md) và [AI Skills Kit](docs/04-engineering-rules/ai-skills-kit.md)
 - [Prototype Campus Friendly](docs/03-ui-ux/prototypes/index.html) — HTML cục bộ có fixture và sai khác DX, không là ứng dụng vận hành
 - [Cài BMAD/UI UX Pro Max và quy trình nhóm](docs/04-engineering-rules/coding-and-testing-rules.md)
 

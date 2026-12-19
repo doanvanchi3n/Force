@@ -2,13 +2,13 @@
 title: Force — Checklist triển khai
 status: active
 namespace: force-core-2026-11-27
-updated: 2026-12-09
+updated: 2026-12-18
 tags: [force, tasks]
 ---
 
 # Checklist theo story
 
-US-01/02 đã hiện thực, kiểm chứng và qua review kỹ thuật core dev theo D-07; chờ người dùng xem bản bàn giao/merge, checkbox story giữ trống đến khi hoàn tất quy trình này. US-03/04 đã được chọn core dev theo D-08, đang kiểm chứng và chờ review; US-05 trở đi còn backlog đề xuất; chưa có sprint/deadline nhóm cam kết. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
+Toàn bộ **US-01…US-11** đã được hiện thực và hợp nhất trên `main` (`c8be2ce`, PR #44, #57–#64) trong phạm vi core dev dữ liệu giả. Ngày `2026-12-18`, Unit (`120`), Integration (`86`), Core E2E (`60`) và Automated UAT (`15` mapped scenarios in `4` test groups) đạt trên CI; lần kiểm tra cục bộ hiện tại cũng đạt. **Human UAT: Not Performed / Deferred theo D-15**; OQ-01…10 vẫn mở cho quyết định nghiệp vụ/vận hành phù hợp. Checklist story bên dưới là trạng thái nghiệm thu story/nhóm, không thay bằng chứng chạy test và không tự đánh dấu nghiệm thu client. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
 
 ## Trước khởi công
 

@@ -327,11 +327,15 @@ function RegistrationDetail({ event, principal, displayCode }: { event: BtcEvent
     accept,
     { keepOnError: true },
   );
-  const data = fetched && checkedResult?.registrationId === fetched.registrationId && checkedResult.version >= fetched.version
-    ? { ...fetched, status: "checked" as const, version: checkedResult.version, checkedAt: checkedResult.checkedAt }
-    : fetched && undoResult?.registrationId === fetched.registrationId && undoResult.version >= fetched.version
-      ? { ...fetched, status: "registered" as const, version: undoResult.version, checkedAt: null }
-      : fetched;
+  const matchedCheck = fetched && checkedResult?.registrationId === fetched.registrationId && checkedResult.version >= fetched.version ? checkedResult : null;
+  const matchedUndo = fetched && undoResult?.registrationId === fetched.registrationId && undoResult.version >= fetched.version ? undoResult : null;
+  const data = !fetched
+    ? null
+    : matchedUndo && (!matchedCheck || matchedUndo.version > matchedCheck.version)
+      ? { ...fetched, status: "registered" as const, version: matchedUndo.version, checkedAt: null }
+      : matchedCheck
+        ? { ...fetched, status: "checked" as const, version: matchedCheck.version, checkedAt: matchedCheck.checkedAt }
+        : fetched;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -405,6 +409,7 @@ function RegistrationDetail({ event, principal, displayCode }: { event: BtcEvent
         try { sessionStorage.removeItem(storageKey); } catch { /* Bỏ qua lỗi xóa sau commit. */ }
         if (!mountedRef.current) return;
         setPending(null);
+        setUndoResult(null);
         setCheckedResult(body.data);
         tickRef.current += 1;
         setSuccessState({
@@ -518,6 +523,7 @@ function RegistrationDetail({ event, principal, displayCode }: { event: BtcEvent
         try { sessionStorage.removeItem(undoKey); } catch { /* Bỏ qua lỗi xóa sau commit. */ }
         if (!mountedRef.current) return;
         setUndoPending(null);
+        setCheckedResult(null);
         setUndoResult(body.data);
         tickRef.current += 1;
         setSuccessState({

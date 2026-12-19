@@ -1,13 +1,13 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-11
+updated: 2026-12-18
 tags: [force, execution]
 ---
 
 # Pha hiện tại
 
-**Core dev US-01…07 đã hợp nhất trên `main` (`1920a27`); US-08 trên nhánh `feat/us-08-check-in-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). `main` đã có luồng người tham dự US-01…05 (xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie 8 giờ→S03 đọc hiện tại/hủy/logout theo D-07/08), khu Ban tổ chức US-06 (D-09…14: đăng nhập email + OTP qua Mailpit, Ban tổ chức/Cộng tác viên theo sự kiện, quản lý người dùng, tạo sự kiện, tab Tổng quan/Người đăng ký/Ban tổ chức) và US-07 (tìm/lọc, mở chi tiết S06 bằng chuột/bàn phím giữ bộ lọc URL). **US-08** (`#52`, ghi nhận tham dự đúng một lần trên S06, migration `006_check_in.sql`, BTC receipt scope, khóa `FOR UPDATE` chống đua check-in/cancel, đối soát `requestKey` và dọn pending khi đổi phiên) đã qua kiểm chứng ngày 11/12/2026: lint/typecheck/build, 101 unit, 75 DB/API integration và 55 E2E đều qua, không skip; chờ review nhóm/merge, chưa nghiệm thu client. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. [Hướng dẫn khu BTC](btc-guide.md) cho người làm US-09…11. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
+**Core dev US-01…US-11 đã hợp nhất đầy đủ trên `main` (`c8be2ce`, sau PR #64 `feat/us-11-export-dev`) và Issue #65/#66 đã đáp ứng closure trong phạm vi Core Dev/Week 5–6.** Commit closure `af25131`; CI push `#50504905344` success. Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). Lần kiểm tra local đạt lint, typecheck, `120/120` unit, `86/86` integration, build, `60/60` Core E2E và Automated UAT runner `4/4` test groups (`15` scenario mappings, không phải 15 test cases độc lập). CI push/PR pass; local Docker API và Mailpit trả HTTP 200; backup/restore scratch đã xác minh. **Human UAT: Not Performed / Deferred theo D-15.** Public staging, official release/tag và Pilot OQ không thuộc phạm vi closure hiện hành. Trạng thái tại [FINAL-DELIVERY-STATUS](FINAL-DELIVERY-STATUS.md), [Test Execution Report](test-execution-report.md), [UAT Results](uat-results.md) và [Issues #65/#66 Audit](ISSUES-65-66-COMPLIANCE-AUDIT.md).
 
 ## Ba mức công việc
 
