@@ -4,13 +4,13 @@ status: active
 created: 2026-12-18
 branch: docs/final-delivery-handoff
 base_commit: c8be2ce
-latest_verified_commit: 07d957b
+latest_verified_commit: af25131
 namespace: force-core-2026-11-27
 ---
 
 # ISSUES-65-66-COMPLIANCE-AUDIT — Kiểm toán GitHub Issue #65 & #66
 
-Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong repository. Core source baseline `main` là `c8be2ce`; delivery branch/PR #67 được CI xác minh tại `e6a8c96`. Human UAT giữ `Not Performed / Deferred` theo D-15; checklist chỉ đánh dấu deliverable có evidence.
+Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong repository. Core source baseline `main` là `c8be2ce`; delivery branch/PR #67 được CI xác minh tại `af25131`. Human UAT giữ `Not Performed / Deferred` theo D-15; checklist chỉ đánh dấu deliverable có evidence.
 
 ---
 

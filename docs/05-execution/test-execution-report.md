@@ -10,7 +10,7 @@ namespace: force-core-2026-11-27
 
 ## 1. Test Environment & Build Information
 
-- **Repository / Commit:** `doanvanchi3n/Force`, core source baseline `main` (`c8be2ce`); full local verification rerun on delivery branch commit `a8b196c`.
+- **Repository / Commit:** `doanvanchi3n/Force`, core source baseline `main` (`c8be2ce`); closure commit `af25131`.
 - **Ngày kiểm thử:** `2026-12-18`
 - **Hệ điều hành:** Windows
 - **Runtime thực tế:** Node.js `v24.21.0` (manifest yêu cầu `24.23.0`), npm `11.19.0` (manifest pin `10.8.2`)
@@ -62,7 +62,7 @@ Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ li
 - `npm run test:e2e` (`7/7` files, `60/60` passed): `btc-access.spec.ts` (9), `btc-check-in.spec.ts` (8), `btc-export.spec.ts` (4), `btc-registrations.spec.ts` (4), `cancel.spec.ts` (5), `owner-access.spec.ts` (18), `registration.spec.ts` (12).
 - `npm run test:uat` uses `playwright.uat.config.ts` and an isolated server to avoid sharing the `btcLimiter` 30-requests/minute window with the core E2E suite. The UAT mapping lists 15 scenarios; the Playwright runner reports 4 test groups. This report does not count those groups and mapped scenarios as independent tests.
 - *Cách ly test:* `tests/e2e/btc-registrations.spec.ts` dùng `openBtcSession` ghi trực tiếp bảng `btc_sessions` (giống pattern `btc-check-in.spec.ts`) để không tiêu tốn hạn ngạch `btcLimiter` (30 OTP/phút toàn tiến trình) đang được kiểm tra trong `btc-access.spec.ts`, giữ nguyên 100% rate limiter và test bảo mật của ứng dụng.
-- **Lần rerun local hiện tại:** `npm run lint`, `npm run typecheck`, `npm test` (120/120), `npm run db:test:setup`, `npm run test:integration` (86/86), `npm run build`, `npm run test:e2e` (60/60) và `npm run test:uat` (4/4 groups) đều exit thành công; chạy tuần tự. Local Python doc-link checker không chạy được do Python Windows Store stub; CI push `#50337740226` và PR `#50337755485` đã kiểm tra links/whitespace.
+- **Lần rerun local hiện tại:** `npm run lint`, `npm run typecheck`, `npm test` (120/120), `npm run db:test:setup`, `npm run test:integration` (86/86), `npm run build`, `npm run test:e2e` (60/60) và `npm run test:uat` (4/4 groups) đều exit thành công; chạy tuần tự. Local Python doc-link checker không chạy được do Python Windows Store stub; CI push `#50504905344` đã kiểm tra links/whitespace.
 - **Deprecation trace:** `NODE_OPTIONS=--trace-deprecation npm run test:integration` chỉ ra concurrent `tx.query()` calls trong một fixture migration test. Đã tuần tự hóa các truy vấn trong `tests/integration/cancel.test.ts`; rerun sau `npm run db:test:setup` đạt `86/86` và log không còn `pg` deprecation warning.
 
 ## 4. Final QA Assessment

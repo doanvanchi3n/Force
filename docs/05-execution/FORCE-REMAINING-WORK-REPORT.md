@@ -17,7 +17,7 @@ namespace: force-core-2026-11-27
 - CI trên commit trước đó `2a10360` (#50295796950, #50295787400) là lịch sử; không dùng làm trạng thái CI hiện tại.
 - Commit `a8b196c` nâng `actions/checkout` lên `v7.0.1` và `actions/setup-node` lên `v7.2.0`. CI push [#50334042837](https://github.com/doanvanchi3n/Force/actions/runs/50334042837) và PR [#50334057205](https://github.com/doanvanchi3n/Force/actions/runs/50334057205) đều `success`; log không còn cảnh báo action runtime Node.js 20. Một `pg` deprecation từ `Promise.all` gọi nhiều query trên cùng client ở `cancel.test.ts` đã được sửa thành truy vấn tuần tự; integration rerun với `NODE_OPTIONS=--trace-deprecation` đạt `86/86`, không còn warning. PostgreSQL locale/trust warnings khi tạo container vẫn còn.
 - Commit `7aa7cd6` (bổ sung đối chiếu evidence sau kiểm tra action) cũng có CI push [#50335466237](https://github.com/doanvanchi3n/Force/actions/runs/50335466237) và PR [#50335475436](https://github.com/doanvanchi3n/Force/actions/runs/50335475436) `success`, gồm link/whitespace checks.
-- Commit `e6a8c96` xử lý truy vấn song song test và được xác minh bởi push [#50337740226](https://github.com/doanvanchi3n/Force/actions/runs/50337740226) cùng PR [#50337755485](https://github.com/doanvanchi3n/Force/actions/runs/50337755485), đều `success` trên toàn pipeline.
+- Commit closure `af25131` được xác minh bởi push [#50504905344](https://github.com/doanvanchi3n/Force/actions/runs/50504905344), `success` trên toàn pipeline.
 - Local QA rerun sau cập nhật: lint, typecheck, 120 Unit, 86 Integration, build, 60 Core E2E, Automated UAT 4 groups đều pass. Các lệnh chạy tuần tự.
 
 ## 2. Bằng chứng kỹ thuật và lịch sử lỗi
