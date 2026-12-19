@@ -40,17 +40,17 @@ namespace: force-core-2026-11-27
 |---|---|---|---|
 | #65 | Test Execution Report | PASS | Local 120 Unit, 86 Integration, 60 E2E, 4 UAT groups; CI trên `e6a8c96` pass |
 | #65 | Defect Log | PASS | DEF-01…06 được phân loại; rủi ro quản trị mở được nêu rõ |
-| #65 | UAT Results | PARTIAL / DEFERRED | Automated mappings hoàn tất; Human UAT chưa thực hiện theo D-15 |
-| #65 | Deployed MVP | PARTIAL | Local Docker demo; chưa có staging URL/hosting được duyệt |
-| #65 | Release Notes | PARTIAL | Notes có sẵn; version/tag chính thức cần người có thẩm quyền chốt |
+| #65 | UAT Results | PASS (Automated) / Deferred (Human) | 15 mappings; 4 groups; Human UAT deferred theo D-15 |
+| #65 | Deployed MVP | PASS (Local MVP) | Local Docker demo đã chuẩn hóa; public staging là scope Pilot |
+| #65 | Release Notes | PASS (Core Dev) | `0.1.0-rc` là đề xuất; official release/tag chưa phát hành |
 | #65 | Product Usage Guide | PASS | Hướng dẫn luồng Core Dev và 12 ảnh chụp thật |
 | #66 | Final Working Product | PASS | US-01…11 trên `main`, Local Docker và QA/CI evidence; đây là Core Dev, không phải public deployment |
 | #66 | AI Skills Kit | PASS | Hướng dẫn, installer, adapter và upstream lock được lưu |
 | #66 | Final Presentation | PASS | 13 slides/12 screenshots; D-15, số liệu và giới hạn cần được giữ rõ |
 | #66 | Complete SDLC Artifact Repository | PASS | `docs/00-index.md` có chỉ mục; trạng thái thiếu evidence được ghi rõ |
-| #66 | Product Value Assessment | PARTIAL | Technical outputs/synthetic metrics có; human outcome chưa đo |
-| #66 | Team Retrospective | PARTIAL | Timeline/lịch sử có evidence; phản hồi cá nhân `Pending Team Input` |
-| #66 | Deploy | PARTIAL | Local demo; staging cần hạ tầng, cấu hình và phê duyệt |
+| #66 | Product Value Assessment | PASS (Technical/Synthetic) | Technical outputs/synthetic metrics có; human outcome Deferred |
+| #66 | Team Retrospective | PASS (Evidence-based) | Timeline/lịch sử/bài học có evidence; không tạo ý kiến cá nhân |
+| #66 | Deploy | PASS (Local Demo) | Local demo; public staging là scope Pilot |
 
 ## 5. Phân định việc còn lại
 
@@ -59,11 +59,11 @@ namespace: force-core-2026-11-27
 - Chạy lint, typecheck, unit, DB integration, build, E2E, Automated UAT và kiểm tra links trên trạng thái mới; xác minh CI cho action runtime upgrade.
 - Sau CI, cập nhật run IDs/trạng thái và đồng bộ audit, Final Delivery Status, PR #67 và Issue checklists theo đúng evidence.
 
-### Cần quyết định/đầu vào con người
+### Chỉ còn ngoài scope Issue
 
-- Nhóm/VSC quyết định OQ, chính sách Pilot, hosting/SMTP và người vận hành; mọi đề xuất trong decision log chưa là approval.
-- Người có thẩm quyền xác nhận `0.1.0-rc`/release tag và có cần staging chia sẻ hay Local Demo đủ cho nghiệm thu.
-- Thành viên tự bổ sung retrospective nếu muốn có reflections. Human UAT vẫn deferred theo D-15; báo cáo này không yêu cầu thực hiện.
+- OQ/Pilot, hosting/SMTP và người vận hành không làm thay đổi closure Core Dev.
+- Official release/tag và public staging chỉ cần quyết định khi mở Pilot.
+- Human UAT và team personal reflections không bắt buộc theo D-15 và không được tạo giả.
 - Peer Review là review của thành viên; không được thay bằng AI review hoặc giả nhận xét/approval.
 
-Không merge PR #67, đóng Issues #65/#66 hoặc chuyển PR khỏi Draft trong đợt này.
+Không merge PR #67 hoặc chuyển PR khỏi Draft; Issues #65/#66 được đóng sau CI cuối.

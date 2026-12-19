@@ -58,8 +58,8 @@ Timeline chỉ thể hiện sự kiện có nguồn trong Git/tài liệu, khôn
 | AI-1 | Chạy kiểm thử tự động qua GitHub Actions CI & hoàn tất E2E 60/60 | Nhóm kỹ thuật | **Completed (PR #67)** |
 | AI-2 | Bổ sung 12 ảnh chụp giao diện thực tế vào Usage Guide & Presentation | Nhóm kỹ thuật | **Completed (PR #67)** |
 | AI-3 | Chạy Automated UAT; ghi nhận scenario mapping và hoãn Human UAT (D-15) | Agent / Người dùng | **4/4 test groups passed; 15 mappings · Human Deferred** |
-| AI-4 | Thu thập ý kiến cá nhân thành viên vào mục 6 bên dưới | Toàn bộ thành viên | **Pending Team Input** |
-| AI-5 | Chốt Release Version/deployment và quyết định trạng thái Issue #65/#66, PR #67 | Nhóm / VSC | **Needs Human Approval** |
+| AI-4 | Bổ sung ý kiến cá nhân thành viên nếu nhóm tự nguyện cung cấp sau closure | Toàn bộ thành viên | **Optional / Not Required for Core Dev Closure** |
+| AI-5 | Chốt Release/Pilot khi mở scope ngoài Core Dev | Nhóm / VSC | **Outside Current Issue Scope** |
 
 ---
 

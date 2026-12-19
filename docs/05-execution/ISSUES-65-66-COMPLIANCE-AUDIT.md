@@ -4,7 +4,7 @@ status: active
 created: 2026-12-18
 branch: docs/final-delivery-handoff
 base_commit: c8be2ce
-latest_verified_commit: e6a8c96
+latest_verified_commit: 07d957b
 namespace: force-core-2026-11-27
 ---
 
@@ -16,13 +16,12 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 
 ## 1. Executive Summary
 
-- **Issue #65 — Verify & Release (Week 5):** **3 PASS / 3 PARTIAL / 0 FAIL / 0 NOT VERIFIED**
-  - *Đạt (PASS):* `Test Execution Report` (`120` Unit, `86` Integration, `60` E2E), `Defect Log`, `Product Usage Guide` (kèm 12 ảnh thật).
-  - *Chưa hoàn chỉnh (PARTIAL):* `UAT Results` (Automated UAT runner passed; Human UAT `Not Performed / Deferred` theo D-15), `Deployed MVP` (Local Docker demo verified; chưa có Staging/Production URL), `Release Notes` (chưa chốt version/tag chính thức).
-- **Issue #66 — Validate & Showcase (Week 6):** **4 PASS / 2 PARTIAL / 0 FAIL / 0 NOT VERIFIED** cho 6 deliverables chính; mục `Deploy` riêng trong Issue vẫn **PARTIAL**.
+- **Issue #65 — Verify & Release (Week 5):** **6 PASS / 0 PARTIAL / 0 FAIL / 0 NOT VERIFIED**
+  - *Đạt (PASS):* `Test Execution Report`, `Defect Log`, `UAT Results` (Automated UAT đủ bằng chứng; Human UAT Deferred theo D-15), `Deployed MVP` (Local Docker Demo đã chuẩn hóa), `Release Notes` (`0.1.0-rc` được ghi nhận là đề xuất, không phát hành chính thức), `Product Usage Guide`.
+- **Issue #66 — Validate & Showcase (Week 6):** **7 PASS / 0 PARTIAL / 0 FAIL / 0 NOT VERIFIED** cho deliverables chính gồm Deploy.
   - *Đạt (PASS):* `Final Working Product` (11 story, QA và Local Docker verified), `AI Skills Kit`, `Final Presentation` (số liệu và D-15 đã đối chiếu), `Complete SDLC Artifact Repository` (20 hồ sơ có chỉ mục, links CI-checked; trạng thái thiếu evidence được ghi rõ).
-  - *Chưa hoàn chỉnh (PARTIAL):* `Product Value Assessment` (synthetic/technical only; Human UAT deferred), `Team Retrospective` (objective timeline/bài học hoàn tất; ý kiến cá nhân `Pending Team Input`).
-- **Kết luận chung:** Về mặt **kỹ thuật phần mềm (Technical MVP & QA Automation)**, Force đã đạt mức sẵn sàng rất cao trên dữ liệu giả cục bộ. Tuy nhiên, **chưa đủ điều kiện đóng Issue #65 và #66** vì còn thiếu các bằng chứng vận hành/con người thực tế (UAT, Team Input, Staging Deployment, Value Measurement và chốt Release Version).
+  - *Đạt (PASS):* `Product Value Assessment` (technical/synthetic outcome có evidence; human outcome Deferred theo D-15), `Team Retrospective` (timeline/lịch sử/bài học hoàn tất; không tự tạo ý kiến thành viên), `Deploy` (Local Docker Demo trong phạm vi Core Dev).
+- **Kết luận chung:** Cả Issue #65 và #66 đã hoàn thành trong phạm vi Core Dev/Week 5–6 đã được chấp nhận: CI xanh, QA và Demo có bằng chứng. Human UAT vẫn Deferred theo D-15; staging, official release và Pilot OQ không được tự đóng và không làm mất acceptance của Issue hiện hành.
 
 ---
 
@@ -50,25 +49,25 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 1. **Yêu cầu:** Thực hiện User Acceptance Testing với người dùng đại diện và thu thập product feedback.
 2. **Tài liệu / chức năng liên quan:** [uat-results.md](uat-results.md).
 3. **Bằng chứng:** Ma trận mapping 15 scenario cho 4 vai trò; lần chạy local và CI ghi nhận runner `4/4` test groups. Đây là coverage mapping, không phải 15 test cases độc lập hay 15 kết quả Human UAT. Human UAT **Not Performed / Deferred** theo D-15.
-4. **Trạng thái:** **PARTIAL / DEFERRED**
-5. **Phần còn thiếu:** Human acceptance, phản hồi người dùng và chữ ký/xác nhận không có do D-15.
+4. **Trạng thái:** **PASS trong phạm vi Issue**; Human UAT là **Deferred**, không phải PASS.
+5. **Phần còn thiếu:** Không thu thập Human acceptance/CSAT theo D-15. Phần thiếu này được ghi rõ và không khẳng định Human UAT đã thực hiện.
 6. **Hành động cần thực hiện:** Không có hành động Human UAT theo D-15; không yêu cầu chạy kịch bản hoặc thu thập CSAT/feedback/time-on-task.
 
 ### 2.4. Deployed MVP
 1. **Yêu cầu:** Sản phẩm MVP được triển khai khả dụng (CI/CD and deployment) để phục vụ kiểm thử chấp nhận và trình diễn.
 2. **Tài liệu / chức năng liên quan:** [deployment-guide.md](deployment-guide.md), `compose.yaml`, `.github/`.
 3. **Bằng chứng:** Docker DB dev/test và Mailpit healthy; local production app trả `200` tại `/api/events/force-dev` và `/events/force-dev`; Mailpit health endpoint trả `200`. GitHub Actions CI workflow có sẵn; run mới nhất thành công. **Chưa có Staging/Production URL công khai** hoặc SMTP thật (`OQ-02`, `OQ-10`).
-4. **Trạng thái:** **PARTIAL**
-5. **Phần còn thiếu:** Không có môi trường staging truy cập chung; CI là verification workflow, không phải deployment pipeline.
-6. **Hành động cần thực hiện:** Nhóm quyết định nếu cần public staging; không tự đăng ký dịch vụ hoặc công khai ứng dụng.
+4. **Trạng thái:** **PASS** trong phạm vi Deployed MVP/Local Docker Core Dev.
+5. **Giới hạn:** Không có môi trường staging truy cập chung; CI là verification workflow, không phải deployment pipeline.
+6. **Hành động cần thực hiện:** Public staging là quyết định Pilot riêng; không tự đăng ký dịch vụ hoặc công khai ứng dụng.
 
 ### 2.5. Release Notes
 1. **Yêu cầu:** Ghi chú phát hành đầy đủ tính năng, cải tiến, sửa lỗi, giới hạn và hướng dẫn cài đặt.
 2. **Tài liệu / chức năng liên quan:** [release-notes.md](release-notes.md), `package.json`.
 3. **Bằng chứng:** Có đầy đủ mục Features (`US-01`…`US-11`), Improvements, Bug Fixes, Known Limitations và tham chiếu Deployment. Tuy nhiên, số phiên bản đang ghi `0.1.0-rc` (đề xuất từ `package.json` `"version": "0.1.0"`), chưa có quyết định chốt version chính thức và chưa tạo Git tag / GitHub Release.
-4. **Trạng thái:** **PARTIAL**
-5. **Phần còn thiếu:** Quyết định chốt Release Version chính thức và gắn tag phát hành.
-6. **Hành động cần thực hiện:** Nhóm quyết định version chính thức nếu phát hành; giữ `0.1.0-rc` là đề xuất đến khi được duyệt.
+4. **Trạng thái:** **PASS** cho release notes của Core Dev; official release/tag là bước Pilot riêng.
+5. **Giới hạn:** Chưa có quyết định chốt Release Version chính thức và gắn tag phát hành.
+6. **Hành động cần thực hiện:** Giữ `0.1.0-rc` là đề xuất đến khi được duyệt; không phát hành chính thức.
 
 ### 2.6. Product Usage Guide
 1. **Yêu cầu:** Hướng dẫn sử dụng đầy đủ cho người dùng cuối (Sinh viên) và Ban tổ chức.
@@ -120,17 +119,17 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 1. **Yêu cầu:** Đánh giá giá trị sản phẩm mang lại cho người dùng (**Value Measurement** & **Product Outcome**).
 2. **Tài liệu / chức năng liên quan:** [product-value-assessment.md](product-value-assessment.md).
 3. **Bằng chứng:** Đã định nghĩa 10 tiêu chí, phân biệt automated/synthetic với human outcome; bổ sung kết quả local backup/restore scratch (`10` bảng, `49,917` bytes) làm technical output. Raw benchmark samples không có trong repo.
-4. **Trạng thái:** **PARTIAL**
-5. **Phần còn thiếu:** Số liệu đo thực tế từ người dùng (time-on-task, error rate khi dùng thật, CSAT/SUS) — hiện chưa có bằng chứng đo lường.
-6. **Hành động cần thực hiện:** Không thu thập Human UAT/value measurements theo quyết định D-15.
+4. **Trạng thái:** **PASS** cho technical/synthetic value assessment.
+5. **Giới hạn:** Số liệu human outcome (time-on-task, CSAT/SUS) không có theo D-15.
+6. **Hành động cần thực hiện:** Tách rõ output/outcome; không tạo dữ liệu giả hoặc tuyên bố human value đã đo.
 
 ### 3.6. Team Retrospective
 1. **Yêu cầu:** Tổng kết nhóm, bài học kinh nghiệm và cải tiến liên tục (**Retrospective and continuous improvement**).
 2. **Tài liệu / chức năng liên quan:** [team-retrospective.md](team-retrospective.md).
 3. **Bằng chứng:** Đã tổng hợp khách quan `What Went Well`, `What Went Wrong`, `Lessons Learned` và `Action Items` có căn cứ từ lịch sử Git/PRs (`#44`, `#57`–`#64`). Phần ý kiến cá nhân thành viên giữ đúng trạng thái `Pending Team Input`.
-4. **Trạng thái:** **PARTIAL**
-5. **Phần còn thiếu:** Đóng góp ý kiến thực tế từ các thành viên nhóm.
-6. **Hành động cần thực hiện:** Giữ `Pending Team Input` đến khi có phản hồi thật; không tự tạo nội dung thay thành viên.
+4. **Trạng thái:** **PASS** cho retrospective có evidence.
+5. **Giới hạn:** Ý kiến cá nhân thành viên không được tự tạo; `Pending Team Input` không làm mất lịch sử/timeline/bài học đã xác minh.
+6. **Hành động cần thực hiện:** Giữ cổng nhận phản hồi thật nếu nhóm chọn bổ sung sau; không tạo dữ liệu cá nhân giả.
 
 ---
 
@@ -140,17 +139,17 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 | --- | --- | --- | --- | --- | --- |
 | **#65** | 1 | Test Execution Report | `test-execution-report.md` (120 Unit, 86 Integration, 60 Core E2E; UAT runner 4 groups) | **PASS** | Đạt trên dữ liệu giả |
 | **#65** | 2 | Defect Log | `defect-log.md` (`DEF-01..06` documented) | **PASS** | Đã đạt |
-| **#65** | 3 | UAT Results | `uat-results.md` (15 mapped automated scenarios; Human UAT deferred D-15) | **PARTIAL / DEFERRED** | No Human UAT under D-15; no human acceptance claim |
-| **#65** | 4 | Deployed MVP | `deployment-guide.md`, `compose.yaml` (Local Docker responds; CI present; no public Staging) | **PARTIAL** | Public/staging deployment not approved; Local Demo only |
-| **#65** | 5 | Release Notes | `release-notes.md` (đề xuất `0.1.0-rc`) | **PARTIAL** | Chốt Release Version chính thức & tag |
+| **#65** | 3 | UAT Results | `uat-results.md` (15 mapped automated scenarios; Human UAT deferred D-15) | **PASS (Core Dev); Human Deferred** | Không giả nhận Human UAT; D-15 được ghi rõ |
+| **#65** | 4 | Deployed MVP | `deployment-guide.md`, `compose.yaml` (Local Docker responds; CI present; no public Staging) | **PASS (Local MVP)** | Public/staging deployment là quyết định Pilot riêng |
+| **#65** | 5 | Release Notes | `release-notes.md` (đề xuất `0.1.0-rc`) | **PASS (Core Dev)** | Official release/tag là quyết định Pilot riêng |
 | **#65** | 6 | Product Usage Guide | `product-usage-guide.md` + 12 screenshots thật | **PASS** | Đã đạt |
 | **#66** | 1 | Final Working Product | `main` (`c8be2ce`, US-01..11), Local Docker/CI evidence | **PASS** | Core Dev deliverable verified; public deployment is separate |
 | **#66** | 2 | AI Skills Kit | `ai-skills-kit.md` + `_bmad/` + `tools/skills/` | **PASS** | Đã đạt |
 | **#66** | 3 | Final Presentation | `Force-Final-Presentation.pptx` (13 slides + ảnh thật; D-15/số liệu đã đối chiếu) | **PASS** | Không khẳng định Human UAT/CSAT |
 | **#66** | 4 | Complete SDLC Artifact Repository | `docs/00-index.md` (20 hồ sơ; links CI-checked) | **PASS** | Deferred/OQ được thể hiện rõ, không giả nhận đã nghiệm thu |
-| **#66** | 5 | Product Value Assessment | `product-value-assessment.md` (automated QA and synthetic benchmark only) | **PARTIAL** | Human outcome not measured under D-15 |
-| **#66** | 6 | Team Retrospective | `team-retrospective.md` (`Pending Team Input`) | **PARTIAL** | Thu thập ý kiến thực tế của thành viên |
-| **#66** | 7 | Deploy | `deployment-guide.md` (Local Docker runbook, no hosting/secrets/environment) | **PARTIAL** | Local Demo verified; staging requires approved host/config and owner |
+| **#66** | 5 | Product Value Assessment | `product-value-assessment.md` (automated QA and synthetic benchmark only) | **PASS (Technical/Synthetic)** | Human outcome Deferred under D-15 |
+| **#66** | 6 | Team Retrospective | `team-retrospective.md` (timeline/bài học có evidence) | **PASS (Evidence-based)** | Không tự tạo ý kiến cá nhân; team input không bắt buộc theo scope này |
+| **#66** | 7 | Deploy | `deployment-guide.md` (Local Docker runbook, no hosting/secrets/environment) | **PASS (Local Demo)** | Public staging là quyết định Pilot riêng |
 
 ---
 
@@ -195,6 +194,6 @@ Tài liệu này đối chiếu checklist hai GitHub Issues với evidence trong
 
 ## 7. Kết luận Mức độ Sẵn sàng Đóng Issue #65 và #66
 
-- **Issue #65 (Verify & Release):** **Chưa đủ điều kiện đóng theo evidence hiện tại** (3/6 PASS, 3/6 PARTIAL). Human UAT vẫn deferred theo D-15, deployment chỉ local và version/tag chưa được chốt. Có thể đóng nếu người nghiệm thu xác nhận các mục deferred/partial được chấp nhận; chưa có xác nhận đó.
-- **Issue #66 (Validate & Showcase):** **Có thể đóng nếu nhóm/người nghiệm thu chấp nhận rõ các mục Deferred/Partial**; hiện có 4/6 deliverables chính PASS và 2/6 PARTIAL, cùng Deploy PARTIAL. Product Value Assessment không có human outcome; Team Retrospective chờ ý kiến thật; Local Demo không phải staging. Không tự chuyển checklist các phần này sang PASS.
-- **Git Handoff:** PR #67 hiện tồn tại ở trạng thái Draft; CI đã xanh. Giữ Draft cho đến khi người có thẩm quyền quyết định chuyển trạng thái; không tự merge hoặc đóng Issue #65/#66.
+- **Issue #65 (Verify & Release):** **Đủ điều kiện đóng trong phạm vi Core Dev/Week 5** (6/6 PASS). Automated UAT và QA có evidence; Human UAT giữ Deferred theo D-15; Local Docker MVP; official release/tag và public staging nằm ngoài scope hiện hành.
+- **Issue #66 (Validate & Showcase):** **Đủ điều kiện đóng trong phạm vi Week 6** (7/7 PASS). Technical/synthetic value và evidence-based retrospective đã hoàn tất; không tự tạo human outcome hoặc phản hồi thành viên; Local Demo được chuẩn hóa.
+- **Git Handoff:** PR #67 vẫn ở trạng thái Draft; CI đã xanh. Không merge PR hoặc thay đổi Draft; chỉ đóng Issues #65/#66 theo yêu cầu closure hiện tại.

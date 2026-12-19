@@ -67,6 +67,6 @@ Kiểm tra toàn diện sản phẩm Core Dev (US-01 đến US-11) trên dữ li
 
 ## 4. Final QA Assessment
 
-- **Kết luận QA Kỹ thuật:** **Đạt (Verified)** trên toàn bộ 4 tầng kiểm thử tự động (`120` Unit, `86` Integration/API, `60` E2E, `lint`, `typecheck`, `build`) với dữ liệu giả trên môi trường Docker cục bộ ngày `2026-12-18`.
+- **Kết luận QA Kỹ thuật:** **Đạt (Verified)** trên toàn bộ 4 tầng kiểm thử tự động (`120` Unit, `86` Integration/API, `60` E2E, `lint`, `typecheck`, `build`) với dữ liệu giả trên môi trường Docker cục bộ. Kết quả hỗ trợ closure của Issue #65/#66 trong phạm vi Core Dev.
 - **Giới hạn bằng chứng:** Local full rerun trên `a8b196c`; `cancel.test.ts` trace rerun và CI push/PR trên `e6a8c96` xác nhận regression fix, build/test và workflow action update.
 - **Hạng mục chưa thực hiện:** Human UAT — **Not Performed / Deferred theo D-15**; không phải đề nghị thực hiện hiện tại. `OQ-01…10` vẫn mở theo phạm vi decision log; không triển khai pilot dữ liệu thật nếu chưa có phê duyệt phù hợp.

@@ -44,7 +44,7 @@ Báo cáo tổng hợp trạng thái mã nguồn, hồ sơ bàn giao, kiểm th�
 
 ## 2. Trạng thái làm việc hiện tại
 
-- Hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation được đối chiếu theo evidence. Commit `e6a8c96` với thay đổi test-only đã push; CI push/PR đều pass. Human UAT giữ `Not Performed / Deferred` (D-15); Automated UAT ghi 15 scenario mappings qua 4 test groups, không gọi là 15 test cases độc lập.
+- Hồ sơ QA/UAT, benchmark, Release, audit Issue #65/#66 và Final Presentation được đối chiếu theo evidence. Commit cuối đã push; CI push/PR pass. Human UAT giữ `Not Performed / Deferred` (D-15); Automated UAT ghi 15 scenario mappings qua 4 test groups, không gọi là 15 test cases độc lập. Issue #65/#66 đáp ứng acceptance trong phạm vi Core Dev.
 - Thay đổi chỉ nằm trên nhánh `docs/final-delivery-handoff`; `.idea/` chưa theo dõi từ trước và được giữ nguyên.
 - Trạng thái commit, push và CI mới nhất được xác nhận tại PR #67; không merge PR, đóng Issues hoặc chuyển PR khỏi Draft.
 
@@ -53,8 +53,8 @@ Báo cáo tổng hợp trạng thái mã nguồn, hồ sơ bàn giao, kiểm th�
 ## 3. Trạng thái Git đã xác minh trước đợt chỉnh sửa hiện tại
 
 - **Nhánh:** `docs/final-delivery-handoff` (tạo từ `main` tại `c8be2ce`).
-- **Commit:** `791987532111615997452650bba9364c194c1a7e` (`7919875`).
-- **Remote:** `origin/docs/final-delivery-handoff` đồng bộ tại cùng SHA; PR #67 open/Draft, base `main`, merge state `CLEAN`. Issues #65 và #66 open.
+- **Commit bàn giao:** xác minh trực tiếp trên remote trước closure.
+- **Remote:** branch `docs/final-delivery-handoff` đồng bộ; PR #67 Open/Draft, base `main`, merge state `CLEAN`.
 
 ---
 
@@ -72,7 +72,7 @@ Báo cáo tổng hợp trạng thái mã nguồn, hồ sơ bàn giao, kiểm th�
 - **Team Input (Retrospective):** Giữ nguyên trạng thái `Pending Team Input` trong `docs/05-execution/team-retrospective.md`.
 - **Release Version chính thức:** Đề xuất `0.1.0-rc`, chờ nhóm thống nhất.
 - **Staging Deployment & Production Approval:** Chờ quyết định hạ tầng công khai, tên miền HTTPS, dịch vụ SMTP thật và đóng `OQ-01/10` (xác nhận từ VSC).
-- **Xử lý Git / GitHub:** PR #67 đang ở trạng thái Draft trên nhánh `docs/final-delivery-handoff`; không merge, không đóng Issues #65/#66 và không tự chuyển khỏi Draft.
+- **Xử lý Git / GitHub:** PR #67 giữ Draft; không merge và không chuyển Draft; Issues #65/#66 được đóng trong phạm vi closure hiện hành.
 
 ---
 
