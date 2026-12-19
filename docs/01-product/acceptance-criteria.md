@@ -3,7 +3,7 @@ title: Force — Stories, acceptance criteria và business rules
 status: active
 approval: pending
 namespace: force-core-2026-11-27
-updated: 2026-12-11
+updated: 2026-12-18
 tags: [force, requirements]
 ---
 
@@ -164,11 +164,11 @@ Là BTC được cấp quyền hoàn tác, tôi muốn nêu lý do khi sửa che
 - **AC-09.2:** Cho trước lý do trống sau trim hoặc dài hơn 300 ký tự, khi gửi, thì giữ dialog, focus lỗi gắn trường, không đổi trạng thái; Escape giữ nguyên và trả focus.
 - **AC-09.3:** Cho trước không có quyền, hồ sơ không checked hoặc phiên bản đã thay đổi, khi gửi trực tiếp/lặp, thì từ chối chuyển trạng thái; lỗi ghi audit rollback thay đổi hồ sơ. Nội dung lý do không xuất thành công thức/script khi hiển thị.
 
-**Bằng chứng core dev US-09 — triển khai 11/12/2026 trên nhánh `feat/us-09-undo-dev`; chưa chạy integration/E2E hoặc review chéo:**
+**Bằng chứng core dev US-09 — hợp nhất `main` tại PR `#62` (`3b0ca7b`, migration `007_undo_check_in.sql`), dữ liệu hư cấu; chưa nghiệm thu client:**
 
-- Unit: parser lý do 1–300 Unicode code point, fingerprint replay và use case quyền đã có ca kiểm tra; suite unit 103 ca qua.
-- API/DB: migration `007_undo_check_in.sql` mở action/command, thêm reason và version audit, receipt BTC-scope; route, transaction `FOR UPDATE`, replay và audit nguyên tử đã triển khai; `npm run db:test:setup` và `npm run test:integration` không kết nối được PostgreSQL `_test` tại `127.0.0.1:55433` (`ECONNREFUSED`).
-- UI: S06 có dialog native, lý do bắt buộc, Escape trả focus, pending/replay và thông báo không báo thành công khi chưa có phản hồi; chưa chạy Chromium/E2E hoặc kiểm bằng mắt.
+- Unit: parser lý do 1–300 Unicode code point (gồm emoji ngoài BMP), fingerprint replay và use case quyền đã kiểm tại [unit BTC](../../tests/unit/btc-access.test.ts).
+- API/DB: migration `007_undo_check_in.sql` mở action/command, thêm `reason` và `registration_version`, receipt BTC-scope; integration test tại [PostgreSQL/API check-in & undo](../../tests/integration/btc-check-in.test.ts) (dòng 582+).
+- UI/E2E: S06 có dialog native, lý do bắt buộc, Escape trả focus, pending/replay và E2E trong [E2E check-in & undo](../../tests/e2e/btc-check-in.spec.ts) (dòng 382+). *Lưu ý kiểm toán 18/12:* PR `#62` gây hồi quy ở nhánh `checked` của `BtcEvent.tsx` (`AC-08.2`) và câu so `row_to_json(audit_entries)` ở `btc-check-in.test.ts:550`; đã vá trên nhánh `docs/syllabus-alignment-ba-qa`, chờ chạy lại full suite trên Docker `_test`.
 
 ## E-03 — Tổng hợp và báo cáo
 
@@ -182,6 +182,12 @@ Là BTC, tôi muốn xem các số đếm có định nghĩa rõ để biết b�
 - **AC-10.2:** Cho trước registered=2, checked=1, cancelled=1, khi xem, thì tổng 4, còn hiệu lực 3, tỷ lệ 33%; trường hợp mẫu số 0 hiển thị 0% và nhãn mẫu số 0. Đây là fixture kiểm tra, không phải số liệu khảo sát.
 - **AC-10.3:** Cho trước không có quyền hoặc lỗi làm mới, khi mở/tải lại, thì không rò số liệu và không trình bày số cũ như dữ liệu vừa cập nhật. Nhãn tỷ lệ không gọi no-show, không tự cấp điểm/chứng nhận.
 
+**Bằng chứng core dev US-10 — hợp nhất `main` tại PR `#63` (`908a6bd`), dữ liệu hư cấu; chưa nghiệm thu client:**
+
+- [Unit summary](../../tests/unit/summary.test.ts) (8 ca): kiểm `BR-12` (`2/1/1 → 4/3/33%`), mẫu số `0` khi rỗng hoặc toàn bộ đã hủy (`"Không có đăng ký còn hiệu lực"`), làm tròn nguyên (`67%`, `17%`, `100%`) và từ chối số đếm âm/thập phân.
+- [Integration summary](../../tests/integration/btc-summary.test.ts) (3 ca): kiểm đọc nhất quán từ một snapshot DB, mẫu số `0`, `401` và `403` khi thiếu quyền `report`.
+- [E2E summary](../../tests/e2e/btc-summary.spec.ts) *(mới bổ sung trên nhánh `docs/syllabus-alignment-ba-qa`, chờ chạy trên Docker `_test`)*: kiểm 5 `StatCard`, `ReportTable`, nhãn mẫu số `0`, lỗi `503` ẩn số liệu cũ, thiếu quyền `report` và reflow `360px`/`640px`.
+
 ### US-11 — Lấy đúng tệp báo cáo đã xem trước
 
 Là BTC có quyền xuất, tôi muốn xem trước và tải CSV cùng phạm vi để bàn giao dữ liệu mình đã đối chiếu.
@@ -191,6 +197,13 @@ Là BTC có quyền xuất, tôi muốn xem trước và tải CSV cùng phạm 
 - **AC-11.1:** Cho trước snapshot/phạm vi preview đã chọn, khi tải, thì tệp UTF-8 có bốn cột core và toàn bộ hồ sơ sự kiện gồm đã hủy, cùng thứ tự/nội dung với preview. Dữ liệu đổi sau preview cần tải lại preview hoặc tải đúng snapshot cũ; không âm thầm trộn hai lần đọc.
 - **AC-11.2:** Cho trước giá trị có dấu nháy/phẩy/xuống dòng hoặc bắt đầu bằng ký tự công thức sau khoảng trắng, khi xuất, thì được quote/escape và vô hiệu thực thi công thức; preview dùng cùng bộ serialize, token riêng không có trong tệp.
 - **AC-11.3:** Cho trước danh sách rỗng, khi tải, thì tệp chỉ có tiêu đề và UI nêu 0 bản ghi; lỗi tạo/tải giữ preview và cho thử lại. Chưa có quyền export thì API từ chối dù nút bị gọi trực tiếp; không tự gửi tệp ra ngoài.
+
+**Bằng chứng core dev US-11 — hợp nhất `main` tại PR `#64` (`c8be2ce`), dữ liệu hư cấu; chưa nghiệm thu client:**
+
+- [Unit export](../../tests/unit/export.test.ts) (9 ca): kiểm `neutralizeFormulaCell` (bao gồm khoảng trắng/BOM trước `= + - @ \t \r`), quote/escape RFC 4180, danh sách rỗng chỉ tiêu đề, từ chối trạng thái ngoài 3 giá trị core, kiểm quyền `export` trước đọc store.
+- [Integration export](../../tests/integration/btc-export.test.ts) (3 nhóm ca): kiểm `REPEATABLE READ READ ONLY` `ORDER BY id ASC`, snapshot bất biến khi DB đổi sau preview, log `prepare_export` không chứa PII/secret/token, `401`/`403`/`422`/`429`.
+- [E2E export](../../tests/e2e/btc-export.spec.ts) (2 nhóm ca): kiểm bấm tải 0 request mới và tệp UTF-8 (bỏ BOM) khớp 100% preview, làm mới snapshot, rỗng 0 bản ghi, `503` giữ preview kèm nhãn chưa làm mới, thiếu quyền `export` khóa nút và `360px` không tràn ngang.
+- Bảng tổng hợp toàn bộ 36 AC xem tại [[docs/05-execution/ac-to-test-traceability|AC-to-Test Traceability]].
 
 ## Business rules — nguồn chuẩn BR-01…14
 

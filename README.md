@@ -1,6 +1,6 @@
 # Force / Chuyende3
 
-Kho tri thức và core dev website đăng ký sự kiện CLB sinh viên. Core hiện triển khai US-01…04: thông tin sự kiện → form tên/email → giữ mã riêng → tra cứu trạng thái qua phiên chủ hồ sơ, dùng dữ liệu hư cấu và chỉ bind loopback. Chưa mở pilot, auth BTC, hủy/check-in hoặc email/QR thật.
+Kho tri thức và core dev website đăng ký sự kiện CLB sinh viên. Core hiện triển khai **US-01…11** (`force-core-2026-11-27`): xem sự kiện → đăng ký/giữ mã riêng → tra cứu/hủy (US-01…05), đăng nhập BTC bằng email + OTP Mailpit, quản lý sự kiện/người dùng, tìm/lọc, check-in một lần, hoàn tác có lý do, tổng hợp số liệu và xem trước/xuất CSV 4 cột (US-06…11), dùng dữ liệu hư cấu và chỉ bind loopback. Chưa mở pilot, chưa nghiệm thu client VSC và chưa gửi email/QR thật.
 
 Bắt đầu tại [docs/00-index.md](docs/00-index.md), rồi chọn việc ở [pha hiện tại](docs/05-execution/current-sprint-or-phase.md). Mở thư mục gốc bằng Obsidian như một vault; không cần plugin cộng đồng. Liên kết trong tài liệu dùng định dạng Obsidian, README này mở được trên GitHub.
 
@@ -8,7 +8,8 @@ Kho đã được tinh gọn ngày 01/12/2026 theo cấu trúc PDF: sản phẩm
 
 - [Phạm vi và non-goals](docs/01-product/overview.md)
 - [11 story,36 AC và14 business rules](docs/01-product/acceptance-criteria.md)
-- [Task checklist](docs/05-execution/tasks-checklist.md) và [quyết định/OQ](docs/05-execution/decision-log.md)
+- [Task checklist](docs/05-execution/tasks-checklist.md), [quyết định/OQ](docs/05-execution/decision-log.md) và [truy vết AC-to-Test](docs/05-execution/ac-to-test-traceability.md)
+- [Kiểm toán Syllabus 6 tuần](docs/05-execution/syllabus-audit-week-1-6.md), [AI Skills Kit BA & QA](docs/04-engineering-rules/ai-skills-kit-ba-qa.md) và [Kịch bản Demo cuối kỳ](docs/05-execution/final-demo-script.md)
 - [Bàn giao cho thành viên/AI tiếp tục](docs/05-execution/team-handoff.md) — nhánh, mốc đã làm, cách resume và xử lý lỗi môi trường
 - [Hướng dẫn khu Ban tổ chức](docs/05-execution/btc-guide.md) — đăng nhập OTP, vai trò, tạo sự kiện, cách gắn US-07…11 vào guard và tab có sẵn
 - [Prototype Campus Friendly](docs/03-ui-ux/prototypes/index.html) — HTML cục bộ có fixture và sai khác DX, không là ứng dụng vận hành

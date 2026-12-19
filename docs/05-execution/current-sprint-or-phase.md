@@ -1,13 +1,13 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-11
+updated: 2026-12-18
 tags: [force, execution]
 ---
 
 # Pha hiện tại
 
-**Core dev US-01…07 đã hợp nhất trên `main` (`1920a27`); US-08 trên nhánh `feat/us-08-check-in-dev`.** Người dùng đã chọn Next.js + TypeScript + PostgreSQL và dữ liệu giả (D-05/06). `main` đã có luồng người tham dự US-01…05 (xem sự kiện→create/replay→giữ mã riêng→S04 đổi cookie 8 giờ→S03 đọc hiện tại/hủy/logout theo D-07/08), khu Ban tổ chức US-06 (D-09…14: đăng nhập email + OTP qua Mailpit, Ban tổ chức/Cộng tác viên theo sự kiện, quản lý người dùng, tạo sự kiện, tab Tổng quan/Người đăng ký/Ban tổ chức) và US-07 (tìm/lọc, mở chi tiết S06 bằng chuột/bàn phím giữ bộ lọc URL). **US-08** (`#52`, ghi nhận tham dự đúng một lần trên S06, migration `006_check_in.sql`, BTC receipt scope, khóa `FOR UPDATE` chống đua check-in/cancel, đối soát `requestKey` và dọn pending khi đổi phiên) đã qua kiểm chứng ngày 11/12/2026: lint/typecheck/build, 101 unit, 75 DB/API integration và 55 E2E đều qua, không skip; chờ review nhóm/merge, chưa nghiệm thu client. Không có sprint/deadline nhóm cam kết hoặc pilot được duyệt. [Hướng dẫn khu BTC](btc-guide.md) cho người làm US-09…11. [Bàn giao/resume](team-handoff.md) hướng dẫn thành viên tiếp quản; manifest/lockfile/Compose và [README](../../README.md) giữ cấu hình/lệnh thực tế.
+**Core dev US-01…11 đã hợp nhất trên `origin/main` (`c8be2ce`) cho môi trường dev dữ liệu hư cấu; nhánh `docs/syllabus-alignment-ba-qa` rà soát kiểm toán theo syllabus 6 tuần (`#65`, `#66`) và vá hồi quy sau tích hợp.** `main` hiện có đầy đủ luồng người tham dự US-01…05 (`#44`, `#57`), không gian Ban tổ chức US-06 (`#59`: email + OTP Mailpit, Ban tổ chức/Cộng tác viên, tạo sự kiện, quản lý người dùng), tìm/lọc và chi tiết S06 US-07 (`#60`), check-in một lần US-08 (`#61`, `006_check_in.sql`), hoàn tác có dấu vết US-09 (`#62`, `007_undo_check_in.sql`), tổng hợp số liệu S07 US-10 (`#63`) và xem trước/xuất CSV bất biến US-11 (`#64`). **Kiểm toán ngày 18/12/2026** phát hiện 2 lỗi hồi quy sẵn có trên `main` (`src/ui/BtcEvent.tsx` mất nút check-in disabled + thông báo không cộng lặp khi `checked`; `tests/integration/btc-check-in.test.ts:550` fail vì 2 cột mới của `007_undo_check_in.sql`) và thiếu E2E riêng cho US-10; nhánh `docs/syllabus-alignment-ba-qa` đã vá các lỗi này, chạy `typecheck`, `120/120` unit test, `check-doc-links.py` và `git diff --check` đạt, **chờ chạy lại full `test:integration` + `test:e2e` trên máy có Docker PostgreSQL `_test`**. Chưa có client approval từ VSC, `OQ-01…10` còn mở và chưa mở pilot dữ liệu thật. Xem [kiểm toán 6 tuần](syllabus-audit-week-1-6.md), [truy vết AC-to-test](ac-to-test-traceability.md), [AI Skills Kit BA & QA](../04-engineering-rules/ai-skills-kit-ba-qa.md), [Release Notes & Defect Log (nháp)](release-notes-draft.md), [Usage Guide (nháp)](product-usage-guide-draft.md), [Value Assessment (nháp)](product-value-assessment-draft.md), [Demo cuối kỳ](final-demo-script.md), [Hướng dẫn khu BTC](btc-guide.md) và [Bàn giao/resume](team-handoff.md).
 
 ## Ba mức công việc
 
