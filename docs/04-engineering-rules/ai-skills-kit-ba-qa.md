@@ -8,7 +8,7 @@ tags: [force, skills, ba, qa, bmad]
 
 # Bộ AI Skills Kit cho BA & QA (Dự án Force)
 
-Tài liệu chuẩn hóa bộ kỹ năng AI cho **Business Analyst (BA)** và **Quality Assurance (QA)** theo mục tiêu tuần 6 của syllabus (đồng thời ghi rõ **gap & phân công cho PO và Developer** để hoàn tất chuẩn 4 vai trò), **bám sát 100% hệ skill có sẵn trong `.agents/skills/`** (BMAD 6.12.4 + `superpowers-review` nội bộ, không cài thêm skill ngoài) và tuân thủ [AGENTS.md](../../AGENTS.md) cùng [coding-and-testing-rules.md](coding-and-testing-rules.md).
+Tài liệu chuẩn hóa bộ kỹ năng AI cho **Business Analyst (BA)** và **Quality Assurance (QA)** theo mục tiêu tuần 6 của syllabus (ghép cặp với [ai-skills-kit-po-dev.md](ai-skills-kit-po-dev.md) cho **PO & Developer** để phủ đủ **4/4 vai trò**), **bám sát 100% hệ skill có sẵn trong `.agents/skills/`** (BMAD 6.12.4 + `superpowers-review` nội bộ, không cài thêm skill ngoài) và tuân thủ [AGENTS.md](../../AGENTS.md) cùng [coding-and-testing-rules.md](coding-and-testing-rules.md).
 
 ---
 
@@ -99,14 +99,14 @@ Khi kiểm thử hoặc sinh ca test với `bmad-qa-generate-e2e-tests` và `bma
 
 ---
 
-## 4. Khoảng trống (Gap) & Phân công cho 2 vai trò PO & Developer (chuẩn 4 vai trò Syllabus)
+## 4. Tham chiếu chéo sang bộ PO & Developer (đủ 4/4 vai trò Syllabus)
 
-Theo [VKU Agile Project Management syllabus](../../VKU%20Agile%20Project%20Management%20syllabus.md) (trang 01 & mục 33 tuần 6), mỗi nhóm cần xây dựng **AI Skills Kit tái sử dụng cho đủ 4 vai trò: PO, BA, Developer và QA**. Tài liệu này mới hoàn thiện **BA & QA (2/4 vai trò)**; bảng dưới đây ghi rõ khoảng trống và đề xuất phân công cho **PO & Developer** (chưa gán là đã hoàn thành, chưa thay thế xác nhận nhận việc thật).
+Theo [VKU Agile Project Management syllabus](../../VKU%20Agile%20Project%20Management%20syllabus.md) (trang 01 & mục 33 tuần 6), mỗi nhóm cần xây dựng **AI Skills Kit tái sử dụng cho đủ 4 vai trò: PO, BA, Developer và QA**. Hai vai trò còn lại đã được chuẩn hóa tại [ai-skills-kit-po-dev.md](ai-skills-kit-po-dev.md):
 
-| Vai trò | Trạng thái hiện tại | Skill nền tảng sẵn có trong `.agents/skills/` (chỉ để tham khảo khi biên soạn) | Đầu ra cần bổ sung để đóng mục 33 | Phân công đề xuất & Ranh giới |
-| --- | --- | --- | --- | --- |
-| **Product Owner (PO)** | **Gap (Chưa có Kit chính thức)** | `bmad-agent-pm` (John), `bmad-forge-idea`, `bmad-prfaq`, `bmad-sprint-planning`, `bmad-correct-course` | Tạo tài liệu `ai-skills-kit-po-dev.md` (hoặc mục riêng cho PO): quy trình ưu tiên backlog theo giá trị/rủi ro, mẫu quyết định phạm vi/cổng mở pilot (`OQ-01…10`), mẫu nghiệm thu UAT với client và cách phân tách Output vs Outcome (không tự cam kết KPI khi thiếu baseline). | Owner `#66` / vai trò PO phụ trách biên soạn và review chéo với BA. *Lưu ý: hồ sơ tuần 2 ghi TV01 đề xuất đề tài nhưng không tự xác lập quyền phê duyệt VSC.* |
-| **Developer** | **Gap (Chưa có Kit chính thức)** | `bmad-agent-architect` (Winston), `bmad-agent-dev` (Amelia), `bmad-architecture`, `bmad-build`, `bmad-walkthrough`, `ui-ux-pro-max` | Bổ sung playbook AI cho Developer: triển khai lát cắt theo [module-boundaries.md](../02-architecture/module-boundaries.md), chuẩn Next.js 16 (`AGENTS.md`), migration SQL idempotent + quyền cột tối thiểu cho `force_app`, guard `authorizeBtcRequest`, xử lý `requestKey` / `FOR UPDATE`, kiểm tra `DX-01…08` trước kế thừa HTML và lệnh test đúng (`npm run test:integration`, `npm run build` trước `npm run test:e2e`). | Owner `#66` / vai trò Tech Lead hoặc Developer phụ trách biên soạn từ thực tiễn PR `#44`, `#57`–`#64` và `1543f59`; review chéo với QA trước khi hợp nhất bộ 4 vai trò. |
+| Vai trò | Trạng thái hiện tại | Tài liệu sở hữu | Skill nền tảng thật được sử dụng |
+| --- | --- | --- | --- |
+| **Product Owner (PO)** | **Đã hoàn thiện** | [ai-skills-kit-po-dev.md](ai-skills-kit-po-dev.md) (mục 1–2) | `bmad-agent-pm` (John), `bmad-forge-idea`, `bmad-prfaq`, `bmad-product-brief`, `bmad-prd`, `bmad-sprint-planning`, `bmad-correct-course`, `bmad-retrospective` *(không có `bmad-agent-po` trong bản cài)* |
+| **Developer** | **Đã hoàn thiện** | [ai-skills-kit-po-dev.md](ai-skills-kit-po-dev.md) (mục 1, 3) | `bmad-agent-architect` (Winston), `bmad-agent-dev` (Amelia), `bmad-architecture`, `bmad-build`, `bmad-walkthrough`, `bmad-code-review`, `ui-ux-pro-max` *(adapter tại `tools/skills/ui-ux-pro-max/`)* |
 
 > [!NOTE]
-> Khi bổ sung xong phần **PO** và **Developer**, cập nhật trạng thái mục **33** trong [syllabus-audit-week-1-6.md](../05-execution/syllabus-audit-week-1-6.md) từ **Đạt một phần** lên **Đạt**, và không sao chép trực tiếp nội dung generated của `.agents/skills/` vào `docs/`.
+> Bộ tài liệu hiện phủ đủ **4/4 vai trò (PO, BA, Developer, QA)**; mục **33** trong [syllabus-audit-week-1-6.md](../05-execution/syllabus-audit-week-1-6.md) đã được cập nhật sang **Đạt**. Không sao chép trực tiếp nội dung generated của `.agents/skills/` vào `docs/`.

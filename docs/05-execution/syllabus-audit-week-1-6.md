@@ -26,12 +26,12 @@ Quy ước trạng thái:
 
 | Tuần | Hạng mục (36 mục) | Tại `main` (`c8be2ce`) | Hiện tại (`docs/syllabus-alignment-ba-qa`) | Bằng chứng hoặc lỗ hổng cụ thể |
 | --- | --- | --- | --- | --- |
-| **Tuần 1** | 1. Opportunity Backlog (ít nhất 3 bài toán ứng viên) | **Lệch** | **Lệch** | Archive `docs/discovery/results/Week-1/TV01.md` đề xuất 1 đề tài VSC; `TV07.md` và `TV10.md` nêu ý tưởng ban đầu, nhưng 7/10 bài TV tuần 1 chỉ là template khung; không có tệp Opportunity Backlog liệt kê ≥ 3 bài toán ứng viên để chọn lọc. |
+| **Tuần 1** | 1. Opportunity Backlog (ít nhất 3 bài toán ứng viên) | **Lệch** | **Đạt một phần** | Đã lập [opportunity-backlog.md](../01-product/opportunity-backlog.md) tổng hợp trung thực **6 bài toán/hướng ứng viên** thực sự xuất hiện trong archive Tuần 1 (`TV01`, `TV03`, `TV07`, `TV10`) kèm kiểm kê đủ 10 tệp và lý do chọn/hoãn/loại theo `D-01`. *Giới hạn:* 6/10 tệp Tuần 1 là template khung (`Todo`) và 4 tệp có nội dung đều hướng tới cùng client tiềm năng VSC (chưa có ≥ 3 đề tài/client độc lập). |
 | **Tuần 1** | 2. Problem Statement | **Đạt** (nháp nội bộ) | **Đạt** (nháp nội bộ) | Archive `docs/discovery/results/Week-2/TV07.md` (263 dòng) và `_bmad-output/.../05-problem-statement.md`, tổng hợp thành `P-01…P-04` trong [overview.md](../01-product/overview.md) và [evidence-and-traceability.md](../01-product/evidence-and-traceability.md). |
 | **Tuần 1** | 3. Target User / Persona | **Đạt** (chưa xác minh VSC) | **Đạt** (chưa xác minh VSC) | Archive `docs/discovery/results/Week-2/TV06.md` và `04-user-persona.md` → Persona A (Minh, BTC) và Persona B (Lan, sinh viên) tại [overview.md](../01-product/overview.md) & [user-flows-and-screens.md](../01-product/user-flows-and-screens.md). |
 | **Tuần 1** | 4. Evidence of problem validation | **Lệch** | **Lệch** | Có khảo sát BTC (`TV04.md`, n=8/10) và SV (`TV05.md`, n=6/7), nhưng `evidence_status: imported-unverified`: chưa chứng minh người trả lời thuộc VSC, thiếu bảng đáp án thô từng người trong repo, Q7 là câu hỏi giả định bị diễn giải lệch thành no-show ở tài liệu cũ. |
 | **Tuần 1** | 5. Business Goal & Expected Outcome | **Lệch** | **Lệch** | [overview.md](../01-product/overview.md) có giả thuyết giá trị và cách đo, nhưng chưa có baseline thực tế để cam kết KPI (`>60%`, `3/5 giây` trong tài liệu tuần 1–2 là suy đoán chưa chứng minh). |
-| **Tuần 1** | 6. Initial Product Opportunity Canvas | **Lệch** | **Lệch** | Archive `docs/discovery/results/Week-2/TV08.md` có phân tích nhưng ô Canvas/frame còn trống (đã ghi chú tại [evidence-and-traceability.md](../01-product/evidence-and-traceability.md)); bản Miro nằm ngoài repo. |
+| **Tuần 1** | 6. Initial Product Opportunity Canvas | **Lệch** | **Đạt một phần** | Đã tổng hợp bảng **Product Opportunity Canvas** chuẩn ngay tại [evidence-and-traceability.md](../01-product/evidence-and-traceability.md) (rút từ `W2-TV08.md` trong archive và [overview.md](../01-product/overview.md)/PRD, giữ nguyên giới hạn chứng cứ). *Còn trống:* frame/ảnh Canvas trên Miro (ngoài repo), số liệu baseline KPI, kế hoạch pilot thực tế và biên bản review chéo `TV07`. |
 | **Tuần 2** | 7. Product Vision | **Đạt** | **Đạt** | Có tầm nhìn và mục tiêu sản phẩm tại [overview.md](../01-product/overview.md) và PRD lưu trong archive (`prd.md`). |
 | **Tuần 2** | 8. Value Proposition | **Đạt** (giả thuyết) | **Đạt** (giả thuyết) | Có giả thuyết giá trị và bảng so sánh đối chứng trong [overview.md](../01-product/overview.md) (chưa có xác nhận client). |
 | **Tuần 2** | 9. PRD | **Đạt** | **Đạt** | PRD hợp nhất từ `_bmad-output/planning-artifacts/prds/prd-Chuyende3-2026-11-27/prd.md` vào [overview.md](../01-product/overview.md) và [acceptance-criteria.md](../01-product/acceptance-criteria.md) (`approval: pending`). |
@@ -58,7 +58,7 @@ Quy ước trạng thái:
 | **Tuần 5** (`#65`) | 30. Product Usage Guide | **Thiếu** | **Đạt** (bản nháp khớp UI) | Đã bổ sung hướng dẫn theo luồng người tham dự & BTC tại [product-usage-guide-draft.md](product-usage-guide-draft.md), khớp đúng 4 tab UI hiện hành (`Tổng quan`, `Người đăng ký`, `Ban tổ chức`, `Báo cáo`; không còn `Check-in · Sắp có`). |
 | **Tuần 6** (`#66`) | 31. Final Working Product | **Lệch** | **Đạt** (Core Dev dữ liệu giả) | **Lịch sử `main` (`c8be2ce`):** còn 2 lỗi hồi quy suite trên `main`. **Hiện tại (`1543f59` + rebuild `.next`):** đủ 11/11 US, xác minh `typecheck` pass, `120/120` unit, `86/86` integration, `62/62` E2E trên `force_test:55433`. Vẫn chỉ là core dev dữ liệu giả, chưa pilot dữ liệu thật. |
 | **Tuần 6** (`#66`) | 32. Complete SDLC Artifact Repository | **Lệch nhẹ** | **Đạt** (nháp Tuần 5–6 đủ trong repo) | Có đầy đủ `docs/` + `docs/_archive/` (SHA-256) + `_bmad-output/` + trọn bộ artifact nháp Tuần 5–6 trên nhánh `docs/syllabus-alignment-ba-qa` *(các output ngoài repo như UAT, deploy, slide vẫn giữ nguyên trạng thái ở mục 3)*. |
-| **Tuần 6** (`#66`) | 33. AI Skills Kit | **Thiếu** | **Đạt một phần** (BA & QA xong; PO & Dev còn gap) | Repo có `.agents/skills/` nhưng bị `.gitignore`. Tài liệu [ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md) đã chuẩn hóa đầy đủ **BA & QA** và bổ sung **bảng gap/phân công cho 2 vai trò PO & Developer**; cần ghép tài liệu PO & Dev để hoàn tất chuẩn 4/4 vai trò của syllabus. |
+| **Tuần 6** (`#66`) | 33. AI Skills Kit | **Thiếu** | **Đạt** (đủ 4/4 vai trò: PO, BA, Dev, QA) | Repo có `.agents/skills/` nhưng bị `.gitignore`. Đã hoàn thiện cả 2 tài liệu bổ trợ: [ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md) (**BA & QA**) và [ai-skills-kit-po-dev.md](../04-engineering-rules/ai-skills-kit-po-dev.md) (**PO & Developer**), bám sát skill thật BMAD 6.12.4 + `superpowers-review` và cấu trúc repo thực tế (`docs/`, `app/`, `src/`, `db/migrations/`, `tests/`, `_bmad-output/`). *(Không bịa `bmad-agent-po`; ghi chú `ui-ux-pro-max` qua adapter `tools/skills/ui-ux-pro-max/`.)* |
 | **Tuần 6** (`#66`) | 34. Product Value Assessment | **Thiếu** | **Đạt** (bản nháp trung thực) | Đã bổ sung báo cáo đối chiếu giá trị Output vs Outcome tại [product-value-assessment-draft.md](product-value-assessment-draft.md), không bịa KPI/UAT/pilot. |
 | **Tuần 6** (`#66`) | 35. Final Presentation | **Thiếu nguồn ngoài repo** | **Thiếu nguồn ngoài repo** | Chưa có slide thuyết trình / video demo trong repo. *(Đã có kịch bản demo cuối kỳ tại [final-demo-script.md](final-demo-script.md); slide/deck & video là output ngoài repo)*. |
 | **Tuần 6** (`#66`) | 36. Team Retrospective | **Thiếu** | **Đạt** (bản nháp) | Đã bổ sung retrospective tổng kết nhóm sau chuỗi epic `E-01…E-03` tại [epic-1-3-retrospective.md](../../_bmad-output/implementation-artifacts/epic-1-3-retrospective.md). |
@@ -70,10 +70,10 @@ Quy ước trạng thái:
 ### Tuần 1 — Discover & Validate
 - **Đã làm được:**
   - Khởi tạo kho tri thức Obsidian + GitHub Issues/Board (`64474d9`, `e4f5963`, `391948f`).
-  - TV01 lập báo cáo tìm hiểu client sơ bộ từ nguồn công khai VKU/VSC (`7e5c56f`, `docs/discovery/results/Week-1/TV01.md` trong archive); TV07 và TV10 có đề xuất ban đầu.
+  - TV01 lập báo cáo tìm hiểu client sơ bộ từ nguồn công khai VKU/VSC (`7e5c56f`, `docs/discovery/results/Week-1/TV01.md` trong archive); `TV03` (bản sơ bộ 10/11), `TV07` và `TV10` có đề xuất ban đầu; đã tổng hợp lại thành [opportunity-backlog.md](../01-product/opportunity-backlog.md) và bảng Canvas tại [evidence-and-traceability.md](../01-product/evidence-and-traceability.md).
 - **Điểm còn lệch:**
-  - 7/10 báo cáo thành viên tuần 1 trong archive (`TV02`, `TV03`, `TV04`, `TV05`, `TV06`, `TV08`, `TV09`) chỉ dừng ở khung template (~38–56 dòng).
-  - Thiếu Opportunity Backlog ≥ 3 bài toán ứng viên độc lập; VSC chỉ là **client tiềm năng** từ tài liệu công khai 2023, chưa có tiếp xúc/xác nhận trực tiếp.
+  - 6/10 báo cáo thành viên tuần 1 trong archive (`TV02`, `TV04`, `TV05`, `TV06`, `TV08`, `TV09`) chỉ dừng ở khung template (`Todo`, 38 dòng).
+  - Các bài có nội dung đều hướng tới cùng client tiềm năng **VSC** (chưa có ≥ 3 đề tài/client độc lập); VSC mới là client tiềm năng từ tài liệu công khai 2023, chưa có tiếp xúc/xác nhận trực tiếp; frame Miro của Canvas vẫn nằm ngoài repo.
 
 ### Tuần 2 — Define & Design
 - **Đã làm được:**
@@ -121,9 +121,8 @@ Quy ước trạng thái:
 ### Tuần 6 — Validate & Showcase (`#66`)
 - **Đã làm được:**
   - Kho tài liệu và mã nguồn lưu vết chặt chẽ (`docs/`, `_archive/` có SHA-256, `_bmad-output/`), kèm các bản nháp Tuần 6: [product-value-assessment-draft.md](product-value-assessment-draft.md), [final-demo-script.md](final-demo-script.md), [epic-1-3-retrospective.md](../../_bmad-output/implementation-artifacts/epic-1-3-retrospective.md).
-  - Đã chuẩn hóa AI Skills Kit cho **BA & QA** kèm mục **gap/phân công cho PO & Developer** tại [ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md).
+  - Đã chuẩn hóa trọn bộ AI Skills Kit cho đủ **4/4 vai trò (PO, BA, Developer, QA)** tại [ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md) và [ai-skills-kit-po-dev.md](../04-engineering-rules/ai-skills-kit-po-dev.md).
 - **Điểm còn thiếu trước khi đóng `#66`:**
-  - Hoàn thiện tài liệu AI Skills Kit cho **PO & Developer** (để đủ 4/4 vai trò theo syllabus).
   - Slide thuyết trình & video demo dự phòng (`Final Presentation` — output ngoài repo).
 
 ---
@@ -141,8 +140,8 @@ Các hạng mục dưới đây **không thể tự tạo hoặc tự xác nhậ
    - Tổ chức buổi chạy thử có ghi chép (ai thử, tác vụ nào, kết quả thực tế, phản hồi) với đại diện CLB / sinh viên thử nghiệm hoặc giảng viên hướng dẫn; không gọi dữ liệu seed `npm run db:demo` là pilot thật.
 4. **Final Presentation (Slide deck & Video dự phòng):**
    - Biên soạn slide báo cáo cuối kỳ (nối từ [final-demo-script.md](final-demo-script.md) và [product-value-assessment-draft.md](product-value-assessment-draft.md)) và quay 1 video backup phòng sự cố mạng/Docker khi trình bày.
-5. **AI Skills Kit cho PO & Developer (đủ 4 vai trò syllabus):**
-   - Tài liệu [ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md) đã phủ đầy đủ phần **BA & QA** và lập bảng **gap & phân công** cho **PO & Developer**; cần ghép tài liệu PO & Dev để hoàn tất chuẩn 4 vai trò của môn học.
+5. **AI Skills Kit đủ 4/4 vai trò *(đã hoàn thiện trong repo)*:**
+   - Bộ [ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md) và [ai-skills-kit-po-dev.md](../04-engineering-rules/ai-skills-kit-po-dev.md) đã phủ đủ **PO, BA, Developer, QA**; phần cần bổ sung còn lại ở `#66` chỉ còn là review/merge PR và **Final Presentation** ngoài repo.
 6. **Quyết định đóng/mở OQ và rà soát thay đổi cục bộ chưa commit:**
    - Rà soát phần sửa dở của `_bmad-output/implementation-artifacts/spec-us-07-tim-loc-dang-ky-core-dev.md` trên máy thành viên (đã để nguyên chưa commit để tránh làm mất dữ liệu cục bộ hoặc sửa `<frozen-after-approval>`).
    - *(Tùy chọn)* Cập nhật `docs/05-execution/btc-guide.md` nếu muốn bỏ hướng dẫn nhánh cũ `feat/us-06-btc-access-dev` và câu `"Tab Báo cáo đang ghi Sắp có"`.
