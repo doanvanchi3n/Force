@@ -2,14 +2,14 @@
 title: Force — Kịch bản Demo cuối kỳ (Final Showcase Script)
 status: draft
 scope: force-core-2026-11-27
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [force, demo, showcase]
 ---
 
 # Kịch bản Demo cuối kỳ — Dự án Force (`#66`)
 
 **Thời lượng đề xuất:** 6–8 phút (live demo trên môi trường Docker Compose + loopback `http://127.0.0.1:3000`, kèm Mailpit `http://127.0.0.1:8025`).  
-**Nguyên tắc trình bày:** Minh bạch phạm vi **core dev dữ liệu hư cấu** (`example.test` / `example.com`), nêu rõ lý do tách biệt với bản pilot thật (`OQ-01…10`), và tập trung chứng minh **6 năng lực** của syllabus (Problem Discovery, Product Thinking, AI-Native Development, Engineering Excellence, Ownership, Agile Project Management).
+**Nguyên tắc trình bày:** Minh bạch phạm vi **core dev dữ liệu hư cấu** (`example.test` / `example.com`), nêu rõ lý do tách biệt với bản pilot thật (`OQ-01…10`, chưa có UAT/KPI/pilot thật), và tập trung chứng minh **6 năng lực** của syllabus (Problem Discovery, Product Thinking, AI-Native Development, Engineering Excellence, Ownership, Agile Project Management).
 
 ---
 
@@ -60,6 +60,7 @@ tags: [force, demo, showcase]
    - Tại `/btc/login`, nhập `btc-demo@example.com` → chuyển sang Tab 2 (Mailpit) lấy mã 6 số → đăng nhập vào `/btc`.
    - Mở nhanh `/btc/users` chỉ ra phân quyền theo sự kiện (`Ban tổ chức` vs `Cộng tác viên`, 5 quyền chi tiết, khóa/mở tài khoản) — chứng minh không phải nút gạt role giả của prototype cũ (`DX-08`).
 2. **Tìm, Lọc & Chi tiết (`US-07`):**
+   - Chỉ ra thanh điều hướng BTC gồm đúng **4 tab** (`Tổng quan`, `Người đăng ký`, `Ban tổ chức`, `Báo cáo`; không còn `Check-in · Sắp có`).
    - Vào sự kiện chính → tab **Người đăng ký** (`S05`), lọc trạng thái **Đã hủy** thấy ngay hồ sơ vừa hủy ở Luồng 1; tìm một hồ sơ **Đã đăng ký** và nhấn mở chi tiết `S06` (bộ lọc trên URL được giữ nguyên; mở chi tiết không tự check-in).
 3. **Check-in đúng 1 lần & Hoàn tác có dấu vết (`US-08`, `US-09`):**
    - Bấm **Xác nhận check-in** → trạng thái thành **Đã tham dự**, nút check-in bị khóa kèm thông báo **không cộng lặp** (`AC-08.2`).
@@ -78,5 +79,5 @@ tags: [force, demo, showcase]
 
 ## 5. Phần kết — Quy trình AI-Native, Kiểm thử & Định hướng tiếp theo (1 phút)
 
-- Nhấn mạnh quy trình SDLC có sự hỗ trợ của hệ skill BMAD + kiểm thử 3 tầng (`Unit`, `PostgreSQL Integration`, `Playwright E2E` gồm cạnh tranh `FOR UPDATE`, lỗi mạng/`503` giữ ngữ cảnh, và responsive `360px`/`640px`).
-- Nêu rõ những việc còn mở nếu đưa vào triển khai thật với VSC (`OQ-01…10`: xác nhận client, email thật, quy trình mất mã, hosting & bảo mật dữ liệu thật).
+- Nhấn mạnh quy trình SDLC có sự hỗ trợ của hệ skill BMAD + kiểm thử 3 tầng đã xác minh trên `force_test` cổng `55433`: `typecheck` pass, **`120/120` unit**, **`86/86` integration** (`npm run test:integration` kèm `--env-file=.env.test`) và **`62/62` Playwright E2E** (sau `npm run build` rebuild `.next`; gồm cạnh tranh `FOR UPDATE`, lỗi mạng/`503` giữ ngữ cảnh, `US-10` summary, và responsive `360px`/`640px`).
+- Nêu rõ những việc còn mở nếu đưa vào triển khai thật với VSC (`OQ-01…10`: xác nhận client, UAT thật, baseline KPI, email thật, quy trình mất mã, hosting & bảo mật dữ liệu thật).
