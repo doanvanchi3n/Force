@@ -1,13 +1,21 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [force, execution]
 ---
 
 # Pha hiện tại
 
-**Core dev US-01…11 đã hợp nhất trên `origin/main` (`c8be2ce`) cho môi trường dev dữ liệu hư cấu; nhánh `docs/syllabus-alignment-ba-qa` rà soát kiểm toán theo syllabus 6 tuần (`#65`, `#66`) và vá hồi quy sau tích hợp.** `main` hiện có đầy đủ luồng người tham dự US-01…05 (`#44`, `#57`), không gian Ban tổ chức US-06 (`#59`: email + OTP Mailpit, Ban tổ chức/Cộng tác viên, tạo sự kiện, quản lý người dùng), tìm/lọc và chi tiết S06 US-07 (`#60`), check-in một lần US-08 (`#61`, `006_check_in.sql`), hoàn tác có dấu vết US-09 (`#62`, `007_undo_check_in.sql`), tổng hợp số liệu S07 US-10 (`#63`) và xem trước/xuất CSV bất biến US-11 (`#64`). **Kiểm toán ngày 18/12/2026** phát hiện 2 lỗi hồi quy sẵn có trên `main` (`src/ui/BtcEvent.tsx` mất nút check-in disabled + thông báo không cộng lặp khi `checked`; `tests/integration/btc-check-in.test.ts:550` fail vì 2 cột mới của `007_undo_check_in.sql`) và thiếu E2E riêng cho US-10; nhánh `docs/syllabus-alignment-ba-qa` đã vá các lỗi này, chạy `typecheck`, `120/120` unit test, `check-doc-links.py` và `git diff --check` đạt, **chờ chạy lại full `test:integration` + `test:e2e` trên máy có Docker PostgreSQL `_test`**. Chưa có client approval từ VSC, `OQ-01…10` còn mở và chưa mở pilot dữ liệu thật. Xem [kiểm toán 6 tuần](syllabus-audit-week-1-6.md), [truy vết AC-to-test](ac-to-test-traceability.md), [AI Skills Kit BA & QA](../04-engineering-rules/ai-skills-kit-ba-qa.md), [Release Notes & Defect Log (nháp)](release-notes-draft.md), [Usage Guide (nháp)](product-usage-guide-draft.md), [Value Assessment (nháp)](product-value-assessment-draft.md), [Demo cuối kỳ](final-demo-script.md), [Hướng dẫn khu BTC](btc-guide.md) và [Bàn giao/resume](team-handoff.md).
+**Core dev US-01…11 đã hoàn tất trên `origin/main` (`c8be2ce`) cho môi trường dev dữ liệu hư cấu; nhánh `docs/syllabus-alignment-ba-qa` (gồm `1543f59`) đã vá hồi quy sau tích hợp, đồng bộ kiểm toán syllabus 6 tuần (`#65`, `#66`) và xác minh pass trọn bộ kiểm thử.** `main` hiện có đầy đủ luồng người tham dự US-01…05 (`#44`, `#57`), không gian Ban tổ chức US-06 (`#59`: email + OTP Mailpit, Ban tổ chức/Cộng tác viên, tạo sự kiện, quản lý người dùng), tìm/lọc và chi tiết S06 US-07 (`#60`), check-in một lần US-08 (`#61`, `006_check_in.sql`), hoàn tác có dấu vết US-09 (`#62`, `007_undo_check_in.sql`), tổng hợp số liệu S07 US-10 (`#63`) và xem trước/xuất CSV bất biến US-11 (`#64`).
+
+**Kết quả kiểm chứng mới nhất trên `docs/syllabus-alignment-ba-qa` (`1543f59` + rebuild `.next`):**
+- `npm run typecheck`: **PASS**.
+- `npm test`: **`120/120` unit tests PASS** (7 file).
+- `npm run test:integration` *(bắt buộc dùng script có `--env-file=.env.test` trên `force_test` cổng `55433`)*: **`86/86` integration tests PASS** (sau fix `btc-check-in.test.ts` cột `007` và fixture `force-other`).
+- `npm run build` rồi `npm run test:e2e` *(bắt buộc rebuild `.next` trước E2E)*: **`62/62` Playwright E2E tests PASS** (gồm bản vá `AC-08.2` trên `src/ui/BtcEvent.tsx` và 2 ca mới `tests/e2e/btc-summary.spec.ts` cho `US-10`).
+
+Chưa có client approval từ VSC, `OQ-01…10` còn mở và chưa mở pilot dữ liệu thật. Xem [kiểm toán 6 tuần](syllabus-audit-week-1-6.md), [truy vết AC-to-test](ac-to-test-traceability.md), [AI Skills Kit BA & QA](../04-engineering-rules/ai-skills-kit-ba-qa.md), [Release Notes & Defect Log (nháp)](release-notes-draft.md), [Usage Guide (nháp)](product-usage-guide-draft.md), [Value Assessment (nháp)](product-value-assessment-draft.md), [Demo cuối kỳ](final-demo-script.md), [Hướng dẫn khu BTC](btc-guide.md) và [Bàn giao/resume](team-handoff.md).
 
 ## Ba mức công việc
 
@@ -27,11 +35,11 @@ tags: [force, execution]
 
 ## Việc cần chốt tiếp
 
-1. US-01…04 đã qua kiểm chứng/review kỹ thuật; nhóm tiếp nhận nhánh dev và quyết định PR/merge theo bằng chứng. Story tiếp theo theo dependency là US-05, còn backlog: chốt scope dev/BR-06/OQ-05 và spec trước triển khai; không bootstrap lại ứng dụng. Vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC.
-2. OQ-03/04/05 vẫn chặn dùng thật; cờ nhận đăng ký và dữ liệu hư cấu của dev không thay quyết định nghiệp vụ. Không dùng ngày 26/11/CAPACITY6 làm cấu hình thật hoặc mở toàn bộ backlog cùng lúc.
-3. US-03/04 đã khóa UX/Data/API dev theo D-08: tự lưu mã, mất mã chưa cấp lại, phiên8 giờ/đăng xuất thu hồi. Trước US-06 hoàn thiện đăng nhập BTC và contract/quyền; không áp vòng đời owner dev cho pilot. [[docs/05-execution/tasks-checklist|Checklist]] giữ task và phạm vi file.
+1. **Core dev `US-01…11` đã hoàn tất trên `origin/main` (`c8be2ce`) và đã xác minh pass trọn bộ kiểm thử trên nhánh `docs/syllabus-alignment-ba-qa` (`1543f59` + rebuild `.next`).** Việc kỹ thuật còn lại là review/merge PR nhánh này vào `main` và cập nhật trạng thái Issue/PR (`#65`, `#66`) trên GitHub Project Board.
+2. **Ranh giới kiểm thử & môi trường:** Khi chạy lại kiểm thử cục bộ trên DB `_test` (cổng `55433`), bắt buộc dùng `npm run test:integration` (đã gắn `--env-file=.env.test`) và chạy `npm run build` trước `npm run test:e2e` để tránh Playwright chạy `.next` cũ.
+3. **Cổng mở pilot / ngoài repo:** `OQ-01…10` vẫn giữ nguyên trạng thái mở; chưa có client approval từ VSC, chưa có UAT thật, baseline KPI, hoặc bản deploy công khai. Cần hoàn thiện thêm AI Skills Kit cho PO & Developer ([mục 4 trong ai-skills-kit-ba-qa.md](../04-engineering-rules/ai-skills-kit-ba-qa.md)) và slide thuyết trình/video demo dự phòng trước buổi báo cáo cuối kỳ.
 
-Owner OQ hiện là đề nghị, chưa lời nhận việc. Hồ sơ10 thành viên ở archive (`docs/team/Members.md`); phân công implementation/lane hiện **chưa có**, không suy từ nhiệm vụ nghiên cứu tuần2. Không tự cập nhật GitHub Board.
+Owner OQ hiện là đề nghị, chưa lời nhận việc. Hồ sơ 10 thành viên ở archive (`docs/team/Members.md`); vai trò TV01 theo hồ sơ cũ không tự xác lập Product Owner hoặc người duyệt nghiệp vụ VSC. Không tự cập nhật GitHub Board.
 
 ## Giao việc cho coding agent
 

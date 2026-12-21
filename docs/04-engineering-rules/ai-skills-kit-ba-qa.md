@@ -2,13 +2,13 @@
 title: Force — AI Skills Kit cho BA & QA
 status: active
 scope: force-core-2026-11-27
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [force, skills, ba, qa, bmad]
 ---
 
 # Bộ AI Skills Kit cho BA & QA (Dự án Force)
 
-Tài liệu chuẩn hóa bộ kỹ năng AI cho **Business Analyst (BA)** và **Quality Assurance (QA)** theo mục tiêu tuần 6 của syllabus, **bám sát 100% hệ skill có sẵn trong `.agents/skills/`** (BMAD 6.12.4 + `superpowers-review` nội bộ, không cài thêm skill ngoài) và tuân thủ [AGENTS.md](../../AGENTS.md) cùng [coding-and-testing-rules.md](coding-and-testing-rules.md).
+Tài liệu chuẩn hóa bộ kỹ năng AI cho **Business Analyst (BA)** và **Quality Assurance (QA)** theo mục tiêu tuần 6 của syllabus (đồng thời ghi rõ **gap & phân công cho PO và Developer** để hoàn tất chuẩn 4 vai trò), **bám sát 100% hệ skill có sẵn trong `.agents/skills/`** (BMAD 6.12.4 + `superpowers-review` nội bộ, không cài thêm skill ngoài) và tuân thủ [AGENTS.md](../../AGENTS.md) cùng [coding-and-testing-rules.md](coding-and-testing-rules.md).
 
 ---
 
@@ -83,8 +83,9 @@ Khi kiểm thử hoặc sinh ca test với `bmad-qa-generate-e2e-tests` và `bma
    - Kiểm tra `document.documentElement.scrollWidth <= window.innerWidth` ở cả `360×780`/`360×800` và `640×720` trên mọi màn hình công khai (`S01`–`S04`) và BTC (`S05`–`S07`).
    - Kiểm tra điều hướng bàn phím (`Tab`, `Enter`, `Escape` đóng dialog trả focus về nút mở), focus `h1` / `ErrorSummary` / notice kết quả, và đối với `S07` trên `360px` phải giữ đủ tiêu đề cột bảng xuất CSV (`Trạng thái`).
 6. **Cô lập môi trường kiểm thử (`coding-and-testing-rules.md`):**
-   - Mọi integration/E2E bắt buộc kiểm tra `TEST_DATABASE=true` và DB kết thúc bằng `_test` (cấm trỏ `force_dev` cổng `55432`).
-   - Các suite DB chạy tuần tự (`fileParallelism: false`, `workers: 1`); suite E2E sau bước login dùng session seed trực tiếp trong `_test` (như `openBtcSession`) để tránh làm tràn cửa sổ giới hạn `btcLimiter` (30 lượt/phút) của suite `btc-access.spec.ts`.
+   - Mọi integration/E2E bắt buộc kiểm tra `TEST_DATABASE=true` và DB kết thúc bằng `_test` (cấm trỏ `force_dev` cổng `55432`). Luôn chạy qua **`npm run test:integration`** (có `--env-file=.env.test`), không gọi trực tiếp `vitest` thiếu env DB `_test` (cổng `55433`).
+   - Các suite DB chạy tuần tự (`fileParallelism: false`, `workers: 1`); suite E2E sau bước login dùng session seed trực tiếp trong `_test` (`login(page, account)` ở `btc-registrations.spec.ts`/`btc-export.spec.ts` hoặc `openBtcSession` ở `btc-summary.spec.ts`) để tránh làm tràn cửa sổ giới hạn `btcLimiter` (30 lượt/phút) của suite `btc-access.spec.ts`.
+   - Sau mọi thay đổi code UI/API, bắt buộc chạy **`npm run build` ngay trước `npm run test:e2e`** để rebuild `.next`.
 
 ### QA-02 · Quy trình Chạy Kiểm chứng trước Merge (`Verification Gate`)
 - **Prompt chuẩn tái sử dụng cho QA Agent (`bmad-code-review` + `bmad-qa-generate-e2e-tests`):**
@@ -95,3 +96,17 @@ Khi kiểm thử hoặc sinh ca test với `bmad-qa-generate-e2e-tests` và `bma
   3. Chạy tuần tự trên DB _test: npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build && npm run test:e2e && python3 scripts/check-doc-links.py && git diff --check.
   4. Báo cáo đúng số ca pass/fail thực tế sau lần sửa cuối; không khẳng định đạt khi chưa chạy lại.
   ```
+
+---
+
+## 4. Khoảng trống (Gap) & Phân công cho 2 vai trò PO & Developer (chuẩn 4 vai trò Syllabus)
+
+Theo [VKU Agile Project Management syllabus](../../VKU%20Agile%20Project%20Management%20syllabus.md) (trang 01 & mục 33 tuần 6), mỗi nhóm cần xây dựng **AI Skills Kit tái sử dụng cho đủ 4 vai trò: PO, BA, Developer và QA**. Tài liệu này mới hoàn thiện **BA & QA (2/4 vai trò)**; bảng dưới đây ghi rõ khoảng trống và đề xuất phân công cho **PO & Developer** (chưa gán là đã hoàn thành, chưa thay thế xác nhận nhận việc thật).
+
+| Vai trò | Trạng thái hiện tại | Skill nền tảng sẵn có trong `.agents/skills/` (chỉ để tham khảo khi biên soạn) | Đầu ra cần bổ sung để đóng mục 33 | Phân công đề xuất & Ranh giới |
+| --- | --- | --- | --- | --- |
+| **Product Owner (PO)** | **Gap (Chưa có Kit chính thức)** | `bmad-agent-pm` (John), `bmad-forge-idea`, `bmad-prfaq`, `bmad-sprint-planning`, `bmad-correct-course` | Tạo tài liệu `ai-skills-kit-po-dev.md` (hoặc mục riêng cho PO): quy trình ưu tiên backlog theo giá trị/rủi ro, mẫu quyết định phạm vi/cổng mở pilot (`OQ-01…10`), mẫu nghiệm thu UAT với client và cách phân tách Output vs Outcome (không tự cam kết KPI khi thiếu baseline). | Owner `#66` / vai trò PO phụ trách biên soạn và review chéo với BA. *Lưu ý: hồ sơ tuần 2 ghi TV01 đề xuất đề tài nhưng không tự xác lập quyền phê duyệt VSC.* |
+| **Developer** | **Gap (Chưa có Kit chính thức)** | `bmad-agent-architect` (Winston), `bmad-agent-dev` (Amelia), `bmad-architecture`, `bmad-build`, `bmad-walkthrough`, `ui-ux-pro-max` | Bổ sung playbook AI cho Developer: triển khai lát cắt theo [module-boundaries.md](../02-architecture/module-boundaries.md), chuẩn Next.js 16 (`AGENTS.md`), migration SQL idempotent + quyền cột tối thiểu cho `force_app`, guard `authorizeBtcRequest`, xử lý `requestKey` / `FOR UPDATE`, kiểm tra `DX-01…08` trước kế thừa HTML và lệnh test đúng (`npm run test:integration`, `npm run build` trước `npm run test:e2e`). | Owner `#66` / vai trò Tech Lead hoặc Developer phụ trách biên soạn từ thực tiễn PR `#44`, `#57`–`#64` và `1543f59`; review chéo với QA trước khi hợp nhất bộ 4 vai trò. |
+
+> [!NOTE]
+> Khi bổ sung xong phần **PO** và **Developer**, cập nhật trạng thái mục **33** trong [syllabus-audit-week-1-6.md](../05-execution/syllabus-audit-week-1-6.md) từ **Đạt một phần** lên **Đạt**, và không sao chép trực tiếp nội dung generated của `.agents/skills/` vào `docs/`.
