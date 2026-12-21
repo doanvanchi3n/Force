@@ -2,7 +2,7 @@
 title: Force — Bản nháp Hướng dẫn sử dụng sản phẩm (Product Usage Guide)
 status: draft
 scope: force-core-2026-11-27
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [force, guide, release]
 ---
 
@@ -43,8 +43,9 @@ Tài liệu hướng dẫn thao tác cho hai nhóm người dùng (**Sinh viên 
 3. Mở hộp thư thử **Mailpit** tại `http://127.0.0.1:8025` để lấy mã OTP **6 chữ số** (có hạn **10 phút**, tối đa **5 lần nhập sai**, chờ **60 giây** giữa 2 lần gửi lại).
 4. Nhập mã OTP để vào bảng điều khiển `/btc`.
 
-### 2.2. Quản trị sự kiện & Phân quyền (`/btc/events/new`, `/btc/users`)
-- **Ban tổ chức (`admin`):** Thấy mọi sự kiện, có nút **+ Tạo sự kiện** (nhập tên, mô tả, giờ bắt đầu/kết thúc theo giờ Việt Nam, địa điểm, trạng thái mở đăng ký) và vào mục **Người dùng** (`/btc/users`) để thêm thành viên theo email, gán vai trò (**Ban tổ chức** / **Cộng tác viên**), phân công từng sự kiện cùng 5 quyền (`Xem danh sách`, `Ghi nhận tham dự`, `Hoàn tác tham dự`, `Xem báo cáo`, `Xuất dữ liệu`), hoặc khóa/mở khóa tài khoản.
+### 2.2. Quản trị sự kiện, Phân quyền & Điều hướng 4 tab hiện hành
+- **Điều hướng sự kiện BTC (`/btc/events/{eventCode}`):** Giao diện hiện hành có đúng **4 tab** (`src/ui/BtcEvent.tsx`): **Tổng quan** (`/btc/events/{eventCode}`), **Người đăng ký** (`/registrations`), **Ban tổ chức** (`/team`) và **Báo cáo** (`/report`). **Không còn tab `Check-in · Sắp có`** — thao tác check-in và hoàn tác nằm trực tiếp trong trang chi tiết của từng người đăng ký (`S06`).
+- **Ban tổ chức (`admin`):** Thấy mọi sự kiện, có nút **+ Tạo sự kiện** (`/btc/events/new`: nhập tên, mô tả, giờ bắt đầu/kết thúc theo giờ Việt Nam, địa điểm, trạng thái mở đăng ký) và vào mục **Người dùng** (`/btc/users`) để thêm thành viên theo email, gán vai trò (**Ban tổ chức** / **Cộng tác viên**), phân công từng sự kiện cùng 5 quyền (`Xem danh sách`, `Ghi nhận tham dự`, `Hoàn tác tham dự`, `Xem báo cáo`, `Xuất dữ liệu`), hoặc khóa/mở khóa tài khoản.
 - **Cộng tác viên (`member`):** Chỉ thấy và thao tác trên đúng các sự kiện và quyền được phân công.
 
 ### 2.3. Tìm kiếm, Check-in & Hoàn tác có dấu vết (`S05` → `S06`)
@@ -54,13 +55,16 @@ Tài liệu hướng dẫn thao tác cho hai nhóm người dùng (**Sinh viên 
 2. Chọn một người (chuột hoặc `Tab`/`Enter`) để mở trang chi tiết `S06`. Bộ lọc trên URL được giữ nguyên khi bấm **← Quay lại danh sách**. Mở chi tiết **không** tự động check-in.
 3. **Ghi nhận tham dự (`US-08`, cần quyền `Ghi nhận tham dự`):**
    - Đối chiếu họ tên, email, mã với người có mặt rồi bấm **Xác nhận check-in**.
-   - Hồ sơ đã **Đã tham dự** hoặc **Đã hủy** sẽ khóa nút check-in để tránh cộng lặp; nếu hai người thao tác cùng lúc hoặc sinh viên vừa hủy, hệ thống báo xung đột (`409`) và đọc lại trạng thái mới nhất.
+   - Hồ sơ đã **Đã tham dự** vẫn hiển thị nút **Xác nhận check-in** ở trạng thái khóa kèm thông báo **“không cộng lặp”** (`AC-08.2`); hồ sơ **Đã hủy** cũng khóa nút check-in. Nếu hai người thao tác cùng lúc hoặc sinh viên vừa hủy, hệ thống báo xung đột (`409`) và đọc lại trạng thái mới nhất.
    - Nếu mạng chập chờn/`503`, bấm **Đối soát lượt check-in** để kiểm tra lại đúng lượt vừa gửi.
 4. **Hoàn tác ghi nhận nhầm (`US-09`, cần quyền `Hoàn tác tham dự`):**
-   - Trên hồ sơ **Đã tham dự**, bấm **Hoàn tác ghi nhận tham dự**, nhập lý do bắt buộc (**1–300 ký tự**) rồi xác nhận. Dấu vết check-in cũ vẫn được giữ nguyên trong bảng audit.
+   - Trên hồ sơ **Đã tham dự**, bấm **Hoàn tác ghi nhận tham dự** (hiển thị tách biệt phía dưới nút check-in đã khóa), nhập lý do bắt buộc (**1–300 ký tự**) rồi xác nhận. Dấu vết check-in cũ vẫn được giữ nguyên trong bảng audit.
 
 ### 2.4. Tổng hợp số liệu & Xuất báo cáo CSV (`S07`)
 1. Mở tab **Báo cáo** (`/btc/events/{eventCode}/report`):
-   - Nếu có quyền **Xem báo cáo**: xem 5 thẻ số liệu (**Tổng đăng ký**, **Còn hiệu lực**, **Đã tham dự**, **Đã hủy**, **Tỷ lệ tham dự**) và bảng đối chiếu. Khi số còn hiệu lực là `0`, tỷ lệ hiển thị `0%` kèm nhãn **“Không có đăng ký còn hiệu lực”**.
+   - Nếu có quyền **Xem báo cáo**: xem 5 thẻ số liệu (**Tổng đăng ký**, **Còn hiệu lực**, **Đã tham dự**, **Đã hủy**, **Tỷ lệ tham dự**) và bảng đối chiếu đọc cùng snapshot. Khi số còn hiệu lực là `0`, tỷ lệ hiển thị `0%` kèm nhãn **“Không có đăng ký còn hiệu lực”**.
    - Nếu có quyền **Xuất dữ liệu**: hệ thống tạo snapshot xem trước gồm toàn bộ hồ sơ sự kiện (kể cả **Đã hủy**) với đúng 4 cột (`Mã đăng ký`, `Họ và tên`, `Email`, `Trạng thái`).
 2. Bấm **Tải tệp CSV** để tải đúng bản xem trước đang hiển thị (không truy vấn lại ngầm); nếu vừa check-in/hủy mới, bấm **Làm mới xem trước** để tạo snapshot mới trước khi tải.
+
+### 2.5. Xem đội ngũ phụ trách (`Ban tổ chức` — `/btc/events/{eventCode}/team`)
+- Hiển thị danh sách thành viên **Ban tổ chức** và **Cộng tác viên** được phân công trên sự kiện hiện tại kèm quyền cụ thể; tài khoản **Ban tổ chức** có lối tắt sang trang **Người dùng** (`/btc/users`) để chỉnh phân quyền.
