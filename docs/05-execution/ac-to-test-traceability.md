@@ -2,19 +2,27 @@
 title: Force — Bảng truy vết AC-to-Test (US-01…11 / AC-01.1…11.3)
 status: active
 scope: force-core-2026-11-27
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [force, qa, traceability, testing]
 ---
 
 # Bảng truy vết AC-to-Test (`force-core-2026-11-27`)
 
-Tài liệu ánh xạ **toàn bộ 11 User Story và 36 Acceptance Criteria** trong [acceptance-criteria.md](../01-product/acceptance-criteria.md) sang bằng chứng kiểm thử ở 3 tầng (`Unit`, `DB/API Integration`, `Playwright E2E`), kèm trạng thái kiểm chứng trên nền `c8be2ce` và các điều chỉnh trên nhánh `docs/syllabus-alignment-ba-qa`.
+Tài liệu ánh xạ **toàn bộ 11 User Story và 36 Acceptance Criteria** trong [acceptance-criteria.md](../01-product/acceptance-criteria.md) sang bằng chứng kiểm thử ở 3 tầng (`Unit`, `DB/API Integration`, `Playwright E2E`), đối chiếu lịch sử `main` (`c8be2ce`) với kết quả xác minh trên nhánh `docs/syllabus-alignment-ba-qa` (`1543f59` + rebuild `.next`).
+
+## Tổng hợp số liệu kiểm thử thực tế (nhánh `docs/syllabus-alignment-ba-qa`)
+
+| Tầng kiểm thử | Lệnh chạy | Kết quả trên `main` (`c8be2ce`) | Kết quả hiện tại (`force_test:55433`) | Phạm vi file |
+| --- | --- | --- | --- | --- |
+| **Typecheck** | `npm run typecheck` | Pass | **Pass** | Toàn bộ `app/`, `src/`, `tests/` |
+| **Unit** | `npm test` | `120/120` pass | **`120/120` pass** | 7 file `tests/unit/*.test.ts` |
+| **DB / API Integration** | `npm run test:integration` *(dùng `--env-file=.env.test`)* | `85/86` (`btc-check-in.test.ts:550` fail) | **`86/86` pass** | 8 file `tests/integration/*.test.ts` |
+| **Playwright E2E** | `npm run build` rồi `npm run test:e2e` | `57/60` (`btc-check-in.spec.ts:123` + `btc-registrations.spec.ts:69` fail) | **`62/62` pass** | 8 file `tests/e2e/*.spec.ts` |
 
 > [!NOTE]
 > Quy ước trạng thái:
-> - **Đã phủ & xanh ở lần chạy gần nhất:** Có ca test tường minh và không ghi nhận hồi quy.
-> - **Đã phủ nhưng hồi quy trên `c8be2ce` (đã vá trên nhánh này):** Cần chạy lại trên DB `_test` để xác nhận pass sau sửa.
-> - **Thiếu tầng E2E trên `c8be2ce` (đã bổ sung trên nhánh này):** Mới có Unit/Integration trên `main`, đã thêm E2E `btc-summary.spec.ts` chờ chạy trên `_test`.
+> - **Đạt:** Có ca test tường minh và **pass** trong bộ `120` unit / `86` integration / `62` E2E trên `force_test` cổng `55433` (sau fix fixture `force-other`, bản vá `1543f59` và rebuild `.next`).
+> - Các cột ghi chú tách rõ lỗi lịch sử từng xảy ra trên `main` (`c8be2ce`) hoặc phần bổ sung mới trên nhánh này (`btc-summary.spec.ts`, fix `AC-08.2`).
 
 ---
 
@@ -49,11 +57,11 @@ Tài liệu ánh xạ **toàn bộ 11 User Story và 36 Acceptance Criteria** tr
 | **AC-06.1** | Đăng nhập BTC, server kiểm phiên và chỉ trả event được phân công | BR-09, BR-14 | `tests/unit/btc-access.test.ts:51-156,167,215-272` | `tests/integration/btc-access.test.ts` (OTP hash/60s/5 lần/10p, D-10/12/14, `force_app`) | `tests/e2e/btc-access.spec.ts:48,58,107,131,182,223` (OTP file outbox, tạo user, tạo event) | Đạt |
 | **AC-06.2** | Chưa đăng nhập / hết phiên / bị khóa → 401, xóa dữ liệu, không replay sau đổi user | BR-09, BR-11 | `tests/unit/btc-access.test.ts:158-166` | `tests/integration/btc-access.test.ts` (khóa user giữa phiên trả 401) | `tests/e2e/btc-access.spec.ts:92` + `btc-check-in.spec.ts:288` (xóa pending khi 401/logout/đổi người) | Đạt |
 | **AC-06.3** | Đổi event B / thiếu quyền → 403 cùng thông điệp; không toolbar auth | BR-09 | `tests/unit/btc-access.test.ts:167-177,251` | `tests/integration/btc-access.test.ts` (event B và event không tồn tại cùng 403) | `tests/e2e/btc-access.spec.ts:83` (chuyển event B/lạ bị chặn 403) | Đạt |
-| **AC-07.1** | Tìm tên/email/mã (`%`/`_`), lọc 3 trạng thái, chỉ event được phép | BR-09, BR-14 | `tests/unit/btc-access.test.ts:274-313` | `tests/integration/btc-registrations.test.ts:105-141` (wildcard escape, event scope, không secret) | `tests/e2e/btc-registrations.spec.ts:75` (tìm Enter, chip lọc) | Đạt *(nhánh này đổi `btc-registrations.spec.ts` dùng `openBtcSession` tránh chạm `btcLimiter` 429)* |
-| **AC-07.2** | Phân biệt `empty` và `no-match`, có nút `Bỏ lọc`, không hàng giả | BR-14 | — | `tests/integration/btc-registrations.test.ts:109-120` (`eventTotal: 0` vs `matched: 0`) | `tests/e2e/btc-registrations.spec.ts:75` (`Chưa có ai đăng ký` vs `Không có người phù hợp` + `Bỏ lọc`) | Đạt |
-| **AC-07.3** | Mở chi tiết chuột/bàn phím giữ URL filter, không auto check-in; lỗi giữ dữ liệu cũ `"chưa làm mới"` | BR-09, BR-11 | `tests/unit/btc-access.test.ts:292-312` | `tests/integration/btc-registrations.test.ts:143-218` (401/403/404/422, không đổi version/audit) | `tests/e2e/btc-registrations.spec.ts:119,181,272` (keyboard, back giữ filter, race gõ nhanh, 503 giữ dữ liệu cũ + retry, 360px/640px) | Đạt |
-| **AC-08.1** | Check-in `registered` → `checked`, ghi actor & `checked_at = occurred_at` | BR-07, BR-10 | `tests/unit/btc-access.test.ts:315-437` | `tests/integration/btc-check-in.test.ts:123+` (transaction, `occurred_at` khớp `checked_at`) | `tests/e2e/btc-check-in.spec.ts:72` (keyboard S05→S06, đồng bộ S03/Overview) | Đạt *(lỗi test migration 006+007 ở dòng 550 đã vá trên nhánh này)* |
-| **AC-08.2** | `checked`/`cancelled`/mã lạ không cộng lặp, không tạo mới; chọn không check-in | BR-07 | `tests/unit/btc-access.test.ts:392-436` | `tests/integration/btc-check-in.test.ts` (409 `STATE_CONFLICT`, 404 `NOT_FOUND`) | `tests/e2e/btc-check-in.spec.ts:101,123,159` | **Hồi quy trên `c8be2ce` (đã vá tại `src/ui/BtcEvent.tsx:682-708`)** |
+| **AC-07.1** | Tìm tên/email/mã (`%`/`_`), lọc 3 trạng thái, chỉ event được phép | BR-09, BR-14 | `tests/unit/btc-access.test.ts:274-313` | `tests/integration/btc-registrations.test.ts:105-141` (wildcard escape, event scope, không secret) | `tests/e2e/btc-registrations.spec.ts:56` (tìm Enter, chip lọc) | Đạt *(dùng helper DB session `login(page, account)` từ `1543f59`, tránh chạm `btcLimiter` 429)* |
+| **AC-07.2** | Phân biệt `empty` và `no-match`, có nút `Bỏ lọc`, không hàng giả | BR-14 | — | `tests/integration/btc-registrations.test.ts:109-120` (`eventTotal: 0` vs `matched: 0`) | `tests/e2e/btc-registrations.spec.ts:56` (`Chưa có ai đăng ký` vs `Không có người phù hợp` + `Bỏ lọc`) | Đạt |
+| **AC-07.3** | Mở chi tiết chuột/bàn phím giữ URL filter, không auto check-in; lỗi giữ dữ liệu cũ `"chưa làm mới"` | BR-09, BR-11 | `tests/unit/btc-access.test.ts:292-312` | `tests/integration/btc-registrations.test.ts:143-218` (401/403/404/422, không đổi version/audit) | `tests/e2e/btc-registrations.spec.ts:100,162,253` (keyboard, back giữ filter, race gõ nhanh, 503 giữ dữ liệu cũ + retry, 360px/640px) | Đạt |
+| **AC-08.1** | Check-in `registered` → `checked`, ghi actor & `checked_at = occurred_at` | BR-07, BR-10 | `tests/unit/btc-access.test.ts:315-437` | `tests/integration/btc-check-in.test.ts:123+` (transaction, `occurred_at` khớp `checked_at`) | `tests/e2e/btc-check-in.spec.ts:72` (keyboard S05→S06, bỏ tab `Check-in · Sắp có`, đồng bộ S03/Overview) | Đạt *(fix fixture `force-other` & test `006+007` tại `1543f59`)* |
+| **AC-08.2** | `checked`/`cancelled`/mã lạ không cộng lặp, không tạo mới; chọn không check-in | BR-07 | `tests/unit/btc-access.test.ts:392-436` | `tests/integration/btc-check-in.test.ts` (409 `STATE_CONFLICT`, 404 `NOT_FOUND`) | `tests/e2e/btc-check-in.spec.ts:72` *(khóa nút `"Xác nhận check-in"` + thông báo `"không cộng lặp"` khi `checked`/`cancelled`, `123` cũ)* | Đạt *(từng hồi quy trên `c8be2ce`; đã vá `src/ui/BtcEvent.tsx:682-708` ở `1543f59` và pass `62/62` E2E)* |
 | **AC-08.3** | Hai máy check-in hoặc check-in đua hủy US-05 chỉ 1 thắng (`409`) | BR-07, BR-10 | — | `tests/integration/btc-check-in.test.ts` (10 check-in đồng thời + race song phương với cancel US-05) | `tests/e2e/btc-check-in.spec.ts:170` (hủy trước / stale version → 409 tự đọc lại) | Đạt |
 | **AC-08.4** | Offline/503/mất phản hồi giữ `requestKey` đối soát; 401/logout/đổi user xóa pending | BR-11 | `tests/unit/btc-access.test.ts:357-366` | `tests/integration/btc-check-in.test.ts` (replay, rollback audit/receipt, 401/403/422) | `tests/e2e/btc-check-in.spec.ts:211,288,490` (offline, 503, drop-after-commit, dọn pending, 360px/640px) | Đạt |
 | **AC-09.1** | Hoàn tác `checked` → `registered`, lưu actor/time/reason/trước-sau/version, giữ audit check-in cũ | BR-08, BR-10 | `tests/unit/btc-access.test.ts:59-93` | `tests/integration/btc-check-in.test.ts:582+` | `tests/e2e/btc-check-in.spec.ts:382` | Đạt |
@@ -66,9 +74,9 @@ Tài liệu ánh xạ **toàn bộ 11 User Story và 36 Acceptance Criteria** tr
 
 | AC | Mô tả ngắn | BR | Unit Test | DB / API Integration Test | Playwright E2E Test | Trạng thái & Lưu ý |
 | --- | --- | --- | --- | --- | --- | --- |
-| **AC-10.1** | Đọc cùng snapshot, `total = r + c + x`, lặp không lệch số | BR-10, BR-12 | `tests/unit/summary.test.ts:4-68` | `tests/integration/btc-summary.test.ts:121-166` (2 lần đọc nhất quán) | `tests/e2e/btc-summary.spec.ts` *(mới thêm trên nhánh này)* | **Thiếu E2E trên `c8be2ce` → đã bổ sung `btc-summary.spec.ts`** |
-| **AC-10.2** | Fixture `2/1/1` → `4 / 3 / 33%`; mẫu số `0` → `0%` + nhãn rõ | BR-12 | `tests/unit/summary.test.ts:5-60` (2/1/1, 0/0/0, 0/0/3, làm tròn 67%/17%) | `tests/integration/btc-summary.test.ts:121-181` | `tests/e2e/btc-summary.spec.ts` (kiểm tra DOM 5 `StatCard`, `ReportTable`, nhãn `Không có đăng ký còn hiệu lực`, 360px/640px) | **Thiếu E2E trên `c8be2ce` → đã bổ sung `btc-summary.spec.ts`** |
-| **AC-10.3** | Thiếu quyền `report` hoặc lỗi 503 không rò số liệu, không giả số cũ/0; không gọi no-show | BR-09, BR-11, BR-14 | — | `tests/integration/btc-summary.test.ts:183-193` (401, 403 không `data`) | `tests/e2e/btc-summary.spec.ts` (503 ẩn số liệu + nút Thử lại, thiếu `report` ẩn StatCard, 0 text `no-show`) | **Thiếu E2E trên `c8be2ce` → đã bổ sung `btc-summary.spec.ts`** |
-| **AC-11.1** | Snapshot bất biến 4 cột gồm `cancelled`; tải không query lại; làm mới tạo snapshot mới | BR-13 | `tests/unit/export.test.ts:34-85,178-192` | `tests/integration/btc-export.test.ts:139-205` (`REPEATABLE READ READ ONLY`, `ORDER BY id ASC`) | `tests/e2e/btc-export.spec.ts:92-144` (0 request khi tải, byte-for-byte khớp preview, refresh cập nhật) | Đạt *(nhánh này dùng `openBtcSession` tránh chạm `btcLimiter`)* |
-| **AC-11.2** | Quote/escape RFC 4180, vô hiệu công thức cả sau khoảng trắng, đồng bộ preview/tệp, không secret/PII | BR-13, BR-14 | `tests/unit/export.test.ts:17-85,98-128` | `tests/integration/btc-export.test.ts:207-240` (log không PII/CSV/secret) | `tests/e2e/btc-export.spec.ts:92-144` | Đạt |
-| **AC-11.3** | Rỗng chỉ tiêu đề (0 bản ghi); lỗi giữ preview + thử lại; thiếu quyền `export` bị chặn | BR-09, BR-11, BR-13 | `tests/unit/export.test.ts:87-96,155-176` | `tests/integration/btc-export.test.ts:242-321` (0 bản ghi, 401, 403, Origin, 422, 429) | `tests/e2e/btc-export.spec.ts:146-191` (0 bản ghi, 503 giữ preview + `"chưa được làm mới"`, 360px, disabled khi chỉ có `report`) | Đạt |
+| **AC-10.1** | Đọc cùng snapshot, `total = r + c + x`, lặp không lệch số | BR-10, BR-12 | `tests/unit/summary.test.ts:4-68` | `tests/integration/btc-summary.test.ts:121-166` (2 lần đọc nhất quán) | `tests/e2e/btc-summary.spec.ts:64` *(thêm mới ở `1543f59`)* | Đạt *(thiếu E2E trên `c8be2ce`; đã pass trong `62/62` E2E)* |
+| **AC-10.2** | Fixture `2/1/1` → `4 / 3 / 33%`; mẫu số `0` → `0%` + nhãn rõ | BR-12 | `tests/unit/summary.test.ts:5-60` (2/1/1, 0/0/0, 0/0/3, làm tròn 67%/17%) | `tests/integration/btc-summary.test.ts:121-181` | `tests/e2e/btc-summary.spec.ts:64,97` (5 `StatCard`, `ReportTable`, nhãn `Không có đăng ký còn hiệu lực`, 360px/640px) | Đạt *(thiếu E2E trên `c8be2ce`; đã pass trong `62/62` E2E)* |
+| **AC-10.3** | Thiếu quyền `report` hoặc lỗi 503 không rò số liệu, không giả số cũ/0; không gọi no-show | BR-09, BR-11, BR-14 | — | `tests/integration/btc-summary.test.ts:183-193` (401, 403 không `data`) | `tests/e2e/btc-summary.spec.ts:64,97` (503 ẩn số liệu + nút Thử lại, thiếu `report` ẩn StatCard, 0 text `no-show`) | Đạt *(thiếu E2E trên `c8be2ce`; đã pass trong `62/62` E2E)* |
+| **AC-11.1** | Snapshot bất biến 4 cột gồm `cancelled`; tải không query lại; làm mới tạo snapshot mới | BR-13 | `tests/unit/export.test.ts:34-85,178-192` | `tests/integration/btc-export.test.ts:139-205` (`REPEATABLE READ READ ONLY`, `ORDER BY id ASC`) | `tests/e2e/btc-export.spec.ts:67` (0 request khi tải, byte-for-byte khớp preview, refresh cập nhật) | Đạt *(dùng helper DB session `login(page, account)` từ `1543f59`, tránh chạm `btcLimiter`)* |
+| **AC-11.2** | Quote/escape RFC 4180, vô hiệu công thức cả sau khoảng trắng, đồng bộ preview/tệp, không secret/PII | BR-13, BR-14 | `tests/unit/export.test.ts:17-85,98-128` | `tests/integration/btc-export.test.ts:207-240` (log không PII/CSV/secret) | `tests/e2e/btc-export.spec.ts:67` | Đạt |
+| **AC-11.3** | Rỗng chỉ tiêu đề (0 bản ghi); lỗi giữ preview + thử lại; thiếu quyền `export` bị chặn | BR-09, BR-11, BR-13 | `tests/unit/export.test.ts:87-96,155-176` | `tests/integration/btc-export.test.ts:242-321` (0 bản ghi, 401, 403, Origin, 422, 429) | `tests/e2e/btc-export.spec.ts:121` (0 bản ghi, 503 giữ preview + `"chưa được làm mới"`, 360px, disabled khi chỉ có `report`) | Đạt |
