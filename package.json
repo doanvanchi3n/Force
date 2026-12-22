@@ -13,6 +13,7 @@
     "test": "vitest run tests/unit",
     "test:integration": "node --env-file=.env.test --import tsx node_modules/vitest/vitest.mjs run tests/integration",
     "test:e2e": "node --env-file=.env.test node_modules/@playwright/test/cli.js test",
+    "test:uat": "node --env-file=.env.test node_modules/@playwright/test/cli.js test --config=playwright.uat.config.ts",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",
     "db:btc:admin": "node --env-file=.env.local scripts/btc-admin.mjs",
