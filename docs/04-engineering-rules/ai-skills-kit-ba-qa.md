@@ -101,7 +101,7 @@ Khi kiểm thử hoặc sinh ca test với `bmad-qa-generate-e2e-tests` và `bma
 
 ## 4. Tham chiếu chéo sang bộ PO & Developer (đủ 4/4 vai trò Syllabus)
 
-Theo [VKU Agile Project Management syllabus](../../VKU%20Agile%20Project%20Management%20syllabus.md) (trang 01 & mục 33 tuần 6), mỗi nhóm cần xây dựng **AI Skills Kit tái sử dụng cho đủ 4 vai trò: PO, BA, Developer và QA**. Hai vai trò còn lại đã được chuẩn hóa tại [ai-skills-kit-po-dev.md](ai-skills-kit-po-dev.md):
+Theo [kiểm toán syllabus 6 tuần](../05-execution/syllabus-audit-week-1-6.md) (mục 33 tuần 6), mỗi nhóm cần xây dựng **AI Skills Kit tái sử dụng cho đủ 4 vai trò: PO, BA, Developer và QA**. Hai vai trò còn lại đã được chuẩn hóa tại [ai-skills-kit-po-dev.md](ai-skills-kit-po-dev.md):
 
 | Vai trò | Trạng thái hiện tại | Tài liệu sở hữu | Skill nền tảng thật được sử dụng |
 | --- | --- | --- | --- |
