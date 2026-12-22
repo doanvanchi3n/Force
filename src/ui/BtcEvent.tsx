@@ -686,24 +686,30 @@ function RegistrationDetail({ event, principal, displayCode }: { event: BtcEvent
                 </p>
               </div>
             : data.status === "checked"
-              ? <div className="btc-checkin-actions">
-                {ownUndoPending
-                  ? <button type="button" className="button secondary" onClick={() => void sendUndo(ownUndoPending)} disabled={busy || undoBusy}>
-                      {undoBusy ? "Đang đối soát hoàn tác…" : "Đối soát lượt hoàn tác"}
-                    </button>
-                  : canUndo
-                    ? <button ref={undoOpenerRef} type="button" className="button secondary" onClick={openUndoDialog} disabled={busy || undoBusy || checkInBusy}>
-                        Hoàn tác ghi nhận tham dự
+              ? <>
+                {canCheckIn && <div className="btc-checkin-actions">
+                  <button type="button" className="button secondary" disabled>Xác nhận check-in</button>
+                  <p className="btc-checkin-reason">Hồ sơ này đã được ghi nhận tham dự trước đó, không cộng lặp.</p>
+                </div>}
+                <div className="btc-checkin-actions">
+                  {ownUndoPending
+                    ? <button type="button" className="button secondary" onClick={() => void sendUndo(ownUndoPending)} disabled={busy || undoBusy}>
+                        {undoBusy ? "Đang đối soát hoàn tác…" : "Đối soát lượt hoàn tác"}
                       </button>
-                    : <button type="button" className="button secondary" disabled>Hoàn tác ghi nhận tham dự</button>}
-                <p className="btc-checkin-reason">
-                  {undoBusy
-                    ? "Đang hoàn tác cùng dấu vết trong giao dịch máy chủ…"
-                    : !canUndo
-                      ? "Bạn chưa có quyền hoàn tác tham dự. Cần quyền riêng trên sự kiện."
-                      : "Chỉ hoàn tác hồ sơ đã tham dự; lý do bắt buộc và được lưu cùng audit."}
-                </p>
-              </div>
+                    : canUndo
+                      ? <button ref={undoOpenerRef} type="button" className="button secondary" onClick={openUndoDialog} disabled={busy || undoBusy || checkInBusy}>
+                          Hoàn tác ghi nhận tham dự
+                        </button>
+                      : <button type="button" className="button secondary" disabled>Hoàn tác ghi nhận tham dự</button>}
+                  <p className="btc-checkin-reason">
+                    {undoBusy
+                      ? "Đang hoàn tác cùng dấu vết trong giao dịch máy chủ…"
+                      : !canUndo
+                        ? "Bạn chưa có quyền hoàn tác tham dự. Cần quyền riêng trên sự kiện."
+                        : "Chỉ hoàn tác hồ sơ đã tham dự; lý do bắt buộc và được lưu cùng audit."}
+                  </p>
+                </div>
+              </>
               : <div className="btc-checkin-actions">
                 <button type="button" className="button secondary" disabled>Xác nhận check-in</button>
                 <p className="btc-checkin-reason">

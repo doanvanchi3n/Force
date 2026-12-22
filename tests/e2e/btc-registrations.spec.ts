@@ -8,7 +8,6 @@ const adminUrl = new URL(process.env.MIGRATION_DATABASE_URL!);
 if (process.env.TEST_DATABASE !== "true" || !adminUrl.pathname.endsWith("_test") || appUrl.host !== adminUrl.host || appUrl.pathname !== adminUrl.pathname) {
   throw new Error("E2E US-07 chỉ chạy trên DB _test riêng.");
 }
-if (process.env.MAIL_TRANSPORT !== "file") throw new Error("E2E US-07 cần MAIL_TRANSPORT=file để đọc mã OTP.");
 
 const outbox = process.env.MAIL_OUTBOX_DIR ?? "test-results/mail-outbox";
 const admin = new pg.Pool({ connectionString: process.env.MIGRATION_DATABASE_URL });
@@ -30,7 +29,7 @@ async function principal(events: Record<string, string[]>, role = "member", name
   for (const [code, permissions] of Object.entries(events)) {
     await admin.query("INSERT INTO event_memberships(principal_id,event_id,permissions) SELECT $1,id,$3 FROM events WHERE public_code=$2", [row.id, code, permissions]);
   }
-  return String(row.id);
+  return { id: String(row.id), email };
 }
 
 async function seedRegistration(eventCode: string, name: string, email: string, status: "registered" | "checked" | "cancelled" = "registered") {
@@ -45,14 +44,10 @@ async function seedRegistration(eventCode: string, name: string, email: string, 
   return { id: String(row.id), displayCode: row.display_code as string };
 }
 
-/**
- * Mở phiên `force_btc` thật trong bảng `btc_sessions` để kiểm thử US-07
- * mà không tiêu tốn hạn ngạch `btcLimiter` (30 OTP/phút toàn tiến trình) của US-06.
- */
-async function login(page: Page, principalId: string) {
+async function login(page: Page, account: { id: string }) {
   const token = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(token).digest("hex");
-  await admin.query("INSERT INTO btc_sessions(token_hash, principal_id) VALUES ($1, $2)", [tokenHash, principalId]);
+  await admin.query("INSERT INTO btc_sessions(token_hash, principal_id) VALUES ($1, $2)", [tokenHash, account.id]);
   await page.context().addCookies([
     { name: "force_btc", value: token, url: "http://127.0.0.1:3100", httpOnly: true, sameSite: "Strict" },
   ]);

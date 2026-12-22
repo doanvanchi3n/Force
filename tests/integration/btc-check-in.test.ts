@@ -110,8 +110,8 @@ beforeEach(async () => {
   vi.spyOn(mailer, "send").mockImplementation(async (message) => { sent.push(message); });
   await admin.query("DROP TRIGGER IF EXISTS fail_checkin_audit ON audit_entries; DROP TRIGGER IF EXISTS fail_checkin_receipt ON command_receipts; DROP TRIGGER IF EXISTS fail_undo_audit ON audit_entries; DROP TRIGGER IF EXISTS fail_undo_receipt ON command_receipts; DROP FUNCTION IF EXISTS test_fail_undo_audit(); DROP FUNCTION IF EXISTS test_fail_undo_receipt()");
   await admin.query("TRUNCATE btc_sessions, btc_login_codes, event_memberships, btc_principals, owner_sessions, audit_entries, command_receipts, registrations RESTART IDENTITY");
-  await admin.query("UPDATE events SET accepting_registrations = true WHERE public_code IN ('force-dev', 'force-other')");
-  await admin.query("INSERT INTO events(public_code, name, description, starts_at, ends_at, timezone, location) SELECT 'force-other', 'Sự kiện B hư cấu', description, starts_at, ends_at, timezone, 'Phòng B' FROM events WHERE public_code = 'force-dev' ON CONFLICT DO NOTHING");
+  await admin.query("UPDATE events SET accepting_registrations = true WHERE public_code = 'force-dev'");
+  await admin.query("INSERT INTO events(public_code, name, description, starts_at, ends_at, timezone, location, accepting_registrations) SELECT 'force-other', 'Sự kiện B hư cấu', description, starts_at, ends_at, timezone, 'Phòng B', true FROM events WHERE public_code = 'force-dev' ON CONFLICT (public_code) DO UPDATE SET accepting_registrations = true");
 });
 
 afterAll(async () => {
@@ -539,15 +539,28 @@ describe("US-08 ghi nhận tham dự đúng một lần qua PostgreSQL và API t
       await tx.query("INSERT INTO audit_entries(event_id, registration_id, actor_id, action, next_status, request_id) SELECT event_id, id, 'owner:1', 'create', 'registered', $1 FROM registrations", [randomUUID()]);
       await tx.query("INSERT INTO command_receipts(event_id, command, access_secret_hash, request_key, fingerprint, registration_id, result) SELECT event_id, 'create', access_secret_hash, $1, $2, id, '{\"status\":\"registered\"}'::jsonb FROM registrations", [randomUUID(), "cd".repeat(32)]);
 
-      const beforeRegs = (await tx.query("SELECT row_to_json(t) AS row FROM registrations t")).rows;
-      const beforeAudits = (await tx.query("SELECT row_to_json(t) AS row FROM audit_entries t")).rows;
+      const beforeRegs = (await tx.query("SELECT row_to_json(t) AS row FROM registrations t ORDER BY id")).rows;
+      const beforeAudits = (
+        await tx.query(
+          "SELECT id, event_id, registration_id, actor_id, action, previous_status, next_status, occurred_at, request_id FROM audit_entries ORDER BY id",
+        )
+      ).rows;
       const beforeReceiptCount = (await tx.query("SELECT count(*) FROM command_receipts")).rows[0].count;
 
       await tx.query(await readFile("db/migrations/006_check_in.sql", "utf8"));
       await tx.query(await readFile("db/migrations/007_undo_check_in.sql", "utf8"));
 
-      expect((await tx.query("SELECT row_to_json(t) AS row FROM registrations t")).rows).toEqual(beforeRegs);
-      expect((await tx.query("SELECT row_to_json(t) AS row FROM audit_entries t")).rows).toMatchObject(beforeAudits);
+      expect((await tx.query("SELECT row_to_json(t) AS row FROM registrations t ORDER BY id")).rows).toEqual(beforeRegs);
+      expect(
+        (
+          await tx.query(
+            "SELECT id, event_id, registration_id, actor_id, action, previous_status, next_status, occurred_at, request_id FROM audit_entries ORDER BY id",
+          )
+        ).rows,
+      ).toEqual(beforeAudits);
+      expect(
+        (await tx.query("SELECT count(*) FROM audit_entries WHERE reason IS NOT NULL OR registration_version IS NOT NULL")).rows[0].count,
+      ).toBe("0");
       expect((await tx.query("SELECT count(*) FROM command_receipts WHERE principal_id IS NULL AND access_secret_hash IS NOT NULL")).rows[0].count).toBe(beforeReceiptCount);
 
       // Ràng buộc mới: check_in bắt buộc principal_id khác rỗng & access_secret_hash IS NULL; unique theo (event_id, principal_id, command, request_key).

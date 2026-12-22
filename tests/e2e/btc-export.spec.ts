@@ -1,6 +1,5 @@
-import { randomBytes, randomUUID } from "node:crypto";
-import { readdir, readFile, rm } from "node:fs/promises";
-import { join } from "node:path";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { readFile, rm } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import pg from "pg";
 
@@ -13,9 +12,6 @@ if (
   appUrl.pathname !== adminUrl.pathname
 ) {
   throw new Error("E2E US-11 chỉ chạy trên DB _test riêng.");
-}
-if (process.env.MAIL_TRANSPORT !== "file") {
-  throw new Error("E2E US-11 cần MAIL_TRANSPORT=file để đọc mã OTP.");
 }
 
 const outbox = process.env.MAIL_OUTBOX_DIR ?? "test-results/mail-outbox";
@@ -46,37 +42,16 @@ async function principal(events: Record<string, string[]>, role = "member", name
       [row.id, code, permissions],
     );
   }
-  return email;
+  return { id: String(row.id), email };
 }
 
-async function codeFor(email: string) {
-  let found = "";
-  await expect
-    .poll(
-      async () => {
-        const files = (await readdir(outbox).catch(() => [] as string[])).sort();
-        for (const file of files.reverse()) {
-          const message = JSON.parse(await readFile(join(outbox, file), "utf8"));
-          if (message.to === email) {
-            found = message.subject.match(/(\d{6})$/)[1];
-            return true;
-          }
-        }
-        return false;
-      },
-      { timeout: 10_000 },
-    )
-    .toBe(true);
-  return found;
-}
-
-async function login(page: Page, email: string) {
-  await page.goto("/btc/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Gửi mã đăng nhập" }).click();
-  await page.getByLabel("Mã xác nhận").fill(await codeFor(email));
-  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page).toHaveURL(/\/btc$/);
+async function login(page: Page, account: { id: string }) {
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  await admin.query("INSERT INTO btc_sessions(token_hash, principal_id) VALUES ($1, $2)", [tokenHash, account.id]);
+  await page.context().addCookies([
+    { name: "force_btc", value: token, url: "http://127.0.0.1:3100", httpOnly: true, sameSite: "Strict" },
+  ]);
 }
 
 async function seedRegistration(name: string, email: string, status: "registered" | "checked" | "cancelled") {
