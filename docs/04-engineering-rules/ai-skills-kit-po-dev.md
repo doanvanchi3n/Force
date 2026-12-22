@@ -8,7 +8,7 @@ tags: [force, skills, po, developer, bmad]
 
 # Bộ AI Skills Kit cho Product Owner & Developer (Dự án Force)
 
-Tài liệu này hoàn thiện nửa còn lại của bộ **AI Skills Kit đủ 4 vai trò (PO, BA, Developer, QA)** theo mục tiêu Tuần 6 trong [VKU Agile Project Management syllabus](../../VKU%20Agile%20Project%20Management%20syllabus.md) (mục 33), ghép cặp trực tiếp với [ai-skills-kit-ba-qa.md](ai-skills-kit-ba-qa.md). Toàn bộ quy chuẩn bên dưới **bám sát 100% skill có thật trong `.agents/skills/`** và cấu trúc mã nguồn/hạ tầng thực tế của repo Force (`docs/`, `app/`, `src/`, `db/migrations/`, `tests/`, `_bmad-output/`).
+Tài liệu này hoàn thiện nửa còn lại của bộ **AI Skills Kit đủ 4 vai trò (PO, BA, Developer, QA)** theo mục tiêu Tuần 6 trong [kiểm toán syllabus 6 tuần](../05-execution/syllabus-audit-week-1-6.md) (mục 33), ghép cặp trực tiếp với [ai-skills-kit-ba-qa.md](ai-skills-kit-ba-qa.md). Toàn bộ quy chuẩn bên dưới **bám sát 100% skill có thật trong `.agents/skills/`** và cấu trúc mã nguồn/hạ tầng thực tế của repo Force (`docs/`, `app/`, `src/`, `db/migrations/`, `tests/`, `_bmad-output/`).
 
 > [!NOTE]
 > Theo [coding-and-testing-rules.md](coding-and-testing-rules.md), các skill `bmad-agent-po`, `bmad-ingest`, `bmad-shard-pro` **không có trong bản cài BMAD 6.12.4** của repo — tài liệu này **không bịa đặt** các tên skill đó. Với vai trò **Product Owner (PO)**, repo sử dụng `bmad-agent-pm` (John) kết hợp nhóm skill quản lý phạm vi/backlog của BMAD. Ngoài ra, `ui-ux-pro-max` được quản lý qua adapter tại `tools/skills/ui-ux-pro-max/` (nếu thư mục `.agents/skills/ui-ux-pro-max/` chưa có trên máy, chạy `python3 scripts/install-design-skill.py` trước khi tra cứu UI).
