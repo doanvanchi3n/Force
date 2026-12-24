@@ -1383,6 +1383,65 @@ try {
   await ensureReg(tbId, { email: "team2.tb@example.test", name: "Lê Minh Thư", teamName: "Bão Táp Thanh Xuân", teamMembers: ["m3@example.test", "m4@example.test", "m5@example.test"] });
   await ensureReg(tbId, { email: "team3.tb@example.test", name: "Trần Đức Anh", teamName: "VKU Runners", teamMembers: ["m6@example.test", "m7@example.test"] });
 
+  // Thành viên mẫu (Trưởng CLB / Ban điều hành / Thành viên) & người theo dõi cho toàn bộ 20 CLB đang hoạt động.
+  const clubStaffRoster = [
+    ["clb-ky-nang-sinh-vien", "vsc", "Khoa Khoa học máy tính", "clb.kynang@force.local", "Trần Lan Anh", "Nguyễn Minh Tân", "Phạm Ngọc Ánh", 14],
+    ["clb-cong-nghe-ai", "ai", "Khoa Khoa học máy tính", "clb.ai@force.local", "Phạm Quốc Bảo", "Lê Hoàng Khải", "Đỗ Thảo Ngân", 11],
+    ["clb-an-toan-thong-tin-vsl", "vsl", "Khoa Kỹ thuật máy tính & Điện tử", null, "Nguyễn Đức Anh", "Trần Gia Phúc", "Võ Minh Thư", 12],
+    ["clb-lap-trinh-vic", "vic", "Khoa Khoa học máy tính", null, "Lê Minh Hoàng", "Nguyễn Nhật Hào", "Bùi Phương Uyên", 15],
+    ["clb-sinh-vien-khoi-nghiep-vku", "startup", "Khoa Kinh tế số & TMĐT", null, "Võ Thảo Vy", "Phạm Anh Tuấn", "Hồ Khánh Vy", 10],
+    ["clb-vku-marketing", "marc", "Khoa Kinh tế số & TMĐT", null, "Trần Phương Nhi", "Đặng Minh Đức", "Lý Ngọc Trâm", 13],
+    ["clb-ngoai-ngu-flc", "flc", "Khoa Kinh tế số & TMĐT", null, "Huỳnh Ngọc Hân", "Ngô Hải Nam", "Phan Gia Linh", 12],
+    ["clb-voice-of-vku", "voice", "Khoa Kinh tế số & TMĐT", null, "Đặng Gia Huy", "Trương Minh Quân", "Nguyễn Bảo Châu", 9],
+    ["clb-sach-vbc", "vbc", "Khoa Khoa học máy tính", null, "Phan Thanh Trúc", "Vũ Đức Thịnh", "Trần Yến Nhi", 8],
+    ["clb-truyen-thong-vm", "vm", "Khoa Kinh tế số & TMĐT", null, "Bùi Khánh Linh", "Mai Tuấn Anh", "Lê Hồng Ngọc", 11],
+    ["clb-bong-ro-viet-han", "basketball", "Khoa Kỹ thuật máy tính & Điện tử", null, "Ngô Tuấn Kiệt", "Hoàng Văn Đạt", "Đỗ Minh Khôi", 12],
+    ["clb-bong-chuyen-vsvc", "vsvc", "Khoa Kỹ thuật máy tính & Điện tử", null, "Đỗ Quang Vinh", "Lý Minh Tâm", "Nguyễn Thanh Hải", 10],
+    ["clb-cau-long-clv", "clv", "Khoa Khoa học máy tính", null, "Trương Bảo Long", "Phạm Hữu Nghị", "Võ Ngọc Bích", 11],
+    ["clb-vo-thuat-karate-vku", "karate", "Khoa Kỹ thuật máy tính & Điện tử", null, "Hoàng Nhật Minh", "Trần Trọng Hiếu", "Bùi Bảo Trân", 9],
+    ["clb-vo-taekwondo-tkd", "tkd", "Khoa Kỹ thuật máy tính & Điện tử", null, "Lý Hải Đăng", "Nguyễn Công Thành", "Phan Thảo My", 9],
+    ["clb-the-thao-dien-tu-vku", "esports", "Khoa Khoa học máy tính", null, "Mai Quốc Khang", "Đặng Chí Kiên", "Hồ Minh Phát", 15],
+    ["clb-nhip-dieu-tre-ndt", "ndt", "Khoa Kinh tế số & TMĐT", null, "Vũ Mỹ Duyên", "Lê Bảo Hân", "Trần Anh Thư", 12],
+    ["clb-am-nhac-vmc", "vmc", "Khoa Kinh tế số & TMĐT", null, "Phạm Tường Lam", "Nguyễn Hoàng Việt", "Đỗ Phương Linh", 13],
+    ["doi-van-nghe-xung-kich-vsa", "vsa", "Khoa Kinh tế số & TMĐT", null, "Dương Quỳnh Anh", "Võ Gia Bảo", "Lê Ngọc Hà", 11],
+    ["nhom-tu-thien-hand-in-hand", "hih3t", "Khoa Khoa học máy tính", null, "Hồ Thiên Ân", "Phạm Minh Đức", "Nguyễn Thu Thủy", 14],
+  ];
+  let staffSeq = 100;
+  for (const [slug, code, faculty, existingLead, leadName, coordName, staffName, followerCount] of clubStaffRoster) {
+    const clubId = clubIds.get(slug);
+    if (!clubId) continue;
+    const members = [
+      ...(existingLead
+        ? [[existingLead, leadName, "organizer", null, "lead"]]
+        : [[`clb.${code}@force.local`, leadName, "organizer", "Club@123", "lead"]]),
+      [`bdh.${code}@force.local`, coordName, "member", "Club@123", "coordinator"],
+      [`tv.${code}@force.local`, staffName, "participant", "User@123", "staff"],
+    ];
+    for (const [email, displayName, role, plainPassword, clubRole] of members) {
+      if (plainPassword) {
+        await db.query(
+          `INSERT INTO btc_principals(email, display_name, role, student_id, faculty, password_hash)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           ON CONFLICT (email) DO NOTHING`,
+          [email, displayName, role, `${role === "participant" ? "24IT" : "23IT"}${staffSeq++}`, faculty, hashPassword(plainPassword)],
+        );
+      }
+      await db.query(
+        `INSERT INTO club_memberships(principal_id, club_id, club_role)
+         SELECT p.id, $2, $3 FROM btc_principals p WHERE p.email = $1
+         ON CONFLICT (principal_id, club_id) DO UPDATE SET club_role = EXCLUDED.club_role`,
+        [email, clubId, clubRole],
+      );
+    }
+    await db.query(
+      `INSERT INTO club_followers(club_id, follower_email)
+       SELECT $1, 'follower.' || $2 || '.' || lpad(g::text, 2, '0') || '@example.com'
+       FROM generate_series(1, $3) AS g
+       ON CONFLICT (club_id, follower_email) DO NOTHING`,
+      [clubId, code, followerCount],
+    );
+  }
+
   await db.query("COMMIT");
   console.log("\n=== TÀI KHOẢN MẪU 3 ACTOR (Đăng nhập tại /login) ===");
   for (const acc of demoAccounts) {
