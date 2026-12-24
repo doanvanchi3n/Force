@@ -11,11 +11,13 @@ test.beforeEach(async () => {
 test.afterAll(async () => { await admin.end(); });
 test("S01 có dữ liệu và404 thật; S02 sửa lỗi bằng bàn phím rồi lưu", async ({ page, request }) => {
   await page.goto("/events/force-dev");
+  await expect(page.locator(".poster-event")).toBeVisible();
   await expect(page.getByText("Asia/Ho_Chi_Minh (UTC+07:00)")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await page.getByRole("link", { name: "Đăng ký tham gia" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.locator(".poster-form")).toBeVisible();
   await expect(page.getByLabel("Tên của bạn")).toHaveAttribute("required", "");
   await expect(page.getByLabel("Email", { exact: false })).toHaveAttribute("required", "");
   await expect(page.locator("form")).toHaveAttribute("novalidate", "");

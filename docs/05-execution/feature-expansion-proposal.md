@@ -31,17 +31,17 @@ Chạy `npm run dev`, mở `http://127.0.0.1:3000/mock`. Code ở `app/mock/` v�
 Tài khoản mẫu (mã đăng nhập nhập 6 số bất kỳ): `giabao@example.com` (người tham gia),
 `minhanh@example.com` (Ban tổ chức), `thuha@example.com` (Cộng tác viên).
 
-| Đường dẫn | Màn hình | Nội dung chính |
-| --- | --- | --- |
-| `/mock` | Khám phá sự kiện | Tìm kiếm; lọc thể loại, hình thức, sắp tới/đã qua; thẻ sự kiện có ảnh bìa, ngày, địa điểm, số chỗ |
-| `/mock/events/[slug]` | Chi tiết sự kiện | Giới thiệu, đối tượng, diễn giả/khách mời, lịch trình, địa điểm, link online (hiện sau khi đăng ký), liên hệ; đăng ký, mã tham dự, hủy |
-| `/mock/login` | Đăng nhập | Email + mã OTP 6 số, không mật khẩu |
-| `/mock/me` | Sự kiện của tôi | Hồ sơ (sửa được); tab Sắp tới / Đã tham dự / Đã qua chưa check-in / Đã hủy; xem vé, hủy |
-| `/mock/btc` | Tổng quan BTC | Số liệu nhanh, biểu đồ đăng ký 7 ngày, sự kiện sắp tới, đăng ký mới, việc cần làm |
-| `/mock/btc/events` | Danh sách sự kiện | Bảng có tab trạng thái: sắp diễn ra, đang diễn ra, đã kết thúc, nháp, đã hủy |
-| `/mock/btc/events/new`, `…/[slug]/edit` | Tạo/sửa sự kiện | Form 6 phần có xem trước thẻ; lưu nháp hoặc công bố |
-| `/mock/btc/events/[slug]` | Quản lý một sự kiện | Tab Tổng quan, Người đăng ký, Check-in, Khách mời, Ban tổ chức, Cài đặt |
-| `/mock/btc/users` | Người dùng | Đổi vai trò, khóa/mở khóa, thêm tài khoản |
+| Đường dẫn                               | Màn hình            | Nội dung chính                                                                                                                         |
+| --------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `/mock`                                 | Khám phá sự kiện    | Tìm kiếm; lọc thể loại, hình thức, sắp tới/đã qua; thẻ sự kiện có ảnh bìa, ngày, địa điểm, số chỗ                                      |
+| `/mock/events/[slug]`                   | Chi tiết sự kiện    | Giới thiệu, đối tượng, diễn giả/khách mời, lịch trình, địa điểm, link online (hiện sau khi đăng ký), liên hệ; đăng ký, mã tham dự, hủy |
+| `/mock/login`                           | Đăng nhập           | Email + mã OTP 6 số, không mật khẩu                                                                                                    |
+| `/mock/me`                              | Sự kiện của tôi     | Hồ sơ (sửa được); tab Sắp tới / Đã tham dự / Đã qua chưa check-in / Đã hủy; xem vé, hủy                                                |
+| `/mock/btc`                             | Tổng quan BTC       | Số liệu nhanh, biểu đồ đăng ký 7 ngày, sự kiện sắp tới, đăng ký mới, việc cần làm                                                      |
+| `/mock/btc/events`                      | Danh sách sự kiện   | Bảng có tab trạng thái: sắp diễn ra, đang diễn ra, đã kết thúc, nháp, đã hủy                                                           |
+| `/mock/btc/events/new`, `…/[slug]/edit` | Tạo/sửa sự kiện     | Form 6 phần có xem trước thẻ; lưu nháp hoặc công bố                                                                                    |
+| `/mock/btc/events/[slug]`               | Quản lý một sự kiện | Tab Tổng quan, Người đăng ký, Check-in, Khách mời, Ban tổ chức, Cài đặt                                                                |
+| `/mock/btc/users`                       | Người dùng          | Đổi vai trò, khóa/mở khóa, thêm tài khoản                                                                                              |
 
 Thông tin một sự kiện trong bản mẫu: tên, mô tả ngắn, giới thiệu, thể loại, thẻ, ảnh bìa, hình thức
 (trực tiếp/trực tuyến/kết hợp), thời gian bắt đầu/kết thúc, địa điểm, địa chỉ, link online, sức chứa
@@ -149,7 +149,5 @@ Phần dùng chung cần 1–2 người nhận thêm ngoài mảng của mình: 
 
 ## 7. Việc tiếp theo
 
-- [ ] Nhóm đọc, góp ý và chọn mảng; mỗi người nhận một mảng.
-- [ ] Ghi quyết định phạm vi mới vào [decision log](decision-log.md).
-- [ ] Làm UI dữ liệu giả cho các mảng được chọn trong `/mock` (thêm vai trò Nhà trường nếu chọn mảng K).
-- [ ] Chốt luồng rồi cập nhật overview, story/AC, Data/API trước khi code backend.
+- [x] Chốt đợt triển khai ưu tiên (D-18, 23/12/2026): củng cố phân quyền RBAC (`admin` / `organizer` / `member`, ma trận 8 quyền phụ thuộc), Mảng 1 (Sự kiện & CLB), Mảng 2 (Đăng ký nâng cao: câu hỏi riêng, BTC duyệt, hàng chờ tự đôn, đăng ký theo đội) và Mảng 4 (Vé QR SVG, Check-in/Check-out theo phiên, Hoàn tác có lý do, Kiosk, Báo cáo & Xuất CSV an toàn).
+- [ ] Nhóm tiếp tục chạy migration `006_expansion_features.sql` trên DB dev/test (`npm run db:migrate`, `npm run db:test:setup`) và chọn các mảng tiếp theo (Thông báo, Sau sự kiện, Nhân sự BTC, Tài trợ, Quản trị, Tương tác & AI).

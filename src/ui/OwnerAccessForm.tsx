@@ -46,7 +46,7 @@ export function OwnerAccessForm({ event }: { event: EventDto }) {
       if (error instanceof AppError && error.retryAfter) setWaitSeconds(error.retryAfter);
     } finally { sending.current = false; if (mounted.current) setBusy(false); }
   }
-  return <section className="panel narrow">
+  return <section className="panel narrow poster-form">
     <Link className="back-link" href={`/events/${event.publicCode}`}>← Thông tin sự kiện</Link>
     <p className="eyebrow">Tìm lại riêng</p><PageHeading>Mở hồ sơ của bạn</PageHeading><p className="event-name">{event.name}</p>
     <p id="access-help">Dùng mã truy cập riêng đã lưu sau đăng ký. Mã đối chiếu, email và MSSV không mở được hồ sơ. Chỉ nhập mã trong bản thử này, giữ mã bí mật.</p>

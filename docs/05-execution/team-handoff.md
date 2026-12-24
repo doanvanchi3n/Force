@@ -1,7 +1,7 @@
 ---
 title: Force — Bàn giao môi trường và tiếp tục triển khai
 status: active
-updated: 2026-12-09
+updated: 2026-12-24
 tags: [force, execution, handoff]
 ---
 
@@ -11,23 +11,22 @@ Tài liệu này hướng dẫn tiếp quản; [pha hiện tại](current-sprint
 
 ## Lấy đúng nhánh
 
-Nhánh bàn giao là `feat/force-core-dev`. `main` giữ vault đã tinh gọn; `olddate` giữ main cũ. Chưa có quyết định merge dev vào main. Máy mới:
+Từ **24/12/2026**, nhánh làm việc và phát hành chính thức là **`main`** (đã chuyển toàn bộ mã nguồn EMS 3 Actor từ `feat/event-platform-ui` sang). Nhánh **`outdatev1`** lưu nguyên trạng bản `main` cũ (gồm PR #71 và `checklist-evidence-map.md`); nhánh **`olddate`** giữ kho cũ trước tinh gọn ngày 01/12/2026. Máy mới:
 
 ```bash
-git clone --branch feat/force-core-dev git@github.com:doanvanchi3n/Force.git
+git clone --branch main git@github.com:doanvanchi3n/Force.git
 cd Force
 git status --short
 git log -3 --oneline
 ```
 
-Máy đã có repo: kiểm tra/lưu thay đổi cá nhân trước, `git fetch origin`, `git switch feat/force-core-dev`, rồi `git pull --ff-only`. Không dùng reset/clean để giải quyết working tree bẩn. Mỗi thành viên tạo nhánh từ mốc dev đã đồng bộ, ví dụ `git switch -c feat/us-05-cancel-dev`; tránh nhiều người push chung nhánh bàn giao. PR đối chiếu base `feat/force-core-dev` cho đến khi nhóm quyết định merge main.
+Máy đã có repo: kiểm tra/lưu thay đổi cá nhân trước, `git fetch origin`, `git switch main`, rồi `git pull --ff-only`. Không dùng reset/clean để giải quyết working tree bẩn. Mỗi thành viên tách nhánh tính năng từ `main`, ví dụ `git switch -c feat/ten-tinh-nang`.
 
 ## Phần đã có và phần kế tiếp
 
-- US-01/02 đã có bootstrap, xem sự kiện, create/replay nguyên tử Registration/audit/receipt. Commit nền `cc0896ca337907dd301548fec717fc1ac7b02778`.
-- US-03/04 đã có bàn giao mã riêng, lookup, cookie owner8 giờ cố định, query trạng thái hiện tại và logout. Xem [spec US-03/04](../../_bmad-output/implementation-artifacts/spec-us-03-04-truy-cap-ho-so-rieng-core-dev.md) và evidence trong [AC](../01-product/acceptance-criteria.md). Git log của nhánh xác định commit bàn giao cuối cùng; không dùng commit nền US-01/02 làm đầu nhánh mới.
-- Các quyết định đã duyệt ở D-05…08 trong [decision log](decision-log.md): Next.js/TypeScript/PostgreSQL, dữ liệu giả, Campus Friendly/Bento Blue–Orange–White; tự lưu mã riêng, mất mã chưa cấp lại, mã dùng lại tới reset DB dev. Không hỏi chọn lại stack hoặc thiết kế lại các màn hình đã có.
-- Việc tiếp theo theo dependency là **US-05 — hủy đăng ký**, còn draft/chưa được giao triển khai. Đọc BR-05/06/10/11, contract/version/receipt, UX xác nhận và OQ-05 trước khóa spec. US-06 (đăng nhập email + OTP, vai trò Ban tổ chức/Cộng tác viên, tạo sự kiện, tab sự kiện) đã có trên nhánh `feat/us-06-btc-access-dev`; US-07…11 tách nhánh từ đó và đọc [hướng dẫn khu BTC](btc-guide.md). Không lấy role switch/prototype làm auth. Chưa pilot/client approval/dữ liệu thật.
+- **Đã hoàn thiện & live trên Cloud (24/12/2026):** toàn bộ EMS 3 Actor (**Admin / Câu lạc bộ / Sinh viên**), US-01…11, đăng nhập mật khẩu `scrypt` (`/login`), Danh bạ 21 CLB VKU (`/clubs`), Quản lý Tài liệu & Thể lệ PDF lưu DB (`bytea`), Cuộc thi đa hình thức + vai trò Giám khảo (`judge`), Vé điện tử QR PNG inline + PDF gửi thật qua Resend (`mail.force.ap.vn` Verified), triển khai live tại `https://force-delta.vercel.app` kết nối Supabase `force-events` (`ap-southeast-1`). Xem [pha hiện tại](current-sprint-or-phase.md), [decision log](decision-log.md) (D-05…D-23) và [Audit & Kiến trúc EMS 3 Actor](ems-3-actor-audit-and-architecture.md).
+- **Biến môi trường & bí mật:** `.env.local` (chứa `RESEND_API_KEY`, `DATABASE_URL`) và `.env.test` luôn gitignore — tuyệt đối không commit. Trên Vercel (`force`), `DATABASE_URL` và `RESEND_API_KEY` đặt dạng `sensitive` (Encrypted) và dùng Supavisor IPv4 pooler `:6543` kèm `DATABASE_SSL=true` (không gắn `?sslmode=require` trong URI vì `pg` sẽ ép `verify-full`).
+- **Phần đang chờ bên ngoài / backlog pilot:** Vercel xử lý Public Suffix List cho tên miền `.ap.vn` (`force.ap.vn`), xác nhận hợp tác VSC và các câu hỏi mở `OQ-01…10` trước khi mở pilot dữ liệu sinh viên thật.
 
 ## Khởi động và kiểm tra máy
 

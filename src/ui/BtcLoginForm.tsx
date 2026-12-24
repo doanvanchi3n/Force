@@ -92,7 +92,7 @@ export function BtcLoginForm() {
   const status = busy ? (step === "email" ? "Đang gửi mã tới email…" : "Đang xác minh mã…") : waitSeconds ? `Chờ ${waitSeconds} giây trước lần thử tiếp theo.` : step === "code" ? "Mã có hiệu lực 10 phút, tối đa 5 lần nhập sai." : "Phiên dùng tối đa 8 giờ; đăng xuất sẽ thu hồi phiên hiện tại.";
   return <main id="main" className="btc-login">
     <section className="btc-login-intro" aria-labelledby="btc-intro-title">
-      <p className="btc-logo"><span className="btc-logo-mark" aria-hidden="true">f</span><span className="btc-logo-text">force<em>.</em></span></p>
+      <p className="btc-logo"><span className="btc-logo-mark" aria-hidden="true">F</span><span className="btc-logo-text">force<em>.</em></span></p>
       <div className="btc-login-copy">
         <p className="btc-sidebar-tag">Ban tổ chức</p>
         <h2 id="btc-intro-title">Đón đúng người,<br />ghi nhận đúng sự kiện.</h2>
@@ -107,6 +107,12 @@ export function BtcLoginForm() {
     <section className="btc-login-panel">
       <div className="btc-login-form">
         <PageHeading>Đăng nhập BTC</PageHeading>
+        <div className="notice info" style={{ marginBottom: 14 }}>
+          <strong>Đã có mật khẩu?</strong>
+          <p style={{ margin: 0 }}>
+            <Link href="/login">Đăng nhập nhanh bằng Email & Mật khẩu tại /login →</Link>
+          </p>
+        </div>
         {step === "email"
           ? <p id="btc-login-help" className="btc-login-lead">Nhập email đã được Ban tổ chức thêm vào hệ thống. Chúng tôi sẽ gửi mã xác nhận 6 số.</p>
           : <p id="btc-login-help" className="btc-login-lead">Nếu <strong>{email}</strong> có quyền BTC, mã 6 số vừa được gửi tới hộp thư đó.</p>}
@@ -127,7 +133,11 @@ export function BtcLoginForm() {
               <button type="button" className="btc-link-button" onClick={changeEmail} disabled={busy}>Đổi email</button>
             </div>
           </form>}
-        <p className="btc-login-alt"><Link href="/">← Về trang sự kiện cho người tham dự</Link></p>
+        <p className="btc-login-alt">
+          <Link href="/login">Đăng nhập bằng Email & Mật khẩu →</Link>
+          <br />
+          <Link href="/">← Về trang sự kiện cho người tham dự</Link>
+        </p>
       </div>
     </section>
   </main>;

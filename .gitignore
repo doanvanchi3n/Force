@@ -25,6 +25,9 @@ test-results/
 playwright-report/
 __pycache__/
 
+# Local runtime uploads (workshop materials, never stored in public/).
+/.data/
+
 # Local source checkouts, backups, and temporary machine state.
 /.tools/
 /.local/
@@ -35,3 +38,4 @@ __pycache__/
 /_bmad/custom/config.user.toml
 /_bmad/render/*
 !/_bmad/render/.gitignore
+.vercel

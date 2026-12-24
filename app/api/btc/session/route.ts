@@ -1,8 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { verifyBtcLoginCode, logoutBtc } from "../../../../src/application/btc-access";
+import { sessionHash } from "../../../../src/application/owner-access";
 import { btcStore } from "../../../../src/infrastructure/btc-access";
 import { btcLimiter } from "../../../../src/infrastructure/create-limiter";
-import { btcToken, checkOwnerRequest, errorResponse, noStore, readJson, setBtcCookie } from "../../../../src/infrastructure/http";
+import {
+  btcToken,
+  checkOwnerRequest,
+  errorResponse,
+  noStore,
+  readJson,
+  setBtcCookie,
+  setUserCookie,
+  userToken,
+} from "../../../../src/infrastructure/http";
+import { platformStore } from "../../../../src/infrastructure/platform";
 import { AppError } from "../../../../src/domain/registration";
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
@@ -23,8 +34,11 @@ export async function DELETE(request: Request) {
   try {
     const secure = checkOwnerRequest(request, true);
     await logoutBtc(btcStore, btcToken(request));
+    const uHash = sessionHash(userToken(request));
+    if (uHash) await platformStore.revokeUserSession(uHash);
     const response = Response.json({ data: { authenticated: false }, requestId }, { headers: noStore });
     setBtcCookie(response, "", secure);
+    setUserCookie(response, "", secure);
     console.info(JSON.stringify({ requestId, action: "btc_logout", result: "success" }));
     return response;
   } catch (error) { return errorResponse(error, requestId); }

@@ -10,6 +10,10 @@ tags: [force, ux, screens]
 
 [[docs/03-ui-ux/design-system|Design system]] sở hữu token/component; [[docs/01-product/user-flows-and-screens|Flows]] sở hữu thứ tự/route; [[docs/01-product/acceptance-criteria|AC/BR]] sở hữu nghiệp vụ. Các trạng thái core mạng thật dưới đây là yêu cầu đề xuất để triển khai. **HTML cục bộ chỉ nạp fixture tức thì, không chứng minh loading, timeout, auth, persistence hoặc nhiều máy.**
 
+## Phạm vi poster D-16/D-17/D-18
+
+Các route công khai `/`, `/clubs`, `/clubs/{slug}`, `/events/{eventCode}`, `/register`, `/lookup`, `/registration` và khu BTC (`/btc`, `/btc/events`, `/btc/clubs`, `/btc/users`, workspace 7 tab + Kiosk) dùng hoàn chỉnh ngôn ngữ poster và dashboard sáng đã chốt cho `/mock`, nối trực tiếp với PostgreSQL/API thật. Route/luồng bảo mật US-01…05 và guard phân quyền BTC vẫn được giữ nguyên; 360px và zoom 200% không tràn ngang, giữ focus bàn phím, live region và dialog xác nhận.
+
 ## Bố cục và dữ liệu hiển thị
 
 | Surface | Bố cục/component | Dữ liệu và hành động |

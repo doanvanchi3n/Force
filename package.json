@@ -6,6 +6,7 @@
   "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
+    "dev:lan": "next dev --hostname 0.0.0.0",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint app src tests scripts/*.mjs *.ts *.mjs --no-warn-ignored",
