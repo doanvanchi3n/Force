@@ -10,6 +10,8 @@ tags: [force, ux]
 
 Người dùng chọn **Campus Friendly + Bento Grid, Blue/Orange/White** ngày 18/11, cùng Markdown và HTML bấm thử. Token/kích thước/chi tiết dưới đây kế thừa V1, vẫn chờ xem xét; không là nhận diện chính thức VSC. [[docs/03-ui-ux/screen-specs|Screen specs]] sở hữu hành vi và sai khác prototype. Đây là nguồn hình thức đang dùng thay `DESIGN.md` cũ; không chọn lại style từ thư viện.
 
+Ngày 22–23/12/2026, D-16/D-17/D-18 mở rộng hoàn chỉnh ngôn ngữ poster và dashboard sáng của `/mock` sang sản phẩm chính: nền kem `#F3F1EC`, xanh `#3B36F4`, cam `#FF6B35`, vàng `#FFC83D`, chữ Anton cho tiêu đề và Be Vietnam Pro cho nội dung; trang khám phá `/`, trang CLB `/clubs`, thẻ vé răng cưa, mã QR SVG thực và dashboard BTC sidebar sáng với 7 tab hoạt động đầy đủ. Không nhập store RAM hay OTP giả của `/mock`.
+
 ## Token
 
 | Token màu | Giá trị | Cách dùng |

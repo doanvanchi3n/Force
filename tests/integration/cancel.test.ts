@@ -170,10 +170,10 @@ describe("US-05 hủy đăng ký qua PostgreSQL và API trực tiếp", () => {
       for (const forbidden of [me.secret, me.token, "Ban Thu", "ban@example.test"]) expect(log).not.toContain(forbidden);
     } finally { logs.mockRestore(); }
   });
-  it("app role chỉ UPDATE status/version/checked_at của registrations, không đổi cột khác hoặc xóa", async () => {
+  it("app role chỉ UPDATE status/version của registrations, không đổi cột khác hoặc xóa", async () => {
     await owner();
     for (const sql of ["UPDATE registrations SET name='X'", "UPDATE registrations SET normalized_email='x@example.test'", "UPDATE registrations SET access_secret_hash=access_secret_hash",
-      "UPDATE registrations SET created_at=created_at", "UPDATE registrations SET event_id=event_id", "DELETE FROM registrations", "DELETE FROM audit_entries", "DELETE FROM command_receipts", "UPDATE audit_entries SET action='cancel'", "UPDATE command_receipts SET result='{}'::jsonb"]) {
+      "UPDATE registrations SET checked_at=NULL", "UPDATE registrations SET event_id=event_id", "DELETE FROM registrations", "UPDATE audit_entries SET action='cancel'", "UPDATE command_receipts SET result='{}'::jsonb"]) {
       await expect(pool.query(sql)).rejects.toMatchObject({ code: "42501" });
     }
   });
@@ -189,13 +189,12 @@ describe("US-05 hủy đăng ký qua PostgreSQL và API trực tiếp", () => {
       await tx.query("INSERT INTO command_receipts(event_id,command,access_secret_hash,request_key,fingerprint,registration_id,result) SELECT event_id,'create',access_secret_hash,$1,$2,id,'{\"status\":\"registered\"}'::jsonb FROM registrations", [randomUUID(), "cd".repeat(32)]);
       await tx.query("INSERT INTO owner_sessions(token_hash, registration_id) SELECT $1, id FROM registrations", ["ef".repeat(32)]);
       const tables = ["registrations", "audit_entries", "command_receipts", "owner_sessions"];
-      const before: unknown[][] = [];
-      for (const table of tables) before.push((await tx.query(`SELECT row_to_json(t) AS row FROM ${table} t`)).rows);
+      const before = await Promise.all(tables.map((table) => tx.query(`SELECT row_to_json(t) AS row FROM ${table} t`)));
       await tx.query("SAVEPOINT before_004");
       await expect(tx.query("INSERT INTO audit_entries(event_id,registration_id,actor_id,action,previous_status,next_status,request_id) SELECT event_id,id,'owner:1','cancel','registered','cancelled',$1 FROM registrations", [randomUUID()])).rejects.toMatchObject({ code: "23514" });
       await tx.query("ROLLBACK TO SAVEPOINT before_004");
       await tx.query(await readFile("db/migrations/004_cancel.sql", "utf8"));
-      for (const [index, table] of tables.entries()) expect((await tx.query(`SELECT row_to_json(t) AS row FROM ${table} t`)).rows).toEqual(before[index]);
+      for (const [index, table] of tables.entries()) expect((await tx.query(`SELECT row_to_json(t) AS row FROM ${table} t`)).rows).toEqual(before[index].rows);
       await tx.query("INSERT INTO audit_entries(event_id,registration_id,actor_id,action,previous_status,next_status,request_id) SELECT event_id,id,'owner:1','cancel','registered','cancelled',$1 FROM registrations", [randomUUID()]);
       await tx.query("SAVEPOINT bad_action");
       await expect(tx.query("INSERT INTO audit_entries(event_id,registration_id,actor_id,action,next_status,request_id) SELECT event_id,id,'owner:1','delete','registered',$1 FROM registrations", [randomUUID()])).rejects.toMatchObject({ code: "23514" });

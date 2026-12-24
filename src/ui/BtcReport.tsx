@@ -1,139 +1,18 @@
 "use client";
-import { useCallback } from "react";
-import { type BtcSummary } from "../contracts/btc-access";
-import { computeEventSummary } from "../domain/summary";
+import { useCallback, useState } from "react";
+import type { BtcExportSnapshot, BtcSummary } from "../contracts/btc-access";
 import { useWorkspace } from "./BtcEvent";
-import { FailureNotice, isSummary, useBtcResource } from "./BtcSession";
-import { ReportExportPanel } from "./ReportExportPanel";
+import { Checking, FailureNotice, isSummary, useBtcResource } from "./BtcSession";
+import { DownloadIcon, PrinterIcon, StarIcon } from "./Icons";
+import { PaginationBar } from "./UiPrimitives";
 
-function ReportSummaryContent({ eventCode, canExport }: { eventCode: string; canExport: boolean }) {
-  const accept = useCallback((value: unknown): value is BtcSummary => isSummary(value), []);
-  const { data, failure, busy, reload } = useBtcResource(
-    `/api/btc/events/${encodeURIComponent(eventCode)}/summary`,
-    accept,
-  );
-
-  const summary = data ? computeEventSummary(data) : null;
-
+function isSnapshot(value: unknown): value is BtcExportSnapshot {
   return (
-    <section aria-labelledby="btc-report-title">
-      <div className="btc-report-head">
-        <div>
-          <p className="btc-card-label">Báo cáo sự kiện</p>
-          <h2 id="btc-report-title">Đối chiếu số liệu với danh sách</h2>
-        </div>
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => void reload()}
-          disabled={busy}
-        >
-          {busy ? "Đang tải số liệu…" : "Làm mới số liệu"}
-        </button>
-      </div>
-
-      {!data && !failure && (
-        <p className="btc-stat-note" role="status" aria-live="polite">
-          Đang đọc số liệu từ cùng một snapshot dữ liệu…
-        </p>
-      )}
-
-      {failure && (
-        <div className="btc-report-error">
-          <FailureNotice failure={failure} />
-          {failure === "unavailable" && (
-            <button type="button" className="button" onClick={() => void reload()} disabled={busy}>
-              Thử lại
-            </button>
-          )}
-        </div>
-      )}
-
-      {summary && (
-        <>
-          <ul className="btc-stats btc-stats-5" aria-label="Số liệu tổng hợp sự kiện">
-            <li className="btc-stat total">
-              <span className="btc-stat-label">Tổng đăng ký</span>
-              <strong>{summary.counts.total}</strong>
-              <span className="btc-stat-hint">Chờ + Đã tham dự + Đã hủy</span>
-            </li>
-            <li className="btc-stat active">
-              <span className="btc-stat-label">Còn hiệu lực</span>
-              <strong>{summary.counts.active}</strong>
-              <span className="btc-stat-hint">Chờ check-in + Đã tham dự</span>
-            </li>
-            <li className="btc-stat checked">
-              <span className="btc-stat-label">Đã tham dự</span>
-              <strong>{summary.counts.checked}</strong>
-              <span className="btc-stat-hint">Đã ghi nhận check-in</span>
-            </li>
-            <li className="btc-stat cancelled">
-              <span className="btc-stat-label">Đã hủy</span>
-              <strong>{summary.counts.cancelled}</strong>
-              <span className="btc-stat-hint">Không tính vào mẫu số tỷ lệ</span>
-            </li>
-            <li className="btc-stat rate">
-              <span className="btc-stat-label">Tỷ lệ tham dự</span>
-              <strong>{summary.attendanceRatePercent}%</strong>
-              <span className="btc-stat-hint">
-                {summary.hasActiveRegistrations
-                  ? `${summary.counts.checked}/${summary.counts.active} hồ sơ còn hiệu lực`
-                  : summary.zeroDenominatorLabel}
-              </span>
-            </li>
-          </ul>
-
-          <section className="btc-card" aria-labelledby="btc-report-table-title">
-            <p className="btc-card-label">Bảng đối chiếu</p>
-            <h3 id="btc-report-table-title">Chi tiết theo trạng thái hồ sơ</h3>
-            <div className="btc-table-wrap">
-              <table className="btc-table btc-report-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Nhóm trạng thái</th>
-                    <th scope="col">Định nghĩa đối chiếu</th>
-                    <th scope="col">Số lượng</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Chờ check-in</strong></td>
-                    <td>Hồ sơ ở trạng thái <code>registered</code></td>
-                    <td className="btc-code">{summary.counts.registered}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Đã tham dự</strong></td>
-                    <td>Hồ sơ ở trạng thái <code>checked</code></td>
-                    <td className="btc-code">{summary.counts.checked}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Còn hiệu lực</strong></td>
-                    <td><code>registered + checked</code> (mẫu số tính tỷ lệ)</td>
-                    <td className="btc-code">{summary.counts.active}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Đã hủy</strong></td>
-                    <td>Hồ sơ ở trạng thái <code>cancelled</code></td>
-                    <td className="btc-code">{summary.counts.cancelled}</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Tổng cộng</strong></td>
-                    <td><code>registered + checked + cancelled</code></td>
-                    <td className="btc-code">{summary.counts.total}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="btc-detail-note">
-              Số liệu được đọc trực tiếp từ một snapshot dữ liệu hồ sơ của sự kiện.{" "}
-              {canExport
-                ? "Bạn có thể xem trước và tải đúng tệp CSV ở mục Xuất báo cáo CSV bên dưới."
-                : "Tài khoản hiện không có quyền Xuất dữ liệu."}
-            </p>
-          </section>
-        </>
-      )}
-    </section>
+    !!value &&
+    typeof value === "object" &&
+    Array.isArray((value as BtcExportSnapshot).columns) &&
+    Array.isArray((value as BtcExportSnapshot).rows) &&
+    typeof (value as BtcExportSnapshot).csvText === "string"
   );
 }
 
@@ -141,22 +20,192 @@ export function BtcReportView() {
   const { event } = useWorkspace();
   const canReport = event.permissions.includes("report");
   const canExport = event.permissions.includes("export");
+  const [csvPage, setCsvPage] = useState(1);
+  const CSV_PAGE_SIZE = 20;
+
+  const acceptSummary = useCallback((v: unknown): v is BtcSummary => isSummary(v), []);
+  const { data: summary, failure: sumFail } = useBtcResource(
+    canReport ? `/api/btc/events/${encodeURIComponent(event.eventCode)}/summary` : "",
+    acceptSummary,
+  );
+
+  const acceptExport = useCallback((v: unknown): v is BtcExportSnapshot => isSnapshot(v), []);
+  const { data: snapshot, failure: expFail, reload: reloadSnapshot } = useBtcResource(
+    canExport ? `/api/btc/events/${encodeURIComponent(event.eventCode)}/export` : "",
+    acceptExport,
+  );
+
+  if (!canReport) {
+    return (
+      <div className="notice warning">
+        <h2>Chưa có quyền xem báo cáo</h2>
+        <p>Tài khoản của bạn cần quyền “Xem báo cáo” để xem thống kê sự kiện này.</p>
+      </div>
+    );
+  }
+
+  if (sumFail === "forbidden") return <FailureNotice failure="forbidden" />;
+  if (!summary && !sumFail) return <Checking leaving={false} text="Đang tổng hợp số liệu báo cáo…" />;
+
+  const active = summary?.active ?? (summary ? summary.registered + summary.checked : 0);
+  const rate = summary?.attendanceRate ?? (active > 0 && summary ? Math.round((100 * summary.checked) / active) : 0);
+  const cancelRate = summary?.cancelRate ?? (summary && summary.total > 0 ? Math.round((100 * summary.cancelled) / summary.total) : 0);
+  const noShowRate = summary?.noShowRate ?? (active > 0 && summary ? Math.round((100 * summary.registered) / active) : 0);
 
   return (
-    <div className="btc-report-stack">
-      {canReport ? (
-        <ReportSummaryContent eventCode={event.eventCode} canExport={canExport} />
-      ) : (
-        <p className="btc-stat-note" role="status">
-          Số liệu báo cáo cần quyền <strong>Xem báo cáo</strong>. Không có dữ liệu nào được hiển thị.
-        </p>
+    <div style={{ display: "grid", gap: 20 }}>
+      {summary && (
+        <>
+          <ul className="btc-stats" aria-label="Báo cáo tổng hợp">
+            <li className="btc-stat total">
+              <span className="btc-stat-label">Tổng hồ sơ</span>
+              <strong>{summary.total}</strong>
+              <span className="btc-stat-hint">Gồm cả hồ sơ đã hủy</span>
+            </li>
+            <li className="btc-stat checked">
+              <span className="btc-stat-label">Tỷ lệ Check-in</span>
+              <strong>{rate}%</strong>
+              <span className="btc-stat-hint">
+                {summary.checked} / {active} đăng ký hiệu lực
+              </span>
+            </li>
+            <li className="btc-stat">
+              <span className="btc-stat-label">Tỷ lệ Vắng mặt (No-show)</span>
+              <strong>{noShowRate}%</strong>
+              <span className="btc-stat-hint">{summary.registered} người đã ĐK nhưng chưa đến</span>
+            </li>
+            <li className="btc-stat cancelled">
+              <span className="btc-stat-label">Tỷ lệ Hủy đăng ký</span>
+              <strong>{cancelRate}%</strong>
+              <span className="btc-stat-hint">{summary.cancelled} lượt đã hủy</span>
+            </li>
+          </ul>
+
+          <section className="btc-card">
+            <h2>Phân bố trạng thái chi tiết</h2>
+            {summary.total > 0 && (() => {
+              const other = (summary.pendingApproval ?? 0) + (summary.waitlisted ?? 0) + (summary.rejected ?? 0);
+              const pct = (n: number) => `${Math.max(0, (n / summary.total) * 100)}%`;
+              return (
+                <div className="report-dist-bar" role="img" aria-label={`Đã tham dự ${summary.checked}, Đã đăng ký ${summary.registered}, Đã hủy ${summary.cancelled}, Khác ${other}`}>
+                  {summary.checked > 0 && <i className="seg-checked" style={{ width: pct(summary.checked) }} />}
+                  {summary.registered > 0 && <i className="seg-registered" style={{ width: pct(summary.registered) }} />}
+                  {other > 0 && <i className="seg-other" style={{ width: pct(other) }} />}
+                  {summary.cancelled > 0 && <i className="seg-cancelled" style={{ width: pct(summary.cancelled) }} />}
+                </div>
+              );
+            })()}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <span className="badge">Đã đăng ký: {summary.registered}</span>
+              <span className="badge success">Đã tham dự: {summary.checked}</span>
+              <span className="badge warning">Chờ duyệt: {summary.pendingApproval ?? 0}</span>
+              <span className="badge warning">Hàng chờ: {summary.waitlisted ?? 0}</span>
+              <span className="badge danger">Đã hủy: {summary.cancelled}</span>
+              <span className="badge danger">Từ chối: {summary.rejected ?? 0}</span>
+              {summary.feedbackCount !== undefined && summary.feedbackCount > 0 && summary.avgRating !== null && summary.avgRating !== undefined && (
+                <span className="badge warning">
+                  <StarIcon size={12} filled /> Đánh giá trung bình: {summary.avgRating}/5 ({summary.feedbackCount} lượt)
+                </span>
+              )}
+            </div>
+          </section>
+        </>
       )}
-      <ReportExportPanel
-        key={`${event.eventCode}:${canExport ? "1" : "0"}`}
-        eventCode={event.eventCode}
-        canExport={canExport}
-        timezone={event.timezone}
-      />
+
+      {canExport ? (
+        <section className="btc-card">
+          <div className="btc-section-row">
+            <div>
+              <h2 style={{ margin: 0 }}>Xem trước và xuất tệp CSV</h2>
+              <p className="helper" style={{ margin: 0 }}>
+                {snapshot
+                  ? `Snapshot ${snapshot.rows.length} bản ghi (gồm cả đã hủy), tạo lúc ${new Intl.DateTimeFormat("vi-VN", {
+                      dateStyle: "short",
+                      timeStyle: "medium",
+                      timeZone: event.timezone,
+                    }).format(new Date(snapshot.snapshotAt))}.`
+                  : "Đang tạo bản xem trước…"}
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} className="no-print">
+              <button type="button" className="button secondary sm" onClick={() => void reloadSnapshot()}>
+                Làm mới snapshot
+              </button>
+              <button type="button" className="button secondary sm" onClick={() => window.print()}>
+                <PrinterIcon size={14} /> In / Lưu PDF
+              </button>
+              <a className="button primary sm" href={`/api/btc/events/${encodeURIComponent(event.eventCode)}/export?format=csv`}>
+                <DownloadIcon size={14} /> Tải CSV / Excel (UTF-8)
+              </a>
+            </div>
+          </div>
+
+          {expFail && <FailureNotice failure={expFail} />}
+          {snapshot && (() => {
+            const safePage = Math.min(csvPage, Math.max(1, Math.ceil(snapshot.rows.length / CSV_PAGE_SIZE)));
+            const pagedRows = snapshot.rows.slice((safePage - 1) * CSV_PAGE_SIZE, safePage * CSV_PAGE_SIZE);
+            return (
+              <div className="btc-table-wrap" style={{ boxShadow: "none", marginTop: 12 }}>
+                <table className="btc-table">
+                  <thead>
+                    <tr>
+                      {snapshot.columns.map((col) => (
+                        <th key={col} scope="col">
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pagedRows.length ? (
+                      pagedRows.map((cells, idx) => (
+                        <tr key={idx}>
+                          <td className="btc-code">{cells[0]}</td>
+                          <td>{cells[1]}</td>
+                          <td>{cells[2]}</td>
+                          <td>{cells[3]}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} style={{ textAlign: "center", color: "var(--muted)" }}>
+                          Chưa có bản ghi nào (tệp tải xuống sẽ chỉ gồm dòng tiêu đề).
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+                <PaginationBar page={safePage} pageSize={CSV_PAGE_SIZE} total={snapshot.rows.length} onPageChange={setCsvPage} />
+              </div>
+            );
+          })()}
+          {snapshot && snapshot.feedbacks && snapshot.feedbacks.length > 0 && (
+            <div style={{ marginTop: 20 }}>
+              <h3>Đánh giá từ người tham dự ({snapshot.feedbacks.length})</h3>
+              <ul className="btc-list">
+                {snapshot.feedbacks.map((fb) => (
+                  <li key={fb.displayCode}>
+                    <span className="badge warning">
+                      <StarIcon size={12} filled /> {fb.rating}/5
+                    </span>
+                    <div>
+                      <strong>
+                        {fb.name} ({fb.displayCode})
+                      </strong>
+                      <span>{fb.comment || "Không có nhận xét thêm."}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      ) : (
+        <div className="notice info">
+          <h2>Xuất dữ liệu CSV</h2>
+          <p>Bạn cần quyền “Xuất dữ liệu” để xem trước và tải tệp CSV.</p>
+        </div>
+      )}
     </div>
   );
 }

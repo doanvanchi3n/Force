@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { parseBtcEmail, parseBtcOtp } from "../domain/btc-access";
 import { AppError } from "../domain/registration";
-import { clearPendingBtcMutations } from "./BtcSession";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
 
@@ -39,13 +38,10 @@ export function BtcLoginForm() {
   const [notice, setNotice] = useState<"expired" | "logged_out" | null>(null);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   useEffect(() => {
-    // Đã có phiên hợp lệ mà mở /btc/login thì vào thẳng danh sách sự kiện; khi vừa chuyển về do hết phiên/đăng xuất thì giữ trang đăng nhập.
+    // Đã có phiên hợp lệ thì vào thẳng danh sách sự kiện; lý do chuyển về chỉ là nhãn hiển thị, không là quyền.
     const reason = new URLSearchParams(window.location.search).get("reason");
-    const validReason = reason === "expired" || reason === "logged_out" ? reason : null;
-    if (validReason) clearPendingBtcMutations();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Đọc query sau hydration.
-    setNotice(validReason);
-    if (validReason) return;
+    setNotice(reason === "expired" || reason === "logged_out" ? reason : null);
     const controller = new AbortController();
     fetch("/api/btc/events", { cache: "no-store", signal: controller.signal })
       .then((response) => { if (response.ok && mounted.current) router.replace("/btc"); })
@@ -87,7 +83,6 @@ export function BtcLoginForm() {
     await run(async () => {
       const data = await post("/api/btc/session", input, "Mã không đúng hoặc đã hết hạn. Kiểm tra email mới nhất hoặc gửi lại mã.");
       if (data?.authenticated !== true) throw new Error("Invalid login");
-      clearPendingBtcMutations();
       if (!mounted.current) return;
       setCode(""); router.push("/btc");
     });
@@ -97,7 +92,7 @@ export function BtcLoginForm() {
   const status = busy ? (step === "email" ? "Đang gửi mã tới email…" : "Đang xác minh mã…") : waitSeconds ? `Chờ ${waitSeconds} giây trước lần thử tiếp theo.` : step === "code" ? "Mã có hiệu lực 10 phút, tối đa 5 lần nhập sai." : "Phiên dùng tối đa 8 giờ; đăng xuất sẽ thu hồi phiên hiện tại.";
   return <main id="main" className="btc-login">
     <section className="btc-login-intro" aria-labelledby="btc-intro-title">
-      <p className="btc-logo"><span className="btc-logo-mark" aria-hidden="true">f</span><span className="btc-logo-text">force<em>.</em></span></p>
+      <p className="btc-logo"><span className="btc-logo-mark" aria-hidden="true">F</span><span className="btc-logo-text">force<em>.</em></span></p>
       <div className="btc-login-copy">
         <p className="btc-sidebar-tag">Ban tổ chức</p>
         <h2 id="btc-intro-title">Đón đúng người,<br />ghi nhận đúng sự kiện.</h2>
@@ -112,6 +107,12 @@ export function BtcLoginForm() {
     <section className="btc-login-panel">
       <div className="btc-login-form">
         <PageHeading>Đăng nhập BTC</PageHeading>
+        <div className="notice info" style={{ marginBottom: 14 }}>
+          <strong>Đã có mật khẩu?</strong>
+          <p style={{ margin: 0 }}>
+            <Link href="/login">Đăng nhập nhanh bằng Email & Mật khẩu tại /login →</Link>
+          </p>
+        </div>
         {step === "email"
           ? <p id="btc-login-help" className="btc-login-lead">Nhập email đã được Ban tổ chức thêm vào hệ thống. Chúng tôi sẽ gửi mã xác nhận 6 số.</p>
           : <p id="btc-login-help" className="btc-login-lead">Nếu <strong>{email}</strong> có quyền BTC, mã 6 số vừa được gửi tới hộp thư đó.</p>}
@@ -132,7 +133,11 @@ export function BtcLoginForm() {
               <button type="button" className="btc-link-button" onClick={changeEmail} disabled={busy}>Đổi email</button>
             </div>
           </form>}
-        <p className="btc-login-alt"><Link href="/">← Về trang sự kiện cho người tham dự</Link></p>
+        <p className="btc-login-alt">
+          <Link href="/login">Đăng nhập bằng Email & Mật khẩu →</Link>
+          <br />
+          <Link href="/">← Về trang sự kiện cho người tham dự</Link>
+        </p>
       </div>
     </section>
   </main>;

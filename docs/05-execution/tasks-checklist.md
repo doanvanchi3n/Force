@@ -2,39 +2,39 @@
 title: Force — Checklist triển khai
 status: active
 namespace: force-core-2026-11-27
-updated: 2026-12-18
+updated: 2026-12-09
 tags: [force, tasks]
 ---
 
 # Checklist theo story
 
-Toàn bộ **US-01…11** đã được triển khai core dev dữ liệu hư cấu và hợp nhất lên `origin/main` (`c8be2ce`, PR `#44`, `#57`–`#64`). Nhánh `docs/syllabus-alignment-ba-qa` bổ sung bản vá hồi quy (`DEF-03`..`DEF-06`), bảng [AC-to-Test](ac-to-test-traceability.md), [kiểm toán 6 tuần](syllabus-audit-week-1-6.md) và các tài liệu `#65`/`#66`; checkbox story giữ mở đến khi chạy lại trọn bộ `test:integration` + `test:e2e` trên Docker `_test`, merge nhánh và rà soát nghiệm thu cuối kỳ (vẫn chưa phải client approval từ VSC). AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
+US-01/02 đã hiện thực, kiểm chứng và qua review kỹ thuật core dev theo D-07; chờ người dùng xem bản bàn giao/merge, checkbox story giữ trống đến khi hoàn tất quy trình này. US-03/04 đã được chọn core dev theo D-08, đang kiểm chứng và chờ review; US-05 trở đi còn backlog đề xuất; chưa có sprint/deadline nhóm cam kết. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
 
 ## Trước khởi công
 
 - [x] **T-00 — Khóa lát cắt US-01/02:** core dev dữ liệu giả, BR/AD và giới hạn OQ theo quyết định trực tiếp D-05/07; chưa pilot.
 - [x] **T-01 — Bootstrap US-01/02:** manifest/lockfile/Compose và lệnh setup/kiểm tra thật trong README; hai migration Event rồi Registration/audit/receipt. Auth BTC chờ US-06; không tạo schema story sau.
-- [x] **T-02 — Khóa phần dùng chung trước chia lane (`#58`, `5d27e69`):** đã khóa DTO/lỗi/quyền (`authorizeBtcRequest`), file boundaries và UX quyền BTC trước các story US-07…11.
+- [ ] **T-02 — Khóa phần dùng chung trước chia lane:** owner tích hợp chốt DTO/lỗi/quyền, file boundaries, fixture và trạng thái UX của story. Pass: không hai lane tự đổi contract; US-04/06 không thiếu UX quyền/login.
 
 ## E-01 — Đăng ký và theo dõi
 
-- [ ] **US-01 — Xem sự kiện.** Đã merge `main` (`#44`). Dependency: không. Surface S01; BR-01; AD-1/6/8. OQ-02 trước bootstrap, OQ-04 trước nhận thật. Pass: AC-01.1…3.
-- [ ] **US-02 — Một đăng ký hợp lệ.** Đã merge `main` (`#44`). Dependency: US-01. S02; BR-01/02/03/10/11/14; AD-1/2/3/5/6/8. OQ-03/04/05. Pass: AC-02.1…5.
-- [ ] **US-03 — Kết quả và quyền riêng.** Đã merge `main` (`#44`). Dependency: US-02. S03; BR-04/05/11/14; AD-2/5/6. OQ-06. Pass: AC-03.1…3.
-- [ ] **US-04 — Tìm lại riêng.** Đã merge `main` (`#44`). Dependency: US-03. S04→03; BR-05/11/14; AD-4/5/6. OQ-06. Pass: AC-04.1…3.
-- [ ] **US-05 — Hủy đăng ký.** Đã merge `main` (`#57`, `e9e1bcd`, `004_cancel.sql`). Dependency: US-04. S03/dialog; BR-05/06/10/11; AD-2/3/5. OQ-05. Pass: AC-05.1…3.
+- [ ] **US-01 — Xem sự kiện.** Dependency: không. Surface S01; BR-01; AD-1/6/8. OQ-02 trước bootstrap, OQ-04 trước nhận thật. Phạm vi: Event query/DTO, AppShell/EventPanel/CTA. Pass: AC-01.1…3, gồm đóng nhận server và360px/zoom200%; không catalogue/tạo event.
+- [ ] **US-02 — Một đăng ký hợp lệ.** Dependency: US-01. S02; BR-01/02/03/10/11/14; AD-1/2/3/5/6/8. OQ-03/04/05. Phạm vi: Registration/create/receipt/audit/migration tối thiểu và form. Pass: AC-02.1…5, kiểm tra DB cạnh tranh/replay/timeout, không lộ hồ sơ cũ; DX-01/02/04/08 được xử lý cho scope.
+- [ ] **US-03 — Kết quả và quyền riêng.** Dependency: US-02. S03; BR-04/05/11/14; AD-2/5/6. OQ-06. Đã triển khai dev theo D-08 và qua kiểm chứng độc lập/review kỹ thuật: receipt/status/mốc thật, handoff mã riêng qua reload, xác nhận đã lưu ngoài tab rồi mở phiên8 giờ. Chờ nhóm tiếp nhận/merge, chưa nghiệm thu client. Pass: AC-03.1…3, persist qua reload khi là core; không email/QR thật, không gọi mã tuần tự là secret.
+- [ ] **US-04 — Tìm lại riêng.** Dependency: US-03. S04→03; BR-05/11/14; AD-4/5/6. OQ-06. Đã triển khai dev theo D-08 và qua kiểm chứng độc lập/review kỹ thuật: OwnerAccess exchange/session/query/logout và UI S04→S03; mất mã chưa cấp lại. Chờ nhóm tiếp nhận/merge, chưa nghiệm thu client. Pass: AC-04.1…3, sai quyền/dò tìm không lộ người; DX-03/04 không được kế thừa.
+- [ ] **US-05 — Hủy đăng ký.** Dependency: US-04. S03/dialog; BR-05/06/10/11; AD-2/3/5. OQ-05. Phạm vi: owner cancel/audit/version và dialog. Pass: AC-05.1…3, đóng/Escape không mutation, race với check-in, không đôn chỗ/đăng ký lại; DX-02.
 
 ## E-02 — Đối chiếu tại cửa
 
-- [ ] **US-06 — Quyền BTC.** Đã merge `main` (`#59`, `c5dc5da`, `005_btc_access.sql`, D-09…14). Dependency: US-02. BR-09/14; AD-4/6/8. OQ-02/07. Pass: AC-06.1…3.
-- [ ] **US-07 — Tìm và lọc.** Đã merge `main` (`#60`, `1920a27`). Dependency: US-06. S05/06; BR-09/11/14; AD-1/4/6. Pass: AC-07.1…3.
-- [ ] **US-08 — Check-in một lần.** Đã merge `main` (`#61`, `41f4ada`, `006_check_in.sql`); đã vá hồi quy S06 & test `006+007` trên nhánh `docs/syllabus-alignment-ba-qa`, chờ rerun `_test`. Dependency: US-07. S06; BR-07/09/10/11; AD-1/2/3/4/6. OQ-07/09. Pass: AC-08.1…4.
-- [ ] **US-09 — Hoàn tác có dấu vết.** Đã merge `main` (`#62`, `3b0ca7b`, `007_undo_check_in.sql`). Dependency: US-08. S06/dialog; BR-08/09/10/11; AD-2/3/4. OQ-07. Pass: AC-09.1…3.
+- [ ] **US-06 — Quyền BTC.** Dependency: US-02. **Đã hiện thực core dev** trên `feat/us-06-btc-access-dev` (D-09…14, [hướng dẫn](btc-guide.md)); chờ review nhóm/merge nên chưa đánh dấu; BR-09/14; AD-4/6/8. OQ-02/07. Phạm vi: auth adapter/membership/guards và UX quyền. Pass: AC-06.1…3 qua API trực tiếp, phiên hết hạn/sai event; toolbar không là auth.
+- [ ] **US-07 — Tìm và lọc.** Dependency: US-06. S05/06; BR-09/11/14; AD-1/4/6. Phạm vi: list/search/filter và selected detail từ cùng Registration. Pass: AC-07.1…3, phân biệt empty/no match, giữ filter, chọn không check-in; DX-01/02/08 liên quan.
+- [ ] **US-08 — Check-in một lần.** Dependency: US-07. S06; BR-07/09/10/11; AD-1/2/3/4/6. OQ-07/09 trước cửa thật. Phạm vi: CheckIn/version/receipt/audit và xác nhận. Pass: AC-08.1…4, hai request và hủy cạnh tranh chỉ một thắng, timeout đối soát; không camera/offline từ DX-06/08.
+- [ ] **US-09 — Hoàn tác có dấu vết.** Dependency: US-08. S06/dialog; BR-08/09/10/11; AD-2/3/4. OQ-07. Phạm vi: UndoCheckIn/reason/audit, quyền riêng. Pass: AC-09.1…3, lý do 1–300, rollback khi audit lỗi, giữ lịch sử; DX-07/08.
 
 ## E-03 — Tổng hợp và báo cáo
 
-- [ ] **US-10 — Đối chiếu số liệu.** Đã merge `main` (`#63`, `908a6bd`); đã bổ sung E2E `btc-summary.spec.ts` trên nhánh `docs/syllabus-alignment-ba-qa`, chờ rerun `_test`. Dependency: US-08. S07; BR-09/10/12; AD-1/4/7. Pass: AC-10.1…3.
-- [ ] **US-11 — Đúng tệp đã preview.** Đã merge `main` (`#64`, `c8be2ce`). Dependency: US-10. S07; BR-09/11/13/14; AD-4/6/7/8. OQ-08/10. Pass: AC-11.1…3.
+- [ ] **US-10 — Đối chiếu số liệu.** Dependency: US-08, không cần09. S07; BR-09/10/12; AD-1/4/7. Phạm vi: summary snapshot/read, StatCard/ReportTable. Pass: AC-10.1…3, fixture 2/1/1→4/33%,0 mẫu số có nhãn; không waitlist/no-show từ DX-05.
+- [ ] **US-11 — Đúng tệp đã preview.** Dependency: US-10. S07; BR-09/11/13/14; AD-4/6/7/8. OQ-08/10 trước dữ liệu thật. Phạm vi: PrepareExport/snapshot/serializer, preview/download. Pass: AC-11.1…3, UTF-8/bốn cột/gồm đã hủy/cùng snapshot/CSV an toàn/quyền export; DX-05/08.
 
 ## Lane có thể tách sau T-02
 

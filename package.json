@@ -6,6 +6,7 @@
   "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
+    "dev:lan": "next dev --hostname 0.0.0.0",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint app src tests scripts/*.mjs *.ts *.mjs --no-warn-ignored",
@@ -13,7 +14,6 @@
     "test": "vitest run tests/unit",
     "test:integration": "node --env-file=.env.test --import tsx node_modules/vitest/vitest.mjs run tests/integration",
     "test:e2e": "node --env-file=.env.test node_modules/@playwright/test/cli.js test",
-    "test:uat": "node --env-file=.env.test node_modules/@playwright/test/cli.js test --config=playwright.uat.config.ts",
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "db:seed": "node --env-file=.env.local scripts/seed.mjs",
     "db:btc:admin": "node --env-file=.env.local scripts/btc-admin.mjs",

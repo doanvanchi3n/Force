@@ -47,6 +47,7 @@ async function login(page: Page, email: string) {
 }
 test("khu BTC không lồng header/footer công khai; trang người tham dự vẫn giữ", async ({ page }) => {
   await page.goto("/btc/login");
+  await expect(page.locator(".btc-login-form")).toBeVisible();
   await expect(page.locator(".site-header")).toHaveCount(0);
   await expect(page.locator("footer")).toHaveCount(0);
   await expect(page.locator("main#main")).toHaveCount(1);

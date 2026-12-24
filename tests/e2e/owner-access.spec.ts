@@ -25,6 +25,7 @@ async function open(page: Page, code: string) {
 test("create → giữ/copy mã qua reload → xác nhận đã lưu → S03 và reload, cookie không lộ JS", async ({ page, context }) => {
   await page.goto("/events/force-dev/register"); await page.getByLabel("Tên của bạn").fill("Ban Thu"); await page.getByLabel("Email", { exact: false }).fill("ban@example.test");
   await page.getByRole("button", { name: "Gửi đăng ký" }).click();
+  await expect(page.locator(".poster-form")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Đăng ký đã được ghi nhận" })).toBeFocused();
   const code = await page.getByLabel("Mã truy cập riêng của bạn").inputValue();
   expect(code).toMatch(/^1\.[0-9a-f]{64}$/);
