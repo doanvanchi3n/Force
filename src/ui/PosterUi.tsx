@@ -162,7 +162,9 @@ export function RegistrationQrPoster({
   const [customBase, setCustomBase] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const baseUrl = customBase ?? (configuredBase || detectedOrigin);
+  const detectedIsLocal = /\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(detectedOrigin);
+  const autoBase = detectedIsLocal ? (configuredBase || detectedOrigin) : detectedOrigin;
+  const baseUrl = customBase ?? autoBase;
 
   const targetUrl = useMemo(() => buildRegistrationUrl(baseUrl, eventCode), [baseUrl, eventCode]);
   const matrix = useMemo(() => {
