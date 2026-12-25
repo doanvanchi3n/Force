@@ -314,7 +314,7 @@ export function ExploreEvents({
                 <span className="explore-club-tile-logo">
                   {c.logoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.logoUrl} alt={`Logo ${c.name}`} loading="lazy" decoding="async" />
+                    <img src={c.logoUrl} alt={`Logo ${c.name}`} loading="eager" decoding="async" />
                   ) : (
                     <BuildingIcon size={20} />
                   )}

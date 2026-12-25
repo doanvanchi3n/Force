@@ -457,9 +457,6 @@ export function EventPanel({ event }: { event: EventDto }) {
               <Link className="button secondary" style={{ width: "100%", marginTop: 10 }} href={`/events/${event.publicCode}/lookup`}>
                 Tìm lại hồ sơ riêng
               </Link>
-              <div className="ticket-brand" aria-hidden="true">
-                FORCE
-              </div>
             </section>
           </div>
 
