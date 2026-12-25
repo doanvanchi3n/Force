@@ -7,6 +7,9 @@ Bắt đầu tại [docs/00-index.md](docs/00-index.md), rồi chọn việc ở
 Kho đã được tinh gọn ngày 01/12/2026 theo cấu trúc PDF: sản phẩm, kiến trúc, UX, kỹ thuật và thực thi. [Archive có checksum](docs/_archive/README.md) giữ hồ sơ cũ. VSC vẫn là client tiềm năng; việc triển khai dev không xác nhận client approval hoặc đóng các OQ cho dữ liệu thật.
 
 - [Phạm vi và non-goals](docs/01-product/overview.md)
+- **[Báo cáo & Đối chiếu 36/36 tiêu chí VKU Agile Project Management](docs/05-execution/checklist-evidence-map.md)** — [Slide HTML tương tác](docs/05-execution/presentation/index.html) · [Force-Final-Presentation.pdf](docs/05-execution/Force-Final-Presentation.pdf) · [Kịch bản Live Demo 7 phút & Q&A](docs/05-execution/final-demo-script.md)
+- [QA, Release, Triển khai & Hướng dẫn 3 Actor](docs/05-execution/test-execution-report.md) · [AC→Test Matrix](docs/05-execution/ac-to-test-traceability.md) · [Defect Log](docs/05-execution/defect-log.md) · [UAT](docs/05-execution/uat-results.md) · [Deployment Guide](docs/05-execution/deployment-guide.md) · [Release Notes](docs/05-execution/release-notes.md) · [Usage Guide](docs/05-execution/product-usage-guide.md)
+- [AI Skills Kit (4/4 vai trò)](docs/04-engineering-rules/ai-skills-kit.md) · [Product Value Assessment](docs/05-execution/product-value-assessment.md) · [Team Retrospective](docs/05-execution/team-retrospective.md)
 - [11 story,36 AC và14 business rules](docs/01-product/acceptance-criteria.md)
 - [Task checklist](docs/05-execution/tasks-checklist.md) và [quyết định/OQ](docs/05-execution/decision-log.md)
 - [Bàn giao cho thành viên/AI tiếp tục](docs/05-execution/team-handoff.md) — cấu trúc nhánh (`main` / `outdatev1` / `olddate`), cách resume và xử lý lỗi môi trường

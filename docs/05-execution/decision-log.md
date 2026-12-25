@@ -1,7 +1,7 @@
 ---
 title: Force — Quyết định, giả định và câu hỏi mở
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [force, decisions]
 ---
 
@@ -36,6 +36,7 @@ Chỉ ghi “đã chọn/đã đóng” khi có quyết định thật. Active l
 | D-21 ·24/12/2026 | Mở rộng thực tiễn đại học: Danh bạ 21 CLB VKU, Quản lý Tài liệu & Thể lệ PDF cho hội thảo/cuộc thi, và Nghiệp vụ Cuộc thi đa hình thức có vai trò Giám khảo | Migrations `010_event_materials_and_tickets.sql`, `012_club_identity_media.sql`, `013_competition_and_policy.sql`. Thêm `/clubs`, `/clubs/[slug]` (35 ảnh tối ưu tại `public/images/clubs/`), bảng `competition_submissions`, `competition_evaluations`, `competition_results`, quyền `judge` tái sử dụng `event_memberships` (không thêm global role mới), 5 cuộc thi mẫu đa hình thức + tệp PDF thể lệ (`category='policy'`). OQ-01…10 vẫn mở |
 | D-22 ·24/12/2026 | Triển khai gửi vé điện tử thật qua Resend HTTP API kèm mã QR PNG inline (CID) và vé PDF đính kèm vector QR (không phụ thuộc thư viện ngoài); xác minh tên miền gửi thật `mail.force.ap.vn` | Migration `014_ticket_email_tracking.sql` (theo dõi trạng thái gửi `not_sent`/`sent`/`failed`, số lần thử, `provider_id`, gửi lại không tạo trùng đăng ký). Tên miền `mail.force.ap.vn` đã xác minh DKIM/SPF/DMARC (`Verified`) trên Resend và kiểm chứng gửi thật tới Gmail từ `Force Events <tickets@mail.force.ap.vn>` |
 | D-23 ·24/12/2026 | Chuẩn hóa triển khai Cloud Production (Vercel Singapore `sin1` + Supabase Singapore `ap-southeast-1` `force-events`) và sắp xếp lại nhánh Git theo yêu cầu người dùng | Migration `015_cloud_ready_materials.sql` thêm `event_materials.file_data bytea` (và `audit_entries.registration_version` để parity với `btc-access.ts`), sửa `011` khớp `principal_id bigint`, cấu hình SSL pooler IPv4 `:6543`, bật RLS khóa `anon`/`authenticated`, chỉ dùng role runtime tối thiểu `force_app`. Live tại `https://force-delta.vercel.app`; tên miền `force.ap.vn` đã trỏ DNS `A`/`CNAME` trên BKNS và đang chờ Vercel xử lý PSL `.ap.vn`. Git: lưu `main` cũ (gồm PR #71 + commit local `07e154f`) sang nhánh **`outdatev1`**, sau đó chuyển toàn bộ mã nguồn `feat/event-platform-ui` sang **`main`** và push không force-push |
+| D-24 ·25/12/2026 | Người dùng yêu cầu khôi phục phong cách Poster năng động ban đầu (`35f89ea`) kèm bộ icon SVG mới cho `/` (giữ `/clubs` đồng bộ màu xanh `#3B36F4` & kem `#E8E5DF`); đồng thời đối chiếu đủ 36/36 hạng mục *VKU Agile Project Management Syllabus*, cập nhật tài liệu `docs/` và tạo Slide báo cáo có trích dẫn mở nhanh | Commit `59046ec` khôi phục Poster Hero + thẻ vé răng cưa + sticker + 11 họa tiết SVG duotone (`src/ui/EventArtwork.tsx`), bỏ hoàn toàn emoji OS; live Verified trên `https://force-delta.vercel.app` (Desktop `1440px` & Mobile `390px`). Khôi phục `.github/workflows/ci.yml`, `opportunity-backlog.md`, `ai-skills-kit*.md`, `pr-64-review.md`, cập nhật toàn bộ bộ QA/Release/UAT/Usage/Value/Retro/Demo/Checklist 36/36 và xuất bộ slide `presentation/index.html` + `Force-Final-Presentation.pdf`. Vẫn giữ `OQ-01…10` mở và VSC là client tiềm năng |
 
 D-04 chỉ quyết định tổ chức tri thức; không chốt scope/stack/BR/AD/OQ, không sửa demo, không chấp thuận pilot. Bản gốc cùng thay đổi chưa commit có sẵn của BUSINESS_RULES được giữ trong archive; `.obsidian/graph.json` của người dùng được giữ nguyên.
 

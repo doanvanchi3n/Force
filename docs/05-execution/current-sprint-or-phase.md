@@ -1,7 +1,7 @@
 ---
 title: Force — Pha chuẩn bị triển khai
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [force, execution]
 ---
 
@@ -13,7 +13,7 @@ tags: [force, execution]
 - **Danh bạ 21 CLB VKU, Tài liệu/Thể lệ PDF & Cuộc thi đa hình thức (D-21):** migrations `010`, `012`, `013`; `/clubs` & `/clubs/[slug]` với ảnh local tối ưu tại `public/images/clubs/`; tệp thể lệ PDF (`category='policy'`); 5 cuộc thi đa hình thức + quyền `judge` cho Giám khảo (tái sử dụng `event_memberships`).
 - **Vé điện tử gửi Email thật qua Resend (D-22):** migration `014`; inline CID QR PNG + vé PDF vector QR (không thêm dependency ngoài); theo dõi trạng thái `ticket_email_status` và gửi lại từ BTC. Tên miền gửi thật **`mail.force.ap.vn`** đã xác minh DKIM/SPF/DMARC (`Verified` trên Resend, đã kiểm chứng gửi thật tới Gmail với `messageId` thực).
 - **Cloud Production (D-23):** migration `015` (lưu `file_data bytea` trong PostgreSQL cho tài liệu/thể lệ); triển khai trên **Vercel** (`sin1` Singapore, `Node 24.x`, tắt SSO protection cho demo) kết nối **Supabase `force-events`** (`ap-southeast-1` Singapore, Postgres 17.12, IPv4 Supavisor pooler `:6543`, role tối thiểu `force_app`, đã bật RLS & thu hồi quyền `anon`/`authenticated`). Live tại `https://force-delta.vercel.app` (tên miền `force.ap.vn` đã trỏ DNS `A`/`CNAME` trên BKNS, đang chờ Vercel cập nhật PSL `.ap.vn`).
-- **Kiểm chứng gần nhất (24/12/2026):** `npm run lint` (0 lỗi), `npm run typecheck` (0 lỗi), `npm test` (11/11 file, 156/156 unit test qua), `npm run build` sạch; live Vercel HTTP 200 tại `/`, `/clubs`, `/events/force-dev`, `/events/vku-hackathon-2026`, `/api/events` và tải PDF thể lệ từ Supabase (`940 bytes`, `%PDF-`).
+- **Kiểm chứng gần nhất (25/12/2026):** `npm run lint` (0 lỗi), `npm run typecheck` (0 lỗi), `npm test` (11/11 file, 156/156 unit test qua), `npm run build` sạch; commit `59046ec` khôi phục Poster UI năng động kèm 11 SVG artwork mới (`D-24`) và hoàn thiện **36/36 tài liệu VKU Agile PM Syllabus** cùng Slide báo cáo tương tác (`presentation/index.html`, `Force-Final-Presentation.pdf`) + [bản đồ đối chiếu](checklist-evidence-map.md). Live Vercel HTTP 200 tại `/`, `/clubs`, `/events/vku-hackathon-2026`, `/login`, `/btc`, `/admin` và tải PDF thể lệ từ Supabase (`940 bytes`, `%PDF-`).
 
 > **Giới hạn hiện tại:** Vẫn dùng bộ dữ liệu mẫu trình bày (`npm run db:demo`). Chưa có xác nhận hợp tác/nghiệm thu chính thức từ VSC và các câu hỏi mở `OQ-01…10` vẫn giữ mở cho pilot dữ liệu thật. [Hướng dẫn khu BTC](btc-guide.md), [Audit & Kiến trúc EMS 3 Actor](ems-3-actor-audit-and-architecture.md), [Bàn giao/resume](team-handoff.md) và [README](../../README.md) giữ cấu hình/lệnh thực tế.
 

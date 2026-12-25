@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Force EMS — Slide Báo Cáo Bảo Vệ (36/36 VKU Agile PM Syllabus)</title>
+  <style>
+    :root {
+      --cream: #f2efe8;
+      --paper: #ffffff;
+      --ink: #17151f;
+      --muted: #585466;
+      --line: #dfdbd0;
+      --blue: #2e28e6;
+      --blue-deep: #1e199e;
+      --orange: #ff6b35;
+      --yellow: #ffc83d;
+      --green: #0f7a52;
+      --green-soft: #e6f6ef;
+      --orange-soft: #fff0e9;
+      --blue-soft: #ededff;
+      --yellow-soft: #fff7dc;
+      --red-soft: #fdeceb;
+      --red: #b42318;
+      --slide-w: 1280px;
+      --slide-h: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #14121d; color: var(--ink); font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+
+    /* Screen presentation frame */
+    .deck-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 18px 66px;
+      gap: 12px;
+    }
+
+    .slide {
+      position: relative;
+      width: var(--slide-w);
+      height: var(--slide-h);
+      background: var(--cream);
+      border-radius: 18px;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      transform-origin: center center;
+    }
+    .slide.active { display: flex; }
+
+    /* Slide variants */
+    .slide.cover { background: var(--blue); color: #fff; }
+    .slide.dark { background: #17151f; color: #fff; }
+
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 38px 0;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .kicker.blue { background: var(--blue); }
+    .kicker.yellow { background: var(--yellow); color: var(--ink); }
+    .kicker.green { background: var(--green); }
+    .kicker.white { background: rgba(255,255,255,0.16); color: #fff; }
+
+    .brand-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .slide.cover .brand-mini, .slide.dark .brand-mini { color: rgba(255,255,255,0.75); }
+    .logo-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--orange); color: #fff;
+      display: inline-grid; place-items: center;
+      font-weight: 900; font-size: 13px; transform: rotate(-6deg);
+    }
+
+    .slide-body {
+      flex: 1;
+      padding: 14px 38px 10px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 14px;
+    }
+
+    h1.hero-title {
+      margin: 0;
+      font-size: 56px;
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+    }
+    h2.slide-title {
+      margin: 0;
+      font-size: 31px;
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .slide.dark h2.slide-title, .slide.cover h2.slide-title { color: #fff; }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .slide.dark .subtitle, .slide.cover .subtitle { color: rgba(255,255,255,0.82); }
+
+    /* Highlight stickers */
+    .hl {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 10px;
+      margin: 2px 0;
+    }
+    .hl.orange { background: var(--orange); color: #fff; }
+    .hl.yellow { background: var(--yellow); color: var(--ink); }
+    .hl.white { background: #fff; color: var(--blue); }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-height: 0; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 16px; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; min-height: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .flex-fill { flex: 1; min-height: 0; }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .card.tint-blue { background: var(--blue-soft); border-color: #c8c6ff; }
+    .card.tint-orange { background: var(--orange-soft); border-color: #ffd0bc; }
+    .card.tint-green { background: var(--green-soft); border-color: #b7e4d1; }
+    .card.tint-yellow { background: var(--yellow-soft); border-color: #f4d883; }
+    .card.dark-card { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.14); color: #fff; }
+    .card.accent-top-blue { border-top: 4px solid var(--blue); }
+    .card.accent-top-orange { border-top: 4px solid var(--orange); }
+    .card.accent-top-green { border-top: 4px solid var(--green); }
+    .card.accent-top-yellow { border-top: 4px solid var(--yellow); }
+
+    code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.88em; background: rgba(23,21,31,0.07); padding: 1px 5px; border-radius: 5px; }
+    .slide.cover code, .slide.dark code { background: rgba(255,255,255,0.14); color: #fff; }
+    .card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .card h3 .pill { margin-left: auto; }
+    .card.dark-card h3 { color: #fff; }
+    .card p, .card li {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #363342;
+    }
+    .card.dark-card p, .card.dark-card li { color: rgba(255,255,255,0.84); }
+    .card ul { margin: 0; padding-left: 17px; display: grid; gap: 5px; }
+
+    .kpi-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-val { font-size: 32px; font-weight: 900; line-height: 1.05; color: var(--blue); }
+    .kpi-val.orange { color: var(--orange); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 6.5px 9px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.38; }
+    th { background: #ebe7de; font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #363342; }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; white-space: nowrap;
+    }
+    .pill.ok { background: var(--green-soft); color: var(--green); }
+    .pill.warn { background: var(--yellow-soft); color: #8a5a00; }
+    .pill.info { background: var(--blue-soft); color: var(--blue); }
+    .pill.fix { background: var(--orange-soft); color: #b53f10; }
+    .pill.muted { background: #e9e6df; color: #524e5e; }
+
+    /* Architecture diagram boxes */
+    .flow-row { display: flex; align-items: stretch; gap: 8px; }
+    .flow-box {
+      flex: 1; background: var(--paper); border: 1.5px solid var(--line);
+      border-radius: 12px; padding: 10px 11px; text-align: center;
+      display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    }
+    .flow-box.hi { border-color: var(--blue); background: var(--blue-soft); }
+    .flow-box strong { font-size: 12.5px; color: var(--ink); }
+    .flow-box span { font-size: 11px; color: var(--muted); }
+    .flow-arrow { display: grid; place-items: center; font-weight: 900; color: var(--orange); font-size: 18px; }
+
+    /* Screenshot frames */
+    .shot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; flex: 1; min-height: 0; }
+    .shot-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; min-height: 0;
+    }
+    .shot-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 11px; background: #f6f4ef; border-bottom: 1px solid var(--line);
+      font-size: 11.5px; font-weight: 700; color: var(--ink);
+    }
+    .shot-head a { color: var(--blue); text-decoration: none; font-weight: 700; }
+    .shot-img-wrap { flex: 1; min-height: 0; overflow: hidden; background: #f2efe8; display: flex; align-items: center; justify-content: center; padding: 4px; }
+    .shot-img-wrap img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border-radius: 4px; }
+
+    /* Citation / Quick-Open Footer inside every slide */
+    .slide-cite {
+      flex-shrink: 0;
+      padding: 9px 38px;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+    }
+    .slide.cover .slide-cite {
+      background: rgba(0,0,0,0.18);
+      border-top-color: rgba(255,255,255,0.16);
+      color: rgba(255,255,255,0.9);
+    }
+    .slide.dark .slide-cite {
+      background: rgba(255,255,255,0.05);
+      border-top-color: rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.85);
+    }
+    .cite-links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .cite-label { font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-right: 4px; }
+    .slide.cover .cite-label, .slide.dark .cite-label { color: rgba(255,255,255,0.7); }
+    .cite-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      background: #fff; border: 1px solid #d5d0c3;
+      color: var(--blue); text-decoration: none; font-weight: 700;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cite-chip:hover { background: var(--blue-soft); border-color: var(--blue); }
+    .slide.cover .cite-chip, .slide.dark .cite-chip {
+      background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.28); color: #fff;
+    }
+    .slide-num { font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .slide.cover .slide-num, .slide.dark .slide-num { color: rgba(255,255,255,0.78); }
+
+    /* Cover special layout */
+    .cover-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 28px; flex: 1; align-items: center; }
+    .cover-meta { display: grid; gap: 10px; }
+    .cover-card {
+      background: rgba(255,255,255,0.1);
+      border: 1.5px solid rgba(255,255,255,0.22);
+      border-radius: 18px; padding: 20px; display: grid; gap: 12px;
+    }
+    .cover-stat { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed rgba(255,255,255,0.25); padding-bottom: 8px; }
+    .cover-stat:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cover-stat strong { font-size: 28px; font-weight: 900; color: var(--yellow); }
+    .cover-stat span { font-size: 13px; color: rgba(255,255,255,0.9); }
+
+    /* Presentation controls (screen only) */
+    .deck-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(23, 21, 31, 0.92);
+      border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 100;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      font-size: 12.5px;
+    }
+    .deck-bar button {
+      border: 0; background: rgba(255,255,255,0.12); color: #fff;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 12px;
+    }
+    .deck-bar button:hover { background: rgba(255,255,255,0.24); }
+    .deck-bar button.primary { background: var(--orange); }
+    .deck-progress { width: 110px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; }
+    .deck-progress span { display: block; height: 100%; background: var(--yellow); transition: width 0.2s; }
+
+    /* Overview modal (G) */
+    .overview {
+      position: fixed; inset: 0; background: rgba(14,12,22,0.92);
+      z-index: 200; display: none; padding: 36px; overflow: auto;
+    }
+    .overview.open { display: block; }
+    .overview-head { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 20px; max-width: 1160px; margin-inline: auto; }
+    .overview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1160px; margin: 0 auto; }
+    .ov-item {
+      background: #232030; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 12px;
+      padding: 14px; color: #fff; text-align: left; cursor: pointer; display: grid; gap: 6px;
+    }
+    .ov-item:hover, .ov-item.current { border-color: var(--yellow); background: #2d2942; }
+    .ov-item small { color: var(--yellow); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 10.5px; }
+    .ov-item strong { font-size: 13.5px; line-height: 1.3; }
+
+    /* Print / PDF: exact 14 pages of 1280x720 */
+    @page { size: 1280px 720px; margin: 0; }
+    @media print {
+      html, body { background: #fff; margin: 0; padding: 0; }
+      .deck-shell { display: block; padding: 0; min-height: 0; }
+      .slide {
+        display: flex !important;
+        transform: none !important;
+        border-radius: 0;
+        box-shadow: none;
+        width: 1280px;
+        height: 720px;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      .slide:last-of-type { page-break-after: auto; break-after: auto; }
+      .deck-bar, .overview { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell" id="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide cover active" data-title="Bìa — Force EMS">
+      <div class="slide-top">
+        <span class="kicker yellow">VKU Agile Project Management · 6-Week Program</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS · 2026</span>
+      </div>
+      <div class="slide-body">
+        <div class="cover-grid">
+          <div class="cover-meta">
+            <p style="margin:0;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#ffc83d;font-size:13px">
+              Báo cáo tổng kết &amp; đối chiếu 36/36 tiêu chí
+            </p>
+            <h1 class="hero-title">
+              NỀN TẢNG <span class="hl orange">FORCE</span><br/>
+              QUẢN LÝ SỰ KIỆN<br/>
+              <span class="hl white">3 ACTOR · VKU</span>
+            </h1>
+            <p style="margin:6px 0 0;font-size:16.5px;line-height:1.5;color:rgba(255,255,255,0.9);max-width:600px">
+              Giải pháp quản lý &amp; đăng ký sự kiện câu lạc bộ sinh viên toàn trình: <strong>Admin · Câu lạc bộ · Sinh viên</strong> — tích hợp vé QR điện tử gửi email thật qua Resend, tài liệu/thể lệ PDF và triển khai Cloud Production.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+              <a class="cite-chip" href="https://force-delta.vercel.app" target="_blank" style="padding:7px 14px;font-size:13px;background:#fff;color:#2e28e6">🌐 Mở bản Live: force-delta.vercel.app</a>
+              <a class="cite-chip" href="https://github.com/doanvanchi3n/Force" target="_blank" style="padding:7px 14px;font-size:13px">⌘ GitHub: doanvanchi3n/Force (main @ 59046ec)</a>
+            </div>
+          </div>
+          <div class="cover-card">
+            <div class="cover-stat"><span>Tiêu chí Syllabus đã đối chiếu</span><strong>36 / 36</strong></div>
+            <div class="cover-stat"><span>Unit Tests trên main</span><strong>156 / 156</strong></div>
+            <div class="cover-stat"><span>CLB VKU trên Cloud Supabase</span><strong>21 CLB</strong></div>
+            <div class="cover-stat"><span>API Routes / SQL Migrations</span><strong>69 / 15</strong></div>
+            <div class="cover-stat"><span>Email vé thật (Resend)</span><strong style="font-size:20px;color:#7ff0c2">Verified ✓</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Mở nhanh</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/checklist-evidence-map.md" target="_blank">checklist-evidence-map.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/00-index.md" target="_blank">docs/00-index.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/README.md" target="_blank">README.md</a>
+        </div>
+        <span class="slide-num">01 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ROADMAP 36/36 -->
+    <section class="slide" data-title="Bản đồ 6 tuần & 36/36 tiêu chí">
+      <div class="slide-top">
+        <span class="kicker blue">Tổng quan lộ trình · 6 Weeks</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Bản đồ đối chiếu 36/36 tiêu chí Syllabus</h2>
+          <p class="subtitle">Toàn bộ hạng mục từ Week 1 đến Week 6 đều có bằng chứng kiểm tra được; các phần cần xác nhận VSC thật được gắn nhãn trung thực.</p>
+        </div>
+        <div class="grid-6 flex-fill">
+          <div class="card accent-top-orange">
+            <h3>Week 1 · Discover &amp; Validate <span class="pill ok">6/6</span></h3>
+            <ul>
+              <li>Opportunity Backlog (<code>OPP-01…06</code>)</li>
+              <li>Problem Statement (<code>P-01…04</code>)</li>
+              <li>Target User / Persona A &amp; B</li>
+              <li>Business Goal &amp; Expected Outcome</li>
+              <li>Khảo sát <code>TV04</code> (n=8) &amp; <code>TV05</code> (n=6)</li>
+              <li>Product Opportunity Canvas (10 ô)</li>
+            </ul>
+          </div>
+          <div class="card accent-top-blue">
+            <h3>Week 2 · Define &amp; Design <span class="pill ok">8/8</span></h3>
+            <ul>
+              <li>Product Vision &amp; Value Proposition</li>
+              <li>PRD (12 FR, 6 NFR, 14 BR)</li>
+              <li>User Journey Map (<code>UJ-01…04</code>)</li>
+              <li>Product Backlog (<code>E-01…03</code> + Mảng 1–4)</li>
+              <li>11 User Stories &amp; 36 AC</li>
+              <li>UI Prototype + Architecture &amp; DB</li>
+            </ul>
+          </div>
+          <div class="card accent-top-green">
+            <h3>Week 3 · Develop I <span class="pill ok">5/5</span></h3>
+            <ul>
+              <li>Dev Env (Node 24, Docker, Mailpit)</li>
+              <li>Cấu trúc 5 tầng sạch rõ ranh giới</li>
+              <li>15 migrations + 69 API routes</li>
+              <li>Ứng dụng chạy live Vercel + Supabase</li>
+              <li>PR #64 review &amp; lịch sử merge Git</li>
+            </ul>
+          </div>
+          <div class="card accent-top-blue">
+            <h3>Week 4 · Develop II <span class="pill ok">5/5</span></h3>
+            <ul>
+              <li>Core MVP (<code>US-01…11</code>) + EMS 3 Actor</li>
+              <li>Tích hợp FE ↔ API ↔ PostgreSQL ↔ Resend</li>
+              <li>AC→Test Matrix &amp; Demo Seed (21 CLB)</li>
+              <li><strong>156/156 Unit</strong> (+ 86 Int lịch sử)</li>
+              <li>Tài liệu kỹ thuật cập nhật <code>25/12</code></li>
+            </ul>
+          </div>
+          <div class="card accent-top-orange">
+            <h3>Week 5 · Verify &amp; Release <span class="pill ok">6/6</span></h3>
+            <ul>
+              <li>Test Execution Report + CI GitHub Actions</li>
+              <li>Defect Log (<code>DEF-01…12</code> lỗi thật)</li>
+              <li>Live Verification (<code>LIVE-01…07</code>) / UAT</li>
+              <li>Deployed MVP: <code>force-delta.vercel.app</code></li>
+              <li>Release Notes <code>v1.0.0</code> &amp; Usage Guide</li>
+            </ul>
+          </div>
+          <div class="card accent-top-green">
+            <h3>Week 6 · Validate &amp; Showcase <span class="pill ok">6/6</span></h3>
+            <ul>
+              <li>Final Working Product (3 Actor Live)</li>
+              <li>Complete SDLC Artifact Repository</li>
+              <li>AI Skills Kit đủ <strong>4/4 vai trò</strong></li>
+              <li>Value Assessment (Output vs Outcome)</li>
+              <li>Slide HTML/PDF + Demo 7 phút + Retro</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card tint-yellow" style="padding:10px 15px;flex-direction:row;align-items:center;justify-content:space-between">
+          <p style="margin:0;font-size:12.5px"><strong>Nguyên tắc minh bạch học thuật:</strong> Phân biệt rõ <em>sản phẩm đã chạy &amp; test pass</em> với <em>xác nhận từ client VSC</em> — <code>OQ-01…10</code> vẫn giữ mở, không bịa số KPI/CSAT.</p>
+          <span class="pill warn">VSC: Client tiềm năng</span>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/checklist-evidence-map.md" target="_blank">checklist-evidence-map.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/decision-log.md" target="_blank">decision-log.md (D-01…D-24, OQ-01…10)</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/current-sprint-or-phase.md" target="_blank">current-sprint-or-phase.md</a>
+        </div>
+        <span class="slide-num">02 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: WEEK 1 -->
+    <section class="slide" data-title="Week 1 — Discover & Validate">
+      <div class="slide-top">
+        <span class="kicker">Week 1 · Discover &amp; Validate (6/6)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Từ khám phá vấn đề đến Opportunity Canvas</h2>
+          <p class="subtitle">Giữ nguyên giới hạn chứng cứ khảo sát Tuần 1–2; giải thích rõ bài toán nào được chọn vào lõi, bài toán nào mở rộng ở EMS và phần nào bị loại.</p>
+        </div>
+        <div class="grid-2-wide flex-fill">
+          <div class="card">
+            <h3>Opportunity Backlog thực tế (<code>OPP-01…06</code>)</h3>
+            <table>
+              <thead>
+                <tr><th>Mã</th><th>Bài toán ứng viên</th><th>Xử lý hiện tại</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>OPP-01</strong></td><td>Đăng ký &amp; chống trùng danh sách sự kiện CLB</td><td><span class="pill ok">Lõi + EMS</span></td></tr>
+                <tr><td><strong>OPP-02</strong></td><td>Check-in &amp; xử lý ngoại lệ tại cửa</td><td><span class="pill ok">Lõi + QR</span></td></tr>
+                <tr><td><strong>OPP-03</strong></td><td>Tổng hợp số liệu &amp; xuất báo cáo sau sự kiện</td><td><span class="pill ok">CSV + PDF</span></td></tr>
+                <tr><td><strong>OPP-04</strong></td><td>Sức chứa, duyệt thủ công, waitlist, hủy chỗ</td><td><span class="pill info">Mở rộng D-18</span></td></tr>
+                <tr><td><strong>OPP-05</strong></td><td>Gửi vé điện tử Email &amp; quét QR camera</td><td><span class="pill info">Resend D-22</span></td></tr>
+                <tr><td><strong>OPP-06</strong></td><td>Thu chi, bán vé có phí, SSO trường, AI khuôn mặt, app native</td><td><span class="pill muted">Loại phạm vi</span></td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:11.5px;color:var(--muted);margin-top:4px">Kiểm kê trung thực archive Tuần 1: 4/10 tệp có nội dung đều hướng tới VSC; 6/10 là template khung <code>Todo</code>.</p>
+          </div>
+          <div style="display:grid;gap:12px">
+            <div class="card tint-blue">
+              <h3>Tín hiệu khảo sát Tuần 2 (giữ đúng nghĩa)</h3>
+              <ul>
+                <li><strong>BTC <code>TV04</code> (n=8/10):</strong> 8/8 dùng Forms, 7/8 Sheets; 6/8 báo trùng, 5/8 sai/thiếu; 4/8 sự cố mạng/thiết bị; 4/8 báo tổng hợp &gt; 2 giờ.</li>
+                <li><strong>SV <code>TV05</code> (n=6/7):</strong> 5/6 đăng ký Forms; 5/6 chọn nhận vé/QR qua email; 3/6 từng không thấy tên khi check-in.</li>
+                <li><em>Giới hạn:</em> Chưa chứng minh không trùng người giữa 2 mẫu; chưa xác nhận là thành viên VSC thật.</li>
+              </ul>
+            </div>
+            <div class="card tint-orange">
+              <h3>Personas &amp; 4 cụm vấn đề</h3>
+              <ul>
+                <li><strong>P-01:</strong> Danh sách phân tán, dễ trùng &amp; lệch phiên bản.</li>
+                <li><strong>P-02:</strong> Khó đối chiếu đăng ký / hủy / có mặt tại cửa.</li>
+                <li><strong>P-03:</strong> Mất công tổng hợp báo cáo sau sự kiện.</li>
+                <li><strong>P-04:</strong> SV khó tìm lại xác nhận &amp; trạng thái riêng.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/01-product/opportunity-backlog.md" target="_blank">opportunity-backlog.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/01-product/evidence-and-traceability.md" target="_blank">evidence-and-traceability.md (Canvas 10 ô)</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/_archive/README.md" target="_blank">_archive/README.md</a>
+        </div>
+        <span class="slide-num">03 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: WEEK 2 -->
+    <section class="slide" data-title="Week 2 — Define & Design">
+      <div class="slide-top">
+        <span class="kicker blue">Week 2 · Define &amp; Design (8/8)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Tầm nhìn sản phẩm, PRD &amp; Tiến hóa UI/UX</h2>
+          <p class="subtitle">Khởi đầu từ lõi <code>force-core-2026-11-27</code> (12 FR / 11 US / 36 AC / 14 BR), sau đó nâng cấp lên hệ sinh thái EMS 3 Actor theo phản hồi trực tiếp.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-top-orange">
+            <h3>Sinh viên (<code>USER</code>)</h3>
+            <p>Khám phá sự kiện năng động, đăng ký 1 phút, nhận vé PDF/QR thật qua email, xem lịch sử &amp; chứng nhận tại <code>/me</code>, đặt câu hỏi Q&amp;A, đánh giá sao.</p>
+          </div>
+          <div class="card accent-top-blue">
+            <h3>Câu lạc bộ (<code>CLUB</code>)</h3>
+            <p>Không gian <code>/btc</code> cô lập theo CLB: tạo/sửa sự kiện, tải thể lệ PDF, QR Poster, duyệt hồ sơ, check-in chống trùng, chấm điểm cuộc thi (<code>judge</code>), báo cáo CSV/PDF.</p>
+          </div>
+          <div class="card accent-top-green">
+            <h3>Quản trị viên (<code>ADMIN</code>)</h3>
+            <p>Cổng <code>/admin</code> 6 tab: kiểm duyệt CLB mới, duyệt sự kiện kèm cảnh báo trùng phòng/giờ, xử lý báo cáo vi phạm, gửi test email Resend, nhật ký hệ thống.</p>
+          </div>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card">
+            <h3>Quy chuẩn yêu cầu &amp; User Journeys</h3>
+            <table>
+              <thead><tr><th>Epic</th><th>Stories</th><th>Trọng tâm nghiệp vụ</th></tr></thead>
+              <tbody>
+                <tr><td><strong>E-01</strong></td><td><code>US-01…05</code></td><td>Xem sự kiện, đăng ký chống trùng, biên nhận 256-bit, tra cứu riêng, tự hủy</td></tr>
+                <tr><td><strong>E-02</strong></td><td><code>US-06…09</code></td><td>Quyền BTC server-side, tìm/lọc, check-in nguyên tử <code>FOR UPDATE</code>, hoàn tác có lý do</td></tr>
+                <tr><td><strong>E-03</strong></td><td><code>US-10…11</code></td><td>Tổng hợp snapshot <code>BR-12</code>, preview &amp; tải CSV 4 cột an toàn công thức</td></tr>
+                <tr><td><strong>EMS</strong></td><td><code>D-18…22</code></td><td>3 Actor, 21 CLB VKU, tài liệu PDF <code>bytea</code>, cuộc thi + <code>judge</code>, Resend email thật</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card tint-blue">
+            <h3>Tiến hóa UI/UX (<code>D-02 → D-16 → D-24</code>)</h3>
+            <ul>
+              <li><strong>Prototype HTML:</strong> Bộ Campus Friendly tham khảo, tách rõ 8 sai khác <code>DX-01…08</code> để không kế thừa nhầm logic demo.</li>
+              <li><strong>Poster UI năng động (`59046ec`):</strong> Chữ <code>Anton</code>, highlight nghiêng cam/vàng/xanh, thẻ vé răng cưa, sticker trên nền xanh Cobalt <code>#3B36F4</code>.</li>
+              <li><strong>Thay toàn bộ emoji OS:</strong> 11 họa tiết SVG duotone riêng (<code>EventArtwork.tsx</code>) — code, design, micro, 5.0 KM stopwatch, chuông, la bàn, gala.</li>
+              <li><strong>Đồng bộ <code>/clubs</code>:</strong> Mosaic 4 ảnh CLB thật + cùng dải xanh <code>#3B36F4</code> &amp; nền kem <code>#E8E5DF</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/01-product/overview.md" target="_blank">overview.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/01-product/acceptance-criteria.md" target="_blank">acceptance-criteria.md (36 AC)</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/03-ui-ux/screen-specs.md" target="_blank">screen-specs.md (DX-01…08)</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/ui/EventArtwork.tsx" target="_blank">EventArtwork.tsx</a>
+        </div>
+        <span class="slide-num">04 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: ARCHITECTURE & DB -->
+    <section class="slide" data-title="Solution Architecture & Database">
+      <div class="slide-top">
+        <span class="kicker blue">Week 2 &amp; 3 · Architecture &amp; Database Design</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Kiến trúc 5 tầng &amp; Mô hình dữ liệu đa CLB</h2>
+          <p class="subtitle">Modular monolith Next.js 16 App Router + TypeScript + PostgreSQL thuần (<code>pg</code>), không ORM nặng, phân quyền RBAC tại server.</p>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box hi"><strong>UI / Pages (<code>app/</code>, <code>src/ui/</code>)</strong><span>38 pages · Poster + Dashboard</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box hi"><strong>API Routes (<code>app/api/</code>)</strong><span>69 routes · CSRF &amp; Auth Guard</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box"><strong>Application (<code>src/application/</code>)</strong><span>Use cases · Orchestration</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box"><strong>Domain (<code>src/domain/</code>)</strong><span>RBAC · QR · PDF · CSV · Rules</span></div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box hi"><strong>Infrastructure (<code>src/infrastructure/</code>)</strong><span>Postgres <code>pg</code> · Resend API</span></div>
+        </div>
+        <div class="card tint-orange" style="padding:10px 16px">
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:800;flex-wrap:wrap">
+            <span>User (<code>btc_principals</code>)</span><span style="color:var(--orange)">→</span>
+            <span>Club Membership (<code>lead | coordinator | staff</code>)</span><span style="color:var(--orange)">→</span>
+            <span>Club (<code>clubs</code>)</span><span style="color:var(--orange)">→</span>
+            <span>Event (<code>events</code>)</span><span style="color:var(--orange)">→</span>
+            <span>Registration</span><span style="color:var(--orange)">→</span>
+            <span>Check-in / Certificate</span>
+          </div>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card">
+            <h3>15 Migrations SQL idempotent (<code>001 → 015</code>)</h3>
+            <ul>
+              <li><strong><code>001–005</code>:</strong> <code>events</code>, <code>registrations</code>, <code>owner_sessions</code>, cancel, <code>btc_principals</code> &amp; <code>event_memberships</code>.</li>
+              <li><strong><code>006–008</code>:</strong> Sức chứa/waitlist, 3 Actor &amp; cô lập <code>club_memberships</code>, mật khẩu <code>scrypt</code>.</li>
+              <li><strong><code>009–011</code>:</strong> Favorites, Q&amp;A, Reports, Notifications, Chứng nhận, <code>event_materials</code>, sửa <code>command_receipts</code>.</li>
+              <li><strong><code>012–013</code>:</strong> Media 21 CLB VKU, thể lệ PDF (<code>policy</code>), 3 bảng Cuộc thi + quyền Giám khảo <code>judge</code>.</li>
+              <li><strong><code>014–015</code>:</strong> Theo dõi gửi email vé Resend, lưu nhị phân <code>file_data bytea</code> trong PostgreSQL cho Serverless.</li>
+            </ul>
+          </div>
+          <div class="card tint-green">
+            <h3>Ma trận RBAC Đa vai trò (<code>src/domain/rbac.ts</code>)</h3>
+            <table>
+              <thead><tr><th>Vai trò</th><th>Phạm vi truy cập</th></tr></thead>
+              <tbody>
+                <tr><td><strong><code>admin</code></strong></td><td>Toàn hệ thống: <code>/admin</code>, duyệt CLB/sự kiện, phân quyền <code>/btc/users</code></td></tr>
+                <tr><td><strong><code>organizer</code></strong></td><td>Chỉ CLB mình làm <code>lead</code> (cô lập hoàn toàn khỏi CLB khác)</td></tr>
+                <tr><td><strong><code>member</code></strong></td><td>Chỉ sự kiện được phân công &amp; đúng quyền trong 8+ permissions</td></tr>
+                <tr><td><strong><code>judge</code></strong></td><td>Quyền sự kiện (tái sử dụng <code>event_memberships</code>) để chấm bài thi</td></tr>
+                <tr><td><strong><code>participant</code></strong></td><td>Sinh viên: <code>/me</code>, đăng ký, hủy, Q&amp;A, yêu thích, chứng nhận PDF</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:11.5px;color:var(--green);font-weight:700">1 sinh viên có thể đồng thời giữ quyền điều phối / CTV tại một CLB cụ thể (multi-role).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/02-architecture/data-and-api-contracts.md" target="_blank">data-and-api-contracts.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/02-architecture/module-boundaries.md" target="_blank">module-boundaries.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/ems-3-actor-audit-and-architecture.md" target="_blank">ems-3-actor-audit-and-architecture.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/domain/rbac.ts" target="_blank">src/domain/rbac.ts</a>
+        </div>
+        <span class="slide-num">05 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: LIVE SCREENSHOTS -->
+    <section class="slide" data-title="Sản phẩm thực tế — 3 Actor">
+      <div class="slide-top">
+        <span class="kicker green">Week 3 &amp; 4 · Working Software (Live Cloud Screenshots)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Giao diện thực tế chạy Live trên <code>force-delta.vercel.app</code></h2>
+          <p class="subtitle">Ảnh chụp trực tiếp ngày 25/12/2026 từ bản Production (Vercel Singapore + Supabase Singapore).</p>
+        </div>
+        <div class="shot-grid">
+          <div class="shot-card">
+            <div class="shot-head"><span>1. Trang chủ Khám phá (/) — Poster + SVG Artwork</span><a href="https://force-delta.vercel.app/" target="_blank">Mở Live ↗</a></div>
+            <div class="shot-img-wrap"><img src="../screenshots/home-explore.png" alt="Trang chủ Force" /></div>
+          </div>
+          <div class="shot-card">
+            <div class="shot-head"><span>2. Danh bạ 20 CLB VKU (/clubs) — Đồng bộ Poster</span><a href="https://force-delta.vercel.app/clubs" target="_blank">Mở Live ↗</a></div>
+            <div class="shot-img-wrap"><img src="../screenshots/clubs-directory.png" alt="Danh bạ CLB VKU" /></div>
+          </div>
+          <div class="shot-card">
+            <div class="shot-head"><span>3. Không gian CLB VIC (/btc) — Cô lập dữ liệu</span><a href="https://force-delta.vercel.app/btc" target="_blank">Mở /btc ↗</a></div>
+            <div class="shot-img-wrap"><img src="../screenshots/btc-workspace.png" alt="Không gian CLB VIC" /></div>
+          </div>
+          <div class="shot-card">
+            <div class="shot-head"><span>4. Cổng Quản trị viên (/admin) — Resend API bật thật</span><a href="https://force-delta.vercel.app/admin" target="_blank">Mở /admin ↗</a></div>
+            <div class="shot-img-wrap"><img src="../screenshots/admin-portal.png" alt="Cổng Quản trị Admin" /></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Mở trực tiếp</span>
+          <a class="cite-chip" href="https://force-delta.vercel.app/" target="_blank">Trang chủ /</a>
+          <a class="cite-chip" href="https://force-delta.vercel.app/clubs" target="_blank">/clubs</a>
+          <a class="cite-chip" href="https://force-delta.vercel.app/events/vku-hackathon-2026" target="_blank">/events/vku-hackathon-2026</a>
+          <a class="cite-chip" href="https://force-delta.vercel.app/login" target="_blank">/login</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/product-usage-guide.md" target="_blank">product-usage-guide.md</a>
+        </div>
+        <span class="slide-num">06 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TECHNICAL HIGHLIGHTS -->
+    <section class="slide" data-title="Điểm nhấn kỹ thuật & Bảo mật">
+      <div class="slide-top">
+        <span class="kicker">Engineering Depth &amp; Security</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">4 Điểm nhấn kỹ thuật &amp; bảo mật thực chiến</h2>
+          <p class="subtitle">Giải quyết tận gốc các lỗi điển hình khi vận hành sự kiện đông người và triển khai serverless PostgreSQL.</p>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card accent-top-blue">
+            <h3>1. Chống trùng &amp; Check-in nguyên tử <span class="pill ok">DB Lock</span></h3>
+            <ul>
+              <li>Unique <code>(event_id, normalized_email)</code> giữ cả bản <code>cancelled</code>.</li>
+              <li>Idempotency <code>requestKey</code> + fingerprint payload: retry mất mạng trả đúng receipt cũ, không tạo trùng.</li>
+              <li><strong><code>SELECT ... FOR UPDATE</code>:</strong> 10 request check-in đồng thời hoặc hủy đua check-in chỉ <strong>1 thắng (200)</strong>, còn lại <strong>409</strong>.</li>
+              <li>Ghi <code>registrations</code> + <code>audit_entries</code> + <code>command_receipts</code> trong cùng transaction.</li>
+            </ul>
+          </div>
+          <div class="card accent-top-orange">
+            <h3>2. Vé điện tử Email thật (Resend) &amp; QR chuẩn <span class="pill ok">Verified</span></h3>
+            <ul>
+              <li>Tên miền <strong><code>mail.force.ap.vn</code></strong> xác minh đầy đủ DKIM / SPF / DMARC trên Resend.</li>
+              <li>Tự sinh <strong>QR PNG inline (<code>cid:ticket-qr</code>)</strong> + <strong>PDF vé vector QR</strong> không thêm thư viện nặng.</li>
+              <li>Theo dõi <code>ticket_email_status</code>, số lần thử, <code>provider_id</code>; gửi lại không tạo trùng hồ sơ.</li>
+              <li>QR Poster chuẩn <strong>ISO/IEC 18004</strong> tự nhận HTTPS origin đang mở (fix <code>8bf1d7b</code>).</li>
+            </ul>
+          </div>
+          <div class="card accent-top-green">
+            <h3>3. Bảo mật Supabase RLS &amp; File <code>bytea</code> <span class="pill ok">Least Priv</span></h3>
+            <ul>
+              <li>Bật <strong>Row Level Security (RLS)</strong> trên toàn bộ bảng <code>public</code>, thu hồi quyền <code>anon</code> &amp; <code>authenticated</code>.</li>
+              <li>Runtime chỉ dùng role tối thiểu <strong><code>force_app</code></strong> (không DDL); role nạp mẫu tạm <code>force_seeder</code> đã xóa.</li>
+              <li>Kết nối IPv4 qua Supavisor pooler <code>:6543</code> + <code>DATABASE_SSL=true</code>.</li>
+              <li>PDF thể lệ &amp; tài liệu lưu thẳng cột <code>file_data bytea</code> (bền vững trên serverless).</li>
+            </ul>
+          </div>
+          <div class="card accent-top-yellow">
+            <h3>4. Xuất CSV an toàn &amp; Chống tấn công web <span class="pill info">Security</span></h3>
+            <ul>
+              <li>Snapshot <strong><code>REPEATABLE READ READ ONLY</code></strong>: bản xem trước và tệp tải về khớp 100% từng byte.</li>
+              <li>Trung hòa <strong>CSV Formula Injection</strong> (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> kể cả sau khoảng trắng Unicode).</li>
+              <li>Kiểm tra <code>Origin/Host</code> chống CSRF đa tên miền, cookie <code>HttpOnly</code>, hash mật khẩu <code>scrypt</code> + OTP hash 6 số.</li>
+              <li>Không log PII/secret/token ra console hay artifact test.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn code</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/domain/ticket-artifacts.ts" target="_blank">ticket-artifacts.ts</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/domain/qr.ts" target="_blank">qr.ts</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/domain/csv.ts" target="_blank">csv.ts</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/infrastructure/postgres.ts" target="_blank">postgres.ts</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/04-engineering-rules/security-and-dod.md" target="_blank">security-and-dod.md</a>
+        </div>
+        <span class="slide-num">07 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: QA & DEFECTS -->
+    <section class="slide" data-title="Week 4 & 5 — QA, Testing & Defect Log">
+      <div class="slide-top">
+        <span class="kicker blue">Week 4 &amp; 5 · Testing, CI &amp; Defect Log</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Kiểm thử đa tầng, CI/CD &amp; Nhật ký lỗi thực tế</h2>
+          <p class="subtitle">Ghi nhận đúng số liệu sau lần chạy cuối trên <code>main</code> (<code>59046ec</code>), tách rõ mốc lịch sử Docker trên <code>outdatev1</code>.</p>
+        </div>
+        <div class="grid-4">
+          <div class="kpi-card"><span class="kpi-val green">156/156</span><span class="kpi-lbl">Unit Tests (main)</span><span class="kpi-sub">11/11 suites · 3.13s</span></div>
+          <div class="kpi-card"><span class="kpi-val">0</span><span class="kpi-lbl">Lint / TS Errors</span><span class="kpi-sub">2 img warnings có chủ đích</span></div>
+          <div class="kpi-card"><span class="kpi-val orange">86 / 60+</span><span class="kpi-lbl">Int / E2E (outdatev1)</span><span class="kpi-sub">Docker Postgres _test</span></div>
+          <div class="kpi-card"><span class="kpi-val">12</span><span class="kpi-lbl">Defects ghi nhận</span><span class="kpi-sub">9 Resolved · 3 Mitigated/Open</span></div>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card">
+            <h3>Các lỗi kỹ thuật thật tiêu biểu (<code>DEF-01…12</code>)</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Lỗi thực tế</th><th>Trạng thái</th></tr></thead>
+              <tbody>
+                <tr><td><strong>DEF-06</strong></td><td>S06 check-in → undo không reload hiện badge cũ</td><td><span class="pill ok">Resolved</span></td></tr>
+                <tr><td><strong>DEF-07</strong></td><td>Migration <code>011</code> lỗi <code>btrim(bigint)</code> trên DB sạch</td><td><span class="pill ok">Resolved</span></td></tr>
+                <tr><td><strong>DEF-08</strong></td><td>Thiếu cột <code>audit_entries.registration_version</code></td><td><span class="pill ok">Resolved</span></td></tr>
+                <tr><td><strong>DEF-09</strong></td><td><code>pg</code> + <code>?sslmode=require</code> gây lỗi SSL Supabase</td><td><span class="pill ok">Resolved</span></td></tr>
+                <tr><td><strong>DEF-10</strong></td><td>QR đăng ký trỏ domain chưa duyệt PSL</td><td><span class="pill ok">Resolved</span></td></tr>
+                <tr><td><strong>DEF-11</strong></td><td>Lệch UI <code>/</code> vs <code>/clubs</code> &amp; emoji OS cũ</td><td><span class="pill ok">Resolved</span></td></tr>
+                <tr><td><strong>DEF-12</strong></td><td><code>force.ap.vn</code> chờ Vercel cập nhật PSL <code>.ap.vn</code></td><td><span class="pill warn">External Wait</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card tint-blue">
+            <h3>CI Workflow (<code>.github/workflows/ci.yml</code>)</h3>
+            <ul>
+              <li>Chạy tự động với service container <strong>PostgreSQL 16.16</strong> (<code>_test</code> cổng <code>55433</code>).</li>
+              <li>Pipeline tuần tự: <code>npm ci</code> → <code>lint</code> → <code>typecheck</code> → <code>unit (156)</code> → <code>db:test:setup</code> → <code>integration</code> → <code>build</code> → <code>check-doc-links.py</code> → <code>e2e</code>.</li>
+              <li><strong>Ràng buộc an toàn:</strong> Guard từ chối chạy suite xóa fixture nếu tên DB không kết thúc bằng <code>_test</code>.</li>
+            </ul>
+            <p style="font-size:11.5px;margin-top:4px"><em>Trung thực:</em> Bộ Integration/E2E cho các API mở rộng <code>009…015</code> chờ chạy lại trên Docker <code>_test</code> ở đợt sau (đã có Live Smoke + 156 unit tests).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/test-execution-report.md" target="_blank">test-execution-report.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/ac-to-test-traceability.md" target="_blank">ac-to-test-traceability.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/defect-log.md" target="_blank">defect-log.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/.github/workflows/ci.yml" target="_blank">ci.yml</a>
+        </div>
+        <span class="slide-num">08 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: DEPLOY, RELEASE & UAT -->
+    <section class="slide" data-title="Week 5 — Deployment, Release & UAT">
+      <div class="slide-top">
+        <span class="kicker">Week 5 · Verify &amp; Release (6/6)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Triển khai Cloud Production, Release &amp; UAT</h2>
+          <p class="subtitle">Hạ tầng tối ưu độ trễ cho Việt Nam (cả Vercel lẫn Supabase đều đặt tại <strong>Singapore</strong>) và tách bạch Live Verification vs Human UAT.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card accent-top-blue">
+            <h3>Vercel · Compute</h3>
+            <ul>
+              <li>Region: <strong><code>sin1</code> (Singapore)</strong></li>
+              <li>Runtime: <strong>Node <code>24.x</code></strong></li>
+              <li>Build: <code>Next.js 16.4.6</code> (47s)</li>
+              <li>Live: <code>force-delta.vercel.app</code></li>
+              <li>10 biến env mã hóa (không lộ secret)</li>
+            </ul>
+          </div>
+          <div class="card accent-top-green">
+            <h3>Supabase · Database</h3>
+            <ul>
+              <li>Project: <strong><code>force-events</code></strong></li>
+              <li>Region: <strong><code>ap-southeast-1</code></strong></li>
+              <li>Engine: <strong>PostgreSQL <code>17.12</code></strong></li>
+              <li>IPv4 Supavisor <code>:6543</code> + SSL</li>
+              <li>RLS toàn bảng · Role <code>force_app</code></li>
+            </ul>
+          </div>
+          <div class="card accent-top-orange">
+            <h3>Resend + BKNS DNS</h3>
+            <ul>
+              <li>Mail domain: <strong><code>mail.force.ap.vn</code></strong></li>
+              <li>DKIM / SPF / DMARC: <strong>Verified ✓</strong></li>
+              <li>Sender: <code>tickets@mail.force.ap.vn</code></li>
+              <li><code>force.ap.vn</code>: DNS OK, chờ PSL</li>
+              <li>QR tự trỏ origin HTTPS hợp lệ</li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card">
+            <h3>Release <code>v1.0.0</code> &amp; Kiểm chứng Live (<code>LIVE-01…07</code>)</h3>
+            <ul>
+              <li><strong>Public:</strong> HTTP 200 ở <code>/</code>, <code>/clubs</code>, <code>/events/vku-hackathon-2026</code>; <code>0</code> overflow Desktop &amp; Mobile <code>390px</code>.</li>
+              <li><strong>PDF &amp; Email thật:</strong> Tải PDF thể lệ từ Supabase (<code>940B %PDF-</code>); gửi vé Resend tới Gmail (CID QR + PDF <code>12.3KB</code>).</li>
+              <li><strong>Cô lập CLB:</strong> <code>clb.vic</code> chỉ thấy 1 sự kiện của VIC, không thấy CLB <code>vmc</code> hay 19 CLB khác.</li>
+              <li><strong>Admin:</strong> 69 users · 21 CLB · 9 sự kiện · 116 đăng ký · 44 check-in · Mailer Resend xanh.</li>
+            </ul>
+          </div>
+          <div class="card tint-yellow">
+            <h3>Human UAT với Client VSC (trung thực)</h3>
+            <ul>
+              <li><strong>Trạng thái:</strong> <span class="pill warn">Pending Client (OQ-01)</span></li>
+              <li>Chưa có biên bản ký nhận thực địa từ đại diện thật của CLB Kỹ năng VKU (VSC).</li>
+              <li>Đã chuẩn bị sẵn <strong>13 kịch bản UAT thực địa</strong> cho 4 vai trò (SV, CLB, Giám khảo, Admin) và mẫu phiếu ký nhận trong <code>uat-results.md</code>.</li>
+              <li><strong>Tuyệt đối không</strong> gắn nhãn Pass hoặc bịa điểm CSAT/SUS.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/deployment-guide.md" target="_blank">deployment-guide.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/release-notes.md" target="_blank">release-notes.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/uat-results.md" target="_blank">uat-results.md</a>
+          <a class="cite-chip" href="https://force-delta.vercel.app" target="_blank">Live Production ↗</a>
+        </div>
+        <span class="slide-num">09 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: AI SKILLS KIT -->
+    <section class="slide" data-title="Week 6 — AI Skills Kit (4/4 vai trò)">
+      <div class="slide-top">
+        <span class="kicker green">Week 6 · AI Skills Kit (Item 33 · 4/4 Roles)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Bộ AI Skills Kit tái sử dụng cho đủ 4/4 vai trò</h2>
+          <p class="subtitle">Xây dựng trên <strong>BMAD Core + BMM 6.12.4 (29 skills)</strong> và <strong>UI UX Pro Max 2.15.0</strong> — có guardrail riêng cho dự án Force.</p>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card accent-top-orange">
+            <h3>Product Owner (PO)</h3>
+            <ul>
+              <li>Skill gốc: <code>bmad-agent-pm</code>, <code>bmad-prd</code>, <code>bmad-sprint-planning</code></li>
+              <li>Guardrail: tách bạch <strong>Output vs Outcome</strong>, không tự đóng <code>OQ-01…10</code>, không biến ước đoán thành KPI.</li>
+              <li>Giữ 1 nguồn chuẩn <code>docs/00-index.md</code> — chống phình tài liệu.</li>
+            </ul>
+          </div>
+          <div class="card accent-top-blue">
+            <h3>Business Analyst (BA)</h3>
+            <ul>
+              <li>Skill gốc: <code>bmad-agent-analyst</code>, <code>bmad-spec</code>, <code>bmad-create-epics-and-stories</code></li>
+              <li>Xuất ma trận <code>I/O &amp; Edge-Case</code>, chặn kế thừa sai <code>DX-01…08</code> từ HTML cũ.</li>
+              <li>Khóa intent bằng <code>&lt;frozen-after-approval&gt;</code> trước khi code.</li>
+            </ul>
+          </div>
+          <div class="card accent-top-green">
+            <h3>Developer (Dev)</h3>
+            <ul>
+              <li>Skill gốc: <code>bmad-agent-dev</code>, <code>bmad-build</code>, <code>ui-ux-pro-max</code></li>
+              <li>Guardrail: RBAC server-side, <code>FOR UPDATE</code>, Supabase RLS + <code>DATABASE_SSL=true</code>, PDF <code>bytea</code>, SVG artwork không emoji.</li>
+              <li>Đọc đúng slice nhỏ để tiết kiệm token/context.</li>
+            </ul>
+          </div>
+          <div class="card accent-top-yellow">
+            <h3>Quality Assurance (QA)</h3>
+            <ul>
+              <li>Skill gốc: <code>bmad-qa-generate-e2e-tests</code>, <code>bmad-code-review</code>, <code>bmad-retrospective</code></li>
+              <li>Cô lập DB <code>_test</code> (<code>TEST_DATABASE=true</code>), chạy tuần tự tránh đụng fixture.</li>
+              <li>Kiểm chứng trực quan thật bằng Playwright Chrome (Desktop + Mobile).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card tint-blue" style="padding:10px 16px;flex-direction:row;align-items:center;justify-content:space-between">
+          <p style="margin:0;font-size:11.8px;white-space:nowrap"><strong>Khôi phục nhanh:</strong> <code>bash scripts/install-skills.sh</code> · <code>python3 scripts/install-design-skill.py</code> · <code>python3 scripts/check-doc-links.py</code></p>
+          <span class="pill ok">4/4 Roles Ready</span>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/04-engineering-rules/ai-skills-kit.md" target="_blank">ai-skills-kit.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/04-engineering-rules/ai-skills-kit-po-dev.md" target="_blank">ai-skills-kit-po-dev.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/04-engineering-rules/ai-skills-kit-ba-qa.md" target="_blank">ai-skills-kit-ba-qa.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/AGENTS.md" target="_blank">AGENTS.md</a>
+        </div>
+        <span class="slide-num">10 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: VALUE ASSESSMENT -->
+    <section class="slide" data-title="Week 6 — Product Output vs Outcome">
+      <div class="slide-top">
+        <span class="kicker">Week 6 · Product Value Assessment (Item 34)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Product Output vs. Product Outcome</h2>
+          <p class="subtitle">Giữ kỷ luật đo lường của Tuần 6: tự hào về Output đã chứng minh, trung thực với Outcome đang chờ baseline thực tế từ VSC.</p>
+        </div>
+        <div class="grid-2 flex-fill">
+          <div class="card tint-green">
+            <h3>Product Output <span class="pill ok">ĐÃ CHỨNG MINH</span></h3>
+            <ul>
+              <li><strong>Nền tảng đầy đủ 3 Actor:</strong> <code>38</code> pages · <code>69</code> API routes · <code>15</code> migrations.</li>
+              <li><strong>Danh bạ thực tế:</strong> 21 CLB VKU (20 hoạt động, 1 chờ duyệt), 60 memberships, 233 lượt theo dõi, 4 PDF thể lệ.</li>
+              <li><strong>Chất lượng code:</strong> 0 Lint/TS errors, <strong>156/156 Unit tests</strong>.</li>
+              <li><strong>Vận hành thật:</strong> Cloud Vercel + Supabase Singapore + <strong>Resend email vé thật</strong> (QR PNG + PDF).</li>
+            </ul>
+            <table style="margin-top:6px;background:#fff;border-radius:8px;overflow:hidden">
+              <thead><tr><th>Synthetic Benchmark (outdatev1, 5 lần)</th><th class="num">Median</th><th class="num">P95</th></tr></thead>
+              <tbody>
+                <tr><td><code>S01</code> Tải trang sự kiện</td><td class="num">133 ms</td><td class="num">219 ms</td></tr>
+                <tr><td><code>S02</code> Đăng ký + transaction</td><td class="num">179 ms</td><td class="num">266 ms</td></tr>
+                <tr><td><code>S06</code> Check-in <code>FOR UPDATE</code></td><td class="num">208 ms</td><td class="num">215 ms</td></tr>
+                <tr><td><code>S07</code> Báo cáo &amp; CSV Snapshot</td><td class="num">150 ms</td><td class="num">155 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card tint-yellow">
+            <h3>Product Outcome <span class="pill warn">CHỜ PILOT VSC</span></h3>
+            <p style="font-size:12.5px">Các chỉ số tác động thực tế dưới đây <strong>chưa đo ngoài hội trường</strong> nên nhóm không bịa phần trăm cải thiện:</p>
+            <table style="background:#fff;border-radius:8px;overflow:hidden">
+              <thead><tr><th>Chỉ số Outcome</th><th>Cách đo khi pilot</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Tỷ lệ trùng / sai sót</strong></td><td>So số bản ghi lỗi cùng sự kiện trước &amp; sau</td></tr>
+                <tr><td><strong>Tốc độ check-in tại cửa</strong></td><td>Giây/lượt SV dưới mạng Wi-Fi/4G thật</td></tr>
+                <tr><td><strong>Thời gian tổng hợp BCN</strong></td><td>Từ lúc kết thúc đến khi gửi file CSV/PDF</td></tr>
+                <tr><td><strong>Tỷ lệ nhận vé &amp; CSAT</strong></td><td>Tỷ lệ vào Inbox + khảo sát hài lòng (1–5)</td></tr>
+                <tr><td><strong>Mức độ dùng lặp lại</strong></td><td>Số CLB dùng ≥ 1 sự kiện thật / học kỳ</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:11.5px;color:#7a4e00;margin-top:6px"><em>Lưu ý:</em> Không kế thừa các con số ước đoán cũ (<code>&lt; 3s</code>, <code>&gt; 60%</code>, <code>50% no-show</code>) thành KPI đã đạt.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/product-value-assessment.md" target="_blank">product-value-assessment.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/01-product/evidence-and-traceability.md" target="_blank">evidence-and-traceability.md</a>
+        </div>
+        <span class="slide-num">11 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: RETROSPECTIVE -->
+    <section class="slide" data-title="Week 6 — Team Retrospective">
+      <div class="slide-top">
+        <span class="kicker blue">Week 6 · Team Retrospective (Item 36)</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Nhìn lại 6 tuần &amp; Bài học kinh nghiệm</h2>
+          <p class="subtitle">Truy vết từ lịch sử Git thực tế ngày <code>18/11/2026 → 25/12/2026</code> (không suy diễn đóng góp cá nhân chưa xác nhận).</p>
+        </div>
+        <div class="card" style="padding:10px 16px">
+          <div class="flow-row" style="gap:6px">
+            <div class="flow-box"><strong>10–18/11</strong><span>Khám phá, khảo sát <code>TV04/05</code>, UX</span></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box"><strong>01–12/12</strong><span>Vault + Core <code>US-01…11</code> (<code>outdatev1</code>)</span></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box"><strong>18/12</strong><span>QA/CI đợt 1 (PR #67–#71)</span></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box hi"><strong>22–24/12</strong><span>EMS 3 Actor · 21 CLB · Resend · Cloud</span></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box hi"><strong>25/12</strong><span>Poster SVG + 36/36 Docs &amp; Slide</span></div>
+          </div>
+        </div>
+        <div class="grid-3 flex-fill">
+          <div class="card tint-green">
+            <h3>Điểm làm tốt</h3>
+            <ul>
+              <li>Kiến trúc 5 tầng sạch giúp mở rộng từ 1 sự kiện lên 3 Actor &amp; Cloud không viết lại lõi.</li>
+              <li>Giải quyết dứt điểm concurrency (<code>FOR UPDATE</code>), RLS Supabase, email Resend thật.</li>
+              <li>Dùng Playwright kiểm chứng cả Desktop &amp; Mobile sau mỗi lần deploy.</li>
+            </ul>
+          </div>
+          <div class="card tint-orange">
+            <h3>Vướng mắc &amp; Cách xử lý</h3>
+            <ul>
+              <li><strong>Trễ đồng bộ docs khi merge nhanh:</strong> đã khôi phục đủ từ <code>outdatev1</code> + CI.</li>
+              <li><strong>Bẫy Cloud SSL &amp; PSL <code>.ap.vn</code>:</strong> chuyển sang <code>DATABASE_SSL=true</code> &amp; QR origin động.</li>
+              <li><strong>2 lượt hiểu sai ý UI:</strong> đối chiếu lại ảnh gốc để giữ Poster năng động + thay icon SVG.</li>
+            </ul>
+          </div>
+          <div class="card tint-blue">
+            <h3>Action Items tiếp theo</h3>
+            <ul>
+              <li><strong>AI-01:</strong> CI + 36/36 docs <span class="pill ok">Done</span></li>
+              <li><strong>AI-02:</strong> Chạy full Int/E2E Docker cho route <code>009…015</code></li>
+              <li><strong>AI-03:</strong> Theo dõi Vercel PSL cho <code>force.ap.vn</code></li>
+              <li><strong>AI-04:</strong> Tối ưu lazy image &amp; layout nhỏ ở <code>/clubs</code></li>
+              <li><strong>AI-05:</strong> Human UAT thật cùng VSC (<code>OQ-01…10</code>)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trích dẫn</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/team-retrospective.md" target="_blank">team-retrospective.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/commits/main" target="_blank">Git Commits (main) ↗</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/tree/outdatev1" target="_blank">Branch outdatev1 ↗</a>
+        </div>
+        <span class="slide-num">12 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: LIVE DEMO 7 PHÚT -->
+    <section class="slide" data-title="Kịch bản Live Demo 7 phút">
+      <div class="slide-top">
+        <span class="kicker">Live Demo Playbook · 7 Minutes</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS</span>
+      </div>
+      <div class="slide-body">
+        <div>
+          <h2 class="slide-title">Lộ trình Live Demo 7 phút cho buổi kiểm tra</h2>
+          <p class="subtitle">Chuẩn bị 2 cửa sổ: <strong>1 thường</strong> (Khách/Sinh viên) + <strong>1 ẩn danh</strong> (CLB → Admin) tại <code>https://force-delta.vercel.app</code>.</p>
+        </div>
+        <div class="grid-2-wide flex-fill">
+          <div class="card">
+            <h3>4 Chặng trình diễn liền mạch</h3>
+            <table>
+              <thead><tr><th>Thời gian</th><th>Hành động Live</th><th>Điểm ăn điểm cần chỉ rõ</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>0:00–1:15</strong></td>
+                  <td><a href="https://force-delta.vercel.app/" target="_blank">/</a> → <a href="https://force-delta.vercel.app/clubs" target="_blank">/clubs</a> → <a href="https://force-delta.vercel.app/events/vku-hackathon-2026" target="_blank">Hackathon</a></td>
+                  <td>Poster SVG mới, đồng bộ 20 CLB, tải PDF thể lệ <code>bytea</code>, quét QR đăng ký</td>
+                </tr>
+                <tr>
+                  <td><strong>1:15–2:45</strong></td>
+                  <td>Đăng ký bằng email thật → <a href="https://force-delta.vercel.app/me" target="_blank">/me</a></td>
+                  <td><strong>Email vé thật</strong> từ <code>tickets@mail.force.ap.vn</code> (CID QR + PDF vé)</td>
+                </tr>
+                <tr>
+                  <td><strong>2:45–4:45</strong></td>
+                  <td>Ẩn danh → <a href="https://force-delta.vercel.app/btc" target="_blank">/btc</a> (<code>VIC</code> &amp; <code>judge</code>)</td>
+                  <td><strong>Cô lập CLB:</strong> VIC chỉ thấy 1 sự kiện; check-in, báo cáo CSV, chấm thi</td>
+                </tr>
+                <tr>
+                  <td><strong>4:45–6:15</strong></td>
+                  <td><a href="https://force-delta.vercel.app/admin" target="_blank">/admin</a></td>
+                  <td>KPI live (69/21/9/116/44), Mailer xanh, duyệt CLB/sự kiện, Audit Log</td>
+                </tr>
+                <tr>
+                  <td><strong>6:15–7:00</strong></td>
+                  <td>Quay lại Slide 14</td>
+                  <td>Tổng kết 36/36, Output vs Outcome, <code>OQ-01…10</code> &amp; Q&amp;A</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card tint-blue">
+            <h3>Tài khoản Demo sẵn trên Cloud</h3>
+            <table>
+              <thead><tr><th>Vai trò</th><th>Email / Mật khẩu</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Admin</strong></td><td><code>admin@force.local</code><br/><code>Admin@123</code></td></tr>
+                <tr><td><strong>CLB VIC</strong></td><td><code>clb.vic@force.local</code><br/><code>Club@123</code></td></tr>
+                <tr><td><strong>CLB VMC</strong></td><td><code>clb.vmc@force.local</code><br/><code>Club@123</code></td></tr>
+                <tr><td><strong>Giám khảo</strong></td><td><code>giamkhao@force.local</code><br/><code>Judge@123</code></td></tr>
+                <tr><td><strong>Sinh viên</strong></td><td><code>sinhvien@force.local</code><br/><code>User@123</code></td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:11px;color:var(--muted)"><em>Lưu ý:</em> Chỉ là tài khoản dữ liệu mẫu demo; tuyệt đối không dùng cho dữ liệu sinh viên thật.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Mở nhanh</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/final-demo-script.md" target="_blank">final-demo-script.md (+10 câu Q&amp;A)</a>
+          <a class="cite-chip" href="https://force-delta.vercel.app/login" target="_blank">Mở /login ↗</a>
+          <a class="cite-chip" href="https://force-delta.vercel.app/events/vku-hackathon-2026" target="_blank">Mở Hackathon ↗</a>
+        </div>
+        <span class="slide-num">13 / 14</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: CLOSING & Q&A -->
+    <section class="slide dark" data-title="Tổng kết & Sẵn sàng Q&A">
+      <div class="slide-top">
+        <span class="kicker yellow">Thank You · Q&amp;A</span>
+        <span class="brand-mini"><span class="logo-dot">F</span> FORCE EMS · 2026</span>
+      </div>
+      <div class="slide-body" style="justify-content:center">
+        <div class="grid-2-wide" style="align-items:center;gap:28px">
+          <div style="display:grid;gap:14px">
+            <h1 class="hero-title" style="font-size:50px">
+              SẴN SÀNG<br/>
+              <span class="hl orange">TRÌNH DIỄN &amp; Q&amp;A</span>
+            </h1>
+            <p style="margin:0;font-size:16px;line-height:1.55;color:rgba(255,255,255,0.84)">
+              <strong>Force EMS</strong> khép lại hành trình 6 tuần với đủ <strong>36/36 hạng mục Syllabus</strong>, nền tảng <strong>3 Actor chạy live trên Cloud Singapore</strong>, gửi <strong>vé QR điện tử thật qua Resend</strong> và giữ trọn sự trung thực về <code>OQ-01…10</code>.
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+              <a class="cite-chip" href="https://force-delta.vercel.app" target="_blank" style="background:#ff6b35;border-color:#ff6b35;padding:8px 16px;font-size:13px">🌐 Mở Live App</a>
+              <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/checklist-evidence-map.md" target="_blank" style="padding:8px 16px;font-size:13px">📋 Bảng 36/36 Bằng chứng</a>
+              <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/final-demo-script.md" target="_blank" style="padding:8px 16px;font-size:13px">❓ 10 Câu Q&amp;A Bảo vệ</a>
+            </div>
+          </div>
+          <div class="card dark-card" style="gap:10px">
+            <h3 style="color:#ffc83d">Giới hạn trung thực &amp; Hướng mở Pilot</h3>
+            <ul>
+              <li><strong><code>OQ-01</code>:</strong> Chưa có xác nhận hợp tác &amp; Human UAT ký nhận từ VSC.</li>
+              <li><strong><code>OQ-08/09/10</code>:</strong> Chờ chốt retention, baseline KPI, SLA &amp; lịch backup định kỳ trước khi thu dữ liệu thật.</li>
+              <li><strong><code>DEF-12</code>:</strong> Đang chờ Vercel cập nhật PSL cho <code>force.ap.vn</code> (email <code>mail.force.ap.vn</code> đã <code>Verified ✓</code>).</li>
+              <li><strong>Bước tiếp theo:</strong> Chạy lại Docker Int/E2E cho route <code>009…015</code> và pilot 1 sự kiện thật cùng VSC.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-cite">
+        <div class="cite-links">
+          <span class="cite-label">Trung tâm tài liệu</span>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/00-index.md" target="_blank">docs/00-index.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/05-execution/decision-log.md" target="_blank">decision-log.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force" target="_blank">GitHub Repo ↗</a>
+        </div>
+        <span class="slide-num">14 / 14</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Screen controls -->
+  <div class="deck-bar" aria-label="Điều khiển slide">
+    <button type="button" id="btnPrev" title="Slide trước (←)">←</button>
+    <span id="counter" style="min-width:52px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums">1 / 14</span>
+    <button type="button" id="btnNext" title="Slide tiếp (→)">→</button>
+    <div class="deck-progress" aria-hidden="true"><span id="prog" style="width:7%"></span></div>
+    <button type="button" id="btnGrid" title="Mục lục slide (G)">Mục lục (G)</button>
+    <button type="button" id="btnFull" title="Toàn màn hình (F)">Toàn màn hình</button>
+    <button type="button" class="primary" id="btnPrint" title="In hoặc lưu PDF 16:9">In / PDF</button>
+  </div>
+
+  <!-- Overview grid modal -->
+  <div class="overview" id="overview" role="dialog" aria-label="Mục lục slide">
+    <div class="overview-head">
+      <h2 style="margin:0;font-size:20px">Mục lục 14 Slide — Force EMS</h2>
+      <button type="button" id="btnCloseGrid" style="border:0;background:#ff6b35;color:#fff;padding:7px 14px;border-radius:999px;font-weight:700;cursor:pointer">Đóng (Esc)</button>
+    </div>
+    <div class="overview-grid" id="ovGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let idx = 0;
+
+      const counter = document.getElementById('counter');
+      const prog = document.getElementById('prog');
+      const ov = document.getElementById('overview');
+      const ovGrid = document.getElementById('ovGrid');
+
+      slides.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ov-item';
+        b.innerHTML = `<small>Slide ${String(i + 1).padStart(2, '0')}</small><strong>${s.dataset.title || ''}</strong>`;
+        b.addEventListener('click', () => { show(i); ov.classList.remove('open'); });
+        ovGrid.appendChild(b);
+      });
+
+      function scaleSlide() {
+        if (window.matchMedia('print').matches) return;
+        const padX = 36, padY = 82;
+        const sx = (window.innerWidth - padX) / 1280;
+        const sy = (window.innerHeight - padY) / 720;
+        const scale = Math.min(sx, sy, 1.15);
+        slides.forEach(s => { s.style.transform = `scale(${Math.max(scale, 0.35)})`; });
+      }
+
+      function show(n) {
+        idx = Math.max(0, Math.min(total - 1, n));
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        counter.textContent = `${idx + 1} / ${total}`;
+        prog.style.width = `${((idx + 1) / total) * 100}%`;
+        Array.from(ovGrid.children).forEach((el, i) => el.classList.toggle('current', i === idx));
+        history.replaceState(null, '', `#${idx + 1}`);
+        scaleSlide();
+      }
+
+      const initial = parseInt(location.hash.slice(1), 10);
+      show(Number.isFinite(initial) && initial >= 1 && initial <= total ? initial - 1 : 0);
+
+      document.getElementById('btnPrev').addEventListener('click', () => show(idx - 1));
+      document.getElementById('btnNext').addEventListener('click', () => show(idx + 1));
+      document.getElementById('btnGrid').addEventListener('click', () => ov.classList.toggle('open'));
+      document.getElementById('btnCloseGrid').addEventListener('click', () => ov.classList.remove('open'));
+      document.getElementById('btnFull').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      window.addEventListener('resize', scaleSlide);
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(idx + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
+        else if (e.key === 'Home') show(0);
+        else if (e.key === 'End') show(total - 1);
+        else if (e.key.toLowerCase() === 'g') ov.classList.toggle('open');
+        else if (e.key.toLowerCase() === 'f') {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+        else if (e.key === 'Escape') ov.classList.remove('open');
+      });
+    })();
+  </script>
+</body>
+</html>

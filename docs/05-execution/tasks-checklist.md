@@ -2,13 +2,13 @@
 title: Force — Checklist triển khai
 status: active
 namespace: force-core-2026-11-27
-updated: 2026-12-09
+updated: 2026-12-25
 tags: [force, tasks]
 ---
 
 # Checklist theo story
 
-US-01/02 đã hiện thực, kiểm chứng và qua review kỹ thuật core dev theo D-07; chờ người dùng xem bản bàn giao/merge, checkbox story giữ trống đến khi hoàn tất quy trình này. US-03/04 đã được chọn core dev theo D-08, đang kiểm chứng và chờ review; US-05 trở đi còn backlog đề xuất; chưa có sprint/deadline nhóm cam kết. AC/BR không chép lại: đọc [[docs/01-product/acceptance-criteria|Acceptance criteria]], [[docs/01-product/evidence-and-traceability|Traceability]], [[docs/05-execution/decision-log|OQ]] và surface tương ứng.
+> **Cập nhật `2026-12-25` (`D-18…D-24`, commit `59046ec`):** Toàn bộ **US-01…11** cùng hệ mở rộng **EMS 3 Actor**, **Danh bạ 21 CLB VKU**, **Tài liệu/Thể lệ PDF (`bytea`)**, **Cuộc thi + `judge`**, **Resend Email thật (`mail.force.ap.vn`)** và **Cloud Production (`https://force-delta.vercel.app`)** đã được triển khai trên nhánh `main` (Unit `156/156`). Bảng dưới giữ chi tiết từng story lõi và chỉ đánh dấu `[x]` nghiệm thu chính thức khi nhóm và client **VSC** hoàn tất UAT/đóng `OQ-01…10`. Đối chiếu đủ 36/36 hạng mục môn học tại [checklist-evidence-map.md](checklist-evidence-map.md).
 
 ## Trước khởi công
 

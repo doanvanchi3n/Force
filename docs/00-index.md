@@ -1,7 +1,7 @@
 ---
 title: Force — Bản đồ tri thức triển khai
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [force, knowledge]
 ---
 
@@ -18,6 +18,10 @@ Force là nền tảng quản lý & đăng ký sự kiện CLB sinh viên (EMS 3
 | Làm/demo khu Ban tổ chức (US-06…11) | [Hướng dẫn khu BTC](05-execution/btc-guide.md) |
 | Xem đề xuất mở rộng chức năng, chia việc 10 người | [Đề xuất mở rộng](05-execution/feature-expansion-proposal.md) (chưa chốt) |
 | Audit & Kiến trúc EMS 3 Actor (User / Club / Admin) | [EMS 3-Actor Audit & Architecture](05-execution/ems-3-actor-audit-and-architecture.md) |
+| **Đối chiếu 36/36 tiêu chí VKU Agile PM Syllabus** | [Bản đồ bằng chứng 36/36](05-execution/checklist-evidence-map.md) · [Opportunity Backlog](01-product/opportunity-backlog.md) · [PR #64 Review](05-execution/pr-64-review.md) |
+| **Slide báo cáo & Demo bảo vệ** | [Slide HTML tương tác](05-execution/presentation/index.html) · [Force-Final-Presentation.pdf](05-execution/Force-Final-Presentation.pdf) · [Kịch bản Live Demo 7 phút & Q&A](05-execution/final-demo-script.md) |
+| **QA, Release, Triển khai & Hướng dẫn 3 Actor** | [AC→Test Matrix](05-execution/ac-to-test-traceability.md) · [Test Report](05-execution/test-execution-report.md) · [Defect Log](05-execution/defect-log.md) · [UAT Results](05-execution/uat-results.md) · [Deployment Guide](05-execution/deployment-guide.md) · [Release Notes](05-execution/release-notes.md) · [Product Usage Guide](05-execution/product-usage-guide.md) |
+| **Tuần 6 — AI Skills Kit, Giá trị & Retro** | [AI Skills Kit](04-engineering-rules/ai-skills-kit.md) ([PO/Dev](04-engineering-rules/ai-skills-kit-po-dev.md) · [BA/QA](04-engineering-rules/ai-skills-kit-ba-qa.md)) · [Product Value Assessment](05-execution/product-value-assessment.md) · [Team Retrospective](05-execution/team-retrospective.md) |
 | Hiểu sản phẩm/phạm vi | [Tổng quan](01-product/overview.md); chỉ mở [Bằng chứng và truy vết](01-product/evidence-and-traceability.md) khi cần kiểm tra căn cứ |
 | Làm một story | [Story, AC và BR](01-product/acceptance-criteria.md): story + dependency; [Luồng](01-product/user-flows-and-screens.md); phần màn hình tương ứng trong [Screen specs](03-ui-ux/screen-specs.md) |
 | Backend/dữ liệu/quyền | [Data/API](02-architecture/data-and-api-contracts.md) + [Ranh giới module](02-architecture/module-boundaries.md) + [Bảo mật và DoD](04-engineering-rules/security-and-dod.md) |
