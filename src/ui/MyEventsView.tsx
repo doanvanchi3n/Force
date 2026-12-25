@@ -524,7 +524,13 @@ export function MyEventsView() {
             <div className="my-list">
               {favorites.map((ev) => (
                 <article className="my-item" key={ev.publicCode}>
-                  <PosterCover tone={ev.coverTone ?? 0} category={ev.category ?? "Hội thảo"} size="sm" />
+                  <PosterCover
+                    tone={ev.coverTone ?? 0}
+                    category={ev.category ?? "Hội thảo"}
+                    eventCode={ev.publicCode}
+                    title={ev.name}
+                    size="sm"
+                  />
                   <div>
                     <h3>
                       <Link href={`/events/${ev.publicCode}`}>{ev.name}</Link>
@@ -553,7 +559,13 @@ export function MyEventsView() {
           <div className="my-list">
             {shown.map((item) => (
               <article className="my-item" key={`${item.eventCode}-${item.registrationId}`}>
-                <PosterCover tone={item.coverTone} category={item.category} size="sm" />
+                <PosterCover
+                  tone={item.coverTone}
+                  category={item.category}
+                  eventCode={item.eventCode}
+                  title={item.eventName}
+                  size="sm"
+                />
                 <div>
                   <h3>
                     <Link href={`/events/${item.eventCode}`}>{item.eventName}</Link>

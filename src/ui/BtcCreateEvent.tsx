@@ -1047,33 +1047,20 @@ function EventEditorForm({
       <aside className="btc-side">
         <div className="btc-card sticky-preview">
           <p className="btc-card-label">Xem trước thẻ vé</p>
-          <div className="ticket-card" style={{ transform: "none" }}>
-            <div className="ticket-photo">
-              <PosterCover tone={draft.coverTone} category={draft.category} size="md" />
+          <div className="event-card-clean">
+            <div className="event-card-media-link" aria-hidden="true">
+              <PosterCover tone={draft.coverTone} category={draft.category} title={draft.name} size="md" />
+              <span className="event-card-cat-pill">{draft.category}</span>
             </div>
-            <div className="ticket-paper" style={{ border: "1px solid var(--border)" }}>
-              <h3>{draft.name || "Tên sự kiện sẽ hiện ở đây"}</h3>
-              <dl className="ticket-rows">
-                <div>
-                  <dt>Thể loại</dt>
-                  <dd>{draft.category}</dd>
-                </div>
-                <div>
-                  <dt>Hình thức</dt>
-                  <dd>{FORMAT_LABELS[draft.format]}</dd>
-                </div>
-                <div>
-                  <dt>Địa điểm</dt>
-                  <dd>{draft.location || "Chưa nhập địa điểm"}</dd>
-                </div>
-                <div>
-                  <dt>Sức chứa</dt>
-                  <dd>{draft.capacity ? `${draft.capacity} chỗ` : "Không giới hạn"}</dd>
-                </div>
-              </dl>
-              <div className="ticket-brand" aria-hidden="true">
-                FORCE
+            <div className="event-card-perforation" aria-hidden="true" />
+            <div className="event-card-body">
+              <div className="event-card-meta-top">
+                <span className="event-card-format">{FORMAT_LABELS[draft.format]}</span>
               </div>
+              <h3 className="event-card-title">{draft.name || "Tên sự kiện sẽ hiện ở đây"}</h3>
+              <p className="helper" style={{ margin: 0 }}>
+                {draft.location || "Chưa nhập địa điểm"} · {draft.capacity ? `${draft.capacity} chỗ` : "Không giới hạn"}
+              </p>
             </div>
           </div>
         </div>

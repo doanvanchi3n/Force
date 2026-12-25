@@ -23,7 +23,7 @@ import { CompetitionPublicPanel } from "./CompetitionPublicPanel";
 import { MaterialListPanel } from "./MaterialListPanel";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
-import { avatarInitials, EventPhasePill, FORMAT_LABELS, PosterCover, PosterSticker, RegistrationQrPoster } from "./PosterUi";
+import { avatarInitials, EventPhasePill, FORMAT_LABELS, PosterCover, RegistrationQrPoster } from "./PosterUi";
 import { EmptyState } from "./UiPrimitives";
 
 function googleCalendarUrl(event: EventDto) {
@@ -196,6 +196,7 @@ export function EventPanel({ event }: { event: EventDto }) {
             <EventPhasePill event={event} />
             <span className="poster-tag">{event.category ?? "Hội thảo"}</span>
             <span className="poster-tag ghost">{FORMAT_LABELS[event.format ?? "offline"]}</span>
+            <span className="poster-tag ghost">{event.capacity ? `${event.capacity} chỗ` : "Mở tự do"}</span>
             {(event.tags ?? []).map((t) => (
               <span key={t} className="poster-tag ghost">
                 #{t}
@@ -216,14 +217,14 @@ export function EventPanel({ event }: { event: EventDto }) {
           </p>
         </div>
         <div className="poster-detail-hero-art">
-          <PosterCover tone={event.coverTone ?? 0} category={event.category ?? "Hội thảo"} size="lg" />
+          <PosterCover
+            tone={event.coverTone ?? 0}
+            category={event.category ?? "Hội thảo"}
+            eventCode={event.publicCode}
+            title={event.name}
+            size="lg"
+          />
         </div>
-        <PosterSticker tone="yellow" rotate={-10} className="poster-detail-s1">
-          {event.format === "online" ? "XEM TẠI NHÀ" : "HẸN GẶP BẠN"}
-        </PosterSticker>
-        <PosterSticker tone="orange" rotate={10} className="poster-detail-s2">
-          {event.capacity ? `${event.capacity} CHỖ` : "MỞ TỰ DO"}
-        </PosterSticker>
       </section>
 
       <div className="poster-detail-body">

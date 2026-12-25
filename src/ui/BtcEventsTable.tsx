@@ -131,7 +131,13 @@ export function BtcEventsTableView() {
                           <tr key={e.eventCode}>
                             <td>
                               <div style={{ display: "flex", gap: 12, alignItems: "center", minWidth: 200 }}>
-                                <PosterCover tone={e.coverTone ?? 0} category={e.category ?? "Hội thảo"} size="sm" />
+                                <PosterCover
+                                  tone={e.coverTone ?? 0}
+                                  category={e.category ?? "Hội thảo"}
+                                  eventCode={e.eventCode}
+                                  title={e.name}
+                                  size="sm"
+                                />
                                 <div>
                                   <strong>
                                     <Link href={`/btc/events/${e.eventCode}`}>{e.name}</Link>
