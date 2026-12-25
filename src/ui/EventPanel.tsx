@@ -23,7 +23,7 @@ import { CompetitionPublicPanel } from "./CompetitionPublicPanel";
 import { MaterialListPanel } from "./MaterialListPanel";
 import { PageHeading } from "./PageHeading";
 import { PendingLink as Link } from "./PendingLink";
-import { avatarInitials, EventPhasePill, FORMAT_LABELS, PosterCover, RegistrationQrPoster } from "./PosterUi";
+import { avatarInitials, EventPhasePill, FORMAT_LABELS, PosterCover, PosterSticker, RegistrationQrPoster } from "./PosterUi";
 import { EmptyState } from "./UiPrimitives";
 
 function googleCalendarUrl(event: EventDto) {
@@ -225,6 +225,12 @@ export function EventPanel({ event }: { event: EventDto }) {
             size="lg"
           />
         </div>
+        <PosterSticker tone="yellow" rotate={-10} className="poster-detail-s1">
+          {event.format === "online" ? "XEM TẠI NHÀ" : "HẸN GẶP BẠN"}
+        </PosterSticker>
+        <PosterSticker tone="orange" rotate={10} className="poster-detail-s2">
+          {event.capacity ? `${event.capacity} CHỖ` : "MỞ TỰ DO"}
+        </PosterSticker>
       </section>
 
       <div className="poster-detail-body">
@@ -457,6 +463,9 @@ export function EventPanel({ event }: { event: EventDto }) {
               <Link className="button secondary" style={{ width: "100%", marginTop: 10 }} href={`/events/${event.publicCode}/lookup`}>
                 Tìm lại hồ sơ riêng
               </Link>
+              <div className="ticket-brand" aria-hidden="true">
+                FORCE
+              </div>
             </section>
           </div>
 

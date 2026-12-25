@@ -4,7 +4,6 @@ import type { BtcRegistrationStatus } from "../contracts/btc-access";
 import type { EventDto, EventFormat } from "../contracts/registration";
 import { buildRegistrationUrl, encodeTicketQrPayload, generateQrMatrix } from "../domain/qr";
 import { EVENT_COVER_PALETTES, EventCategoryIcon, EventCoverArt, resolveEventMotif } from "./EventArtwork";
-import { ArrowRightIcon, CalendarIcon, MapPinIcon } from "./Icons";
 import { PendingLink as Link } from "./PendingLink";
 
 export const COVERS = EVENT_COVER_PALETTES;
@@ -258,6 +257,9 @@ export function RegistrationQrPoster({
   );
 }
 
+const STICKER_TEXTS = ["HẾT MÌNH", "VUI LÀ CHÍNH", "ĐI CÙNG NHAU", "NĂNG LƯỢNG"];
+const STICKER_TONES = ["orange", "yellow", "pink", "blue"] as const;
+
 export function TicketCard({ event, index = 0 }: { event: EventDto; index?: number }) {
   const start = new Date(event.startsAt);
   const end = new Date(event.endsAt);
@@ -266,13 +268,14 @@ export function TicketCard({ event, index = 0 }: { event: EventDto; index?: numb
   const tStart = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: event.timezone }).format(start);
   const tEnd = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: event.timezone }).format(end);
   const href = `/events/${event.publicCode}`;
+  const speaker = event.guests?.find((g) => g.role === "Diễn giả" && g.status !== "declined") ?? event.guests?.find((g) => g.status !== "declined");
   const active = event.activeRegistrations ?? 0;
   const category = event.category ?? "Hội thảo";
   const motif = resolveEventMotif(category, event.publicCode, event.name);
 
   return (
-    <article className="event-card-clean">
-      <Link href={href} className="event-card-media-link" aria-label={`Xem sự kiện ${event.name}`}>
+    <article className="ticket-card" style={{ ["--tilt" as string]: `${index % 2 ? 1.5 : -1.5}deg` }}>
+      <div className="ticket-photo">
         <PosterCover
           tone={event.coverTone ?? index}
           category={category}
@@ -280,50 +283,58 @@ export function TicketCard({ event, index = 0 }: { event: EventDto; index?: numb
           title={event.name}
           size="md"
         />
-        <span className="event-card-cat-pill">
-          <EventCategoryIcon motif={motif} size={13} strokeWidth={2} />
+        <span className="ticket-cat-pill" aria-hidden="true">
+          <EventCategoryIcon motif={motif} size={13} strokeWidth={2.1} />
           {category}
         </span>
-        <span className={`event-card-status-pill${event.acceptingRegistrations ? " is-open" : ""}`}>
-          {event.acceptingRegistrations ? "Đang mở ĐK" : "Đã ngừng nhận"}
-        </span>
-      </Link>
-
-      <div className="event-card-perforation" aria-hidden="true" />
-
-      <div className="event-card-body">
-        <div className="event-card-meta-top">
-          <span className="event-card-format">{FORMAT_LABELS[event.format ?? "offline"]}</span>
-          {event.clubName && <span className="event-card-club">{event.clubName}</span>}
-        </div>
-
-        <h3 className="event-card-title">
+      </div>
+      <PosterSticker tone={STICKER_TONES[index % 4]} rotate={index % 2 ? 12 : -14} className="ticket-sticker">
+        {STICKER_TEXTS[index % 4]}
+      </PosterSticker>
+      <div className="ticket-paper">
+        <h3>
           <Link href={href}>{event.name}</Link>
         </h3>
-
-        <ul className="event-card-facts">
-          <li>
-            <CalendarIcon size={14} />
-            <span>
-              {day} · {weekday} · {tStart}–{tEnd}
-            </span>
-          </li>
-          <li>
-            <MapPinIcon size={14} />
-            <span>{event.location}</span>
-          </li>
-        </ul>
-
-        <div className="event-card-footer">
-          <span className="event-card-count">
-            <strong>{active}</strong>
-            {event.capacity ? `/${event.capacity} chỗ` : " đăng ký"}
-          </span>
-          <Link className="event-card-cta" href={href} tabIndex={-1} aria-hidden="true">
-            {event.acceptingRegistrations ? "Đăng ký" : "Xem chi tiết"}
-            <ArrowRightIcon size={14} />
-          </Link>
+        <dl className="ticket-rows">
+          <div>
+            <dt>Ngày</dt>
+            <dd>
+              {day} · {weekday}
+            </dd>
+          </div>
+          <div>
+            <dt>Giờ</dt>
+            <dd>
+              {tStart} – {tEnd}
+            </dd>
+          </div>
+          <div>
+            <dt>Địa điểm</dt>
+            <dd>{event.location}</dd>
+          </div>
+          <div>
+            <dt>{speaker?.role ?? "Thể loại"}</dt>
+            <dd>{speaker ? speaker.name : category}</dd>
+          </div>
+          <div>
+            <dt>Hình thức</dt>
+            <dd>{FORMAT_LABELS[event.format ?? "offline"]}</dd>
+          </div>
+          <div>
+            <dt>Đăng ký</dt>
+            <dd>
+              {event.acceptingRegistrations
+                ? `Đang mở · ${active}${event.capacity ? `/${event.capacity}` : ""}`
+                : "Đã ngừng nhận"}
+            </dd>
+          </div>
+        </dl>
+        <div className="ticket-brand" aria-hidden="true">
+          FORCE
         </div>
+        <Link className="button primary" href={href} tabIndex={-1} aria-hidden="true">
+          {event.acceptingRegistrations ? "Đăng ký" : "Xem chi tiết"}
+        </Link>
       </div>
     </article>
   );

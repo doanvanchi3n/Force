@@ -213,104 +213,78 @@ dl{margin:0 0 20px}dt{font-size:.8125rem;font-weight:700;color:var(--muted);marg
   display:grid;place-items:center;
 }
 .poster-cover-sm-icon{display:grid;place-items:center;color:#fff}
-.poster-cover-md{height:152px;width:100%;border-radius:0}
+.poster-cover-md{height:165px;width:100%;border-radius:0}
 .poster-cover-lg{height:100%;min-height:280px;width:100%;border-radius:0}
 
-/* ---------- Restrained Force Poster System (dùng chung 100% cho / và /clubs) ---------- */
+/* ---------- Shell & Club Hero Utilities (dùng cho /clubs) ---------- */
 .poster-shell{
-  display:grid;gap:0;border-radius:24px;overflow:hidden;
+  display:grid;gap:0;border-radius:28px;overflow:hidden;
   box-shadow:0 12px 34px rgba(20,19,26,.08);border:1px solid rgba(20,19,26,.06);
 }
-
-.poster-hero{
-  display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
-  background:#ECE9E1;border-radius:24px 24px 0 0;overflow:hidden;
-}
-.poster-hero-copy{
-  display:flex;flex-direction:column;justify-content:center;gap:14px;
-  padding:38px 36px 34px;min-width:0;
-}
-.poster-eyebrow{margin:0;color:var(--primary)}
+.poster-eyebrow{margin:0 0 8px;color:var(--primary)}
 .poster-eyebrow-orange{margin:0 0 4px;color:var(--accent-strong)}
-.poster-hero-copy h1{
-  margin:0;font-size:clamp(2.2rem,3.8vw,3.3rem);line-height:1.1;color:var(--ink);
-  display:grid;gap:6px;
-}
 .poster-h1-line{display:block;width:fit-content}
 .poster-hl{
   display:block;width:fit-content;padding:.08em .26em .04em;border-radius:10px;
   line-height:1.08;
 }
 .poster-hl.orange{background:var(--accent-strong);color:#fff}
-.poster-hl.blue{background:#2B26C8;color:#fff}
+.poster-hl.blue{background:var(--primary);color:#fff}
 .poster-hero-desc{
   margin:0;max-width:490px;color:#4C4957;font-size:.9375rem;line-height:1.6;
 }
-.poster-search{
-  display:flex;align-items:center;gap:8px;max-width:480px;
-  background:#fff;border:1px solid rgba(20,19,26,.09);border-radius:999px;
-  padding:5px 6px 5px 14px;box-shadow:0 6px 18px rgba(20,19,26,.06);
-  transition:border-color .15s,box-shadow .15s;
-}
-.poster-search:focus-within{border-color:var(--primary);box-shadow:0 8px 22px rgba(59,54,244,.12)}
-.poster-search-icon{color:var(--muted);flex-shrink:0}
-.poster-search input{
-  flex:1;min-width:0;border:0;background:transparent;padding:8px 4px;min-height:38px;
-  color:var(--ink);font-size:.9rem;
-}
-.poster-search input:focus{outline:0}
+.poster-search-icon{color:var(--muted);flex-shrink:0;margin-left:10px}
 .poster-search-clear{
   display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:999px;
   background:var(--background);color:var(--muted);cursor:pointer;flex-shrink:0;
 }
 .poster-search-clear:hover{background:var(--border);color:var(--ink)}
-.poster-search .button{flex-shrink:0;border-radius:999px;min-height:38px;padding:0 18px}
 
-.poster-hero-stats{
-  display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:4px;
-  padding-top:14px;border-top:1px solid rgba(20,19,26,.1);
+/* ---------- Original Energetic Poster Hero (35f89ea) ---------- */
+.poster-hero{
+  position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  background:#E8E5DF;border-radius:28px 28px 0 0;overflow:hidden;
 }
-.poster-hero-stats strong{
-  display:block;font-family:var(--poster-display),Impact,sans-serif;font-weight:400;
-  font-size:1.85rem;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums;
+.poster-hero-copy{position:relative;padding:44px 40px 36px;display:flex;flex-direction:column;justify-content:center}
+.poster-hero h1{font-size:clamp(2.2rem,4.2vw,3.6rem);line-height:1.1;margin:0 0 20px}
+.poster-hero h1 span{display:block;width:fit-content}
+.poster-hero h1 .hl{padding:.1em .2em .04em;border-radius:10px;margin:.08em 0}
+.hl.orange{background:var(--accent-strong);color:#fff;transform:rotate(-1.5deg)}
+.hl.yellow{background:var(--yellow);color:var(--ink);transform:rotate(1deg)}
+.hl.blue{background:var(--primary);color:#fff;transform:rotate(-.5deg)}
+.poster-hero-copy>p{max-width:440px;color:#4C4957;font-size:.9375rem;margin:0}
+.poster-hero-sticker{position:absolute;right:20px;top:20px}
+.poster-search{
+  display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px;
+  max-width:440px;margin-top:16px;box-shadow:var(--shadow);
 }
-.poster-hero-stats span{
-  font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;
-}
-
-.poster-hero-art{position:relative;min-height:360px;display:flex;min-width:0}
-.poster-hero-feature{
-  position:relative;flex:1;display:block;min-height:360px;overflow:hidden;
-  text-decoration:none;color:#fff;
-}
-.poster-hero-feature .poster-cover{position:absolute;inset:0;height:100%}
-.explore-feature-scrim{
+.poster-search input{flex:1;min-width:0;border:0;border-radius:999px;min-height:40px;padding:0 16px;background:transparent;color:var(--ink)}
+.poster-search input:focus{outline:0}
+.poster-search .button{flex-shrink:0;border-radius:999px}
+.poster-hero-stats{display:flex;gap:28px;margin-top:22px;flex-wrap:wrap}
+.poster-hero-stats strong{display:block;font-family:var(--poster-display),Impact,sans-serif;font-weight:400;font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.poster-hero-stats span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.poster-hero-art{position:relative;min-height:400px;display:flex;min-width:0}
+.poster-hero-feature{position:absolute;inset:0;overflow:hidden;text-decoration:none;color:#fff}
+.poster-hero-feature .poster-cover{position:absolute;inset:0;border-radius:0}
+.poster-hero-feature-scrim{
   position:absolute;inset:0;z-index:2;
-  background:linear-gradient(180deg,rgba(15,16,30,.12) 0%,rgba(15,16,30,.28) 45%,rgba(15,16,30,.86) 100%);
+  background:linear-gradient(180deg,rgba(15,16,30,.04) 0%,rgba(15,16,30,.12) 48%,rgba(15,16,30,.72) 100%);
+  pointer-events:none;
 }
-.explore-feature-top{position:absolute;top:18px;left:18px;right:18px;z-index:3;display:flex;justify-content:space-between;gap:8px}
-.explore-feature-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
-  background:rgba(255,255,255,.94);color:var(--ink);font-size:.74rem;font-weight:700;
-  box-shadow:0 2px 8px rgba(0,0,0,.14);
+.poster-hero-feature-cap{
+  position:absolute;left:24px;right:24px;bottom:24px;z-index:3;
+  font-family:var(--poster-display),Impact,sans-serif;font-size:1.75rem;line-height:1.08;
+  text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.35);
 }
-.explore-feature-bottom{
-  position:absolute;left:22px;right:22px;bottom:22px;z-index:3;display:grid;gap:8px;
+.poster-hero-feature-cap small{
+  display:inline-block;font-family:var(--poster-body),sans-serif;font-size:.6875rem;font-weight:800;
+  letter-spacing:.08em;background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px;margin-bottom:8px;text-shadow:none;
 }
-.explore-feature-bottom h3{
-  margin:0;font-family:var(--poster-display),Impact,sans-serif;font-weight:400;
-  font-size:clamp(1.4rem,2.3vw,1.85rem);line-height:1.12;text-transform:uppercase;color:#fff;
-}
-.explore-feature-meta{
-  display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:rgba(255,255,255,.88);
-}
-.explore-feature-meta span{display:inline-flex;align-items:center;gap:5px}
-.explore-feature-link{
-  display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.86rem;font-weight:700;color:#fff;
-}
+.poster-hero-sticker-2{position:absolute;left:18px;top:18px}
 
 /* Club 2×2 real photo mosaic inside /clubs Poster Hero */
-.club-hero-mosaic-wrap{padding:16px;background:#E2DED4}
+.club-hero-mosaic-wrap{padding:16px;background:#E2DED4;display:flex}
 .club-hero-mosaic{
   flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;
 }
@@ -336,160 +310,62 @@ dl{margin:0 0 20px}dt{font-size:.8125rem;font-weight:700;color:var(--muted);marg
   letter-spacing:.03em;
 }
 
-/* Dải xanh Cobalt-Indigo trầm thanh lịch dùng chung cho / và /clubs */
-.poster-band{
-  background:linear-gradient(180deg,#2D28CE 0%,#231EA8 100%);
-  color:#fff;padding:42px 32px 52px;display:grid;gap:24px;
-}
-.poster-band-head{display:grid;gap:16px}
+/* ---------- Vivid Blue Band (#3B36F4) dùng chung cho / và /clubs ---------- */
+.poster-band{background:var(--primary);color:#fff;padding:52px 32px 68px;display:grid;gap:24px}
+.poster-band-head{display:grid;gap:16px;margin-bottom:8px}
 .poster-band-title-row{
   display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
 }
-.poster-band h2{
-  margin:0;font-family:var(--poster-display),Impact,sans-serif;font-weight:400;
-  text-transform:uppercase;font-size:clamp(1.9rem,3.4vw,2.7rem);line-height:1.05;color:#fff;
-}
-.poster-band-title-row p{margin:6px 0 0;color:rgba(255,255,255,.78);font-size:.9rem}
+.poster-band h2{font-family:var(--poster-display),Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.2rem,4.5vw,3.3rem);line-height:1;margin:0;color:#fff}
+.poster-band-title-row p{margin:6px 0 0;color:rgba(255,255,255,.82);font-size:.9rem}
 .poster-band-meta{
   display:inline-flex;align-items:center;gap:12px;font-size:.82rem;
-  color:rgba(255,255,255,.82);font-variant-numeric:tabular-nums;
+  color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums;
 }
 .poster-band-meta strong{color:#fff}
 .poster-reset-link{
-  border:0;background:transparent;padding:2px 0;color:#FFD86B;font-size:.82rem;
+  border:0;background:transparent;padding:2px 0;color:var(--yellow);font-size:.82rem;
   font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;
 }
-.poster-band-filters{display:grid;gap:12px}
+.poster-band-filters{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .poster-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .poster-chip{
-  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 13px;
-  border-radius:999px;border:1px solid rgba(255,255,255,.32);
-  background:rgba(255,255,255,.08);color:#fff;
-  font-size:.8125rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;
+  border-radius:999px;padding:6px 14px;font-size:.8125rem;font-weight:700;cursor:pointer;min-height:36px;
   transition:background-color .15s,border-color .15s,color .15s;
 }
-.poster-chip:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.7)}
+.poster-chip:hover{border-color:#fff;background:rgba(255,255,255,.12)}
 .poster-chip[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
 .poster-chip-count{
   display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;
-  padding:0 5px;border-radius:999px;background:rgba(255,255,255,.18);
+  padding:0 5px;border-radius:999px;background:rgba(255,255,255,.2);
   font-size:.69rem;font-weight:700;font-variant-numeric:tabular-nums;
 }
-.poster-chip[aria-pressed="true"] .poster-chip-count{background:rgba(23,21,31,.14);color:var(--ink)}
-
+.poster-chip[aria-pressed="true"] .poster-chip-count{background:rgba(23,21,31,.15);color:var(--ink)}
 .poster-filter-controls{
   display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
-  padding-top:12px;border-top:1px solid rgba(255,255,255,.14);
+  padding-top:12px;border-top:1px solid rgba(255,255,255,.18);
 }
 .poster-selects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.poster-selects select{
-  width:auto;min-height:36px;padding:6px 12px;border-radius:10px;
-  border:0;background:#fff;color:var(--ink);font-size:.8125rem;font-weight:600;cursor:pointer;
-}
-.poster-seg{
-  display:inline-flex;background:rgba(255,255,255,.14);
-  border-radius:10px;padding:3px;gap:2px;
-}
-.poster-seg button{
-  border:0;background:transparent;border-radius:7px;padding:5px 12px;
-  font-size:.8125rem;font-weight:700;color:#fff;cursor:pointer;min-height:30px;
-}
+.poster-band select{width:auto;min-height:36px;padding:6px 12px;border-radius:999px;border:0;background:#fff;color:var(--ink);font-size:.8125rem;font-weight:600;cursor:pointer}
+.poster-seg{display:inline-flex;background:rgba(255,255,255,.16);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.poster-seg button{border:0;background:transparent;border-radius:8px;padding:6px 12px;font-size:.8125rem;font-weight:600;color:#fff;cursor:pointer;min-height:32px}
 .poster-seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
-
 .poster-band-empty{color:var(--ink);text-align:center;padding:36px 24px;border:0}
 .poster-band-empty .empty-state{border:0;padding:8px 0;background:transparent}
 
-/* Event Grid & Clean Editorial Ticket Card (nổi đẹp trên cả nền Cobalt lẫn nền kem) */
-.event-grid-clean{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;
-}
-.event-card-clean{
-  --ticket-notch-bg:var(--background);
-  position:relative;display:flex;flex-direction:column;
-  background:var(--surface);border:1px solid var(--border);border-radius:18px;
-  overflow:hidden;box-shadow:0 2px 10px rgba(20,19,26,.04);color:var(--ink);
-  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
-}
-.event-card-clean:hover{
-  transform:translateY(-3px);border-color:#CFCAC0;box-shadow:0 10px 26px rgba(20,19,26,.08);
-}
-.poster-band .event-card-clean{
-  --ticket-notch-bg:#2722BA;
-  border-color:transparent;box-shadow:0 14px 28px rgba(10,8,52,.24);
-}
-.poster-band .event-card-clean:hover{
-  box-shadow:0 20px 36px rgba(10,8,52,.34);
-}
 .poster-band .club-card-rich{
-  border-color:transparent;box-shadow:0 14px 28px rgba(10,8,52,.24);
+  border-color:transparent;box-shadow:0 14px 28px rgba(10,8,60,.28);
 }
 .poster-band .club-card-rich:hover{
-  border-color:transparent;box-shadow:0 20px 36px rgba(10,8,52,.34);
+  border-color:transparent;box-shadow:0 20px 36px rgba(10,8,60,.36);
   transform:translateY(-3px);
 }
 .poster-band .club-card-footer{border-top-style:dashed;border-top-color:#DFDBD0}
-
-.event-card-media-link{position:relative;display:block;text-decoration:none;overflow:hidden}
-.event-card-cat-pill{
-  position:absolute;top:11px;left:11px;z-index:2;
-  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
-  background:rgba(255,255,255,.94);border:1px solid rgba(20,19,26,.08);
-  color:var(--ink);font-size:.72rem;font-weight:700;line-height:1.2;
+.club-card-rich:hover .event-card-cta{
+  background:var(--primary);border-color:var(--primary);color:#fff;
 }
-.event-card-status-pill{
-  position:absolute;top:11px;right:11px;z-index:2;
-  display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;
-  background:rgba(20,19,26,.7);color:#fff;font-size:.69rem;font-weight:700;line-height:1.2;
-  backdrop-filter:blur(4px);
-}
-.event-card-status-pill.is-open{background:#0E744E;color:#fff}
-
-.event-card-perforation{
-  position:relative;height:0;border-top:1px dashed #DFDBD0;margin:0 12px;
-}
-.event-card-perforation::before,.event-card-perforation::after{
-  content:"";position:absolute;top:-6px;width:11px;height:11px;border-radius:50%;
-  background:var(--ticket-notch-bg);
-}
-.event-card-perforation::before{left:-18px}
-.event-card-perforation::after{right:-18px}
-
-.event-card-body{
-  display:flex;flex-direction:column;gap:10px;padding:14px 18px 16px;flex:1;
-}
-.event-card-meta-top{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
-}
-.event-card-format{
-  display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;
-  background:var(--background);color:#4C4957;font-size:.7rem;font-weight:700;flex-shrink:0;
-}
-.event-card-club{
-  font-size:.74rem;font-weight:600;color:var(--muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.event-card-title{
-  margin:0;font-family:var(--poster-display),Impact,sans-serif;font-weight:400;
-  font-size:1.2rem;line-height:1.2;text-transform:uppercase;color:var(--ink);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  min-height:2.4em;
-}
-.event-card-title a{color:var(--ink);text-decoration:none}
-.event-card-title a::after{content:"";position:absolute;inset:0;z-index:1}
-.event-card-facts{
-  list-style:none;margin:0;padding:0;display:grid;gap:6px;
-  color:#4C4957;font-size:.82rem;
-}
-.event-card-facts li{display:flex;align-items:center;gap:7px;min-width:0}
-.event-card-facts li svg{color:var(--muted);flex-shrink:0}
-.event-card-facts li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-.event-card-footer{
-  margin-top:auto;padding-top:12px;border-top:1px solid #F1EFEA;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.event-card-count{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.event-card-count strong{color:var(--ink)}
 .event-card-cta{
   position:relative;z-index:2;display:inline-flex;align-items:center;gap:5px;
   padding:6px 12px;border-radius:999px;border:1px solid var(--border);
@@ -497,18 +373,51 @@ dl{margin:0 0 20px}dt{font-size:.8125rem;font-weight:700;color:var(--muted);marg
   text-decoration:none;white-space:nowrap;
   transition:background-color .15s,color .15s,border-color .15s;
 }
-.event-card-clean:hover .event-card-cta,
-.club-card-rich:hover .event-card-cta{
-  background:var(--primary);border-color:var(--primary);color:#fff;
-}
 
-/* Khối 3: Dải kết nền kem ấm liền mạch (dùng chung cho / và /clubs) */
-.poster-vibe{
-  background:#ECE9E1;padding:34px 36px 38px;border-radius:0 0 24px 24px;
-  display:grid;gap:22px;
+/* ---------- Original Tilted Serrated Ticket Cards (35f89ea) ---------- */
+.ticket-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:40px 26px}
+.ticket-card{position:relative;display:flex;flex-direction:column;transform:rotate(var(--tilt,0deg));transition:transform .2s;filter:drop-shadow(0 12px 18px rgba(23,21,31,.14));color:var(--ink)}
+.poster-band .ticket-card{filter:drop-shadow(0 14px 20px rgba(10,8,60,.3))}
+.ticket-card:hover{transform:rotate(0) translateY(-4px)}
+.ticket-photo{position:relative;padding:0 16px;margin-bottom:-12px}
+.ticket-photo .poster-cover{border-radius:14px 14px 0 0}
+.ticket-cat-pill{
+  position:absolute;top:10px;left:26px;z-index:2;
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  background:rgba(255,255,255,.94);color:var(--ink);
+  font-size:.72rem;font-weight:700;line-height:1.2;
+  box-shadow:0 2px 8px rgba(10,8,52,.18);pointer-events:none;
 }
+.ticket-sticker{position:absolute;right:-8px;top:116px}
+.ticket-paper{
+  --r:7px;position:relative;background:#fff;padding:24px 20px;
+  -webkit-mask:radial-gradient(var(--r) at 50% 0,#0000 98%,#000) 50% 0/calc(2*var(--r) + 7px) 51% repeat-x,
+    radial-gradient(var(--r) at 50% 100%,#0000 98%,#000) 50% 100%/calc(2*var(--r) + 7px) 51% repeat-x;
+  mask:radial-gradient(var(--r) at 50% 0,#0000 98%,#000) 50% 0/calc(2*var(--r) + 7px) 51% repeat-x,
+    radial-gradient(var(--r) at 50% 100%,#0000 98%,#000) 50% 100%/calc(2*var(--r) + 7px) 51% repeat-x;
+}
+.ticket-paper h3{font-family:var(--poster-display),Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:1.25rem;line-height:1.15;margin:0 0 12px;min-height:2.2em}
+.ticket-paper h3 a{color:var(--ink);text-decoration:none}
+.ticket-paper h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.ticket-rows{display:grid;gap:5px;margin:0}
+.ticket-rows div{display:flex;align-items:baseline;gap:8px;font-size:.8125rem;min-width:0}
+.ticket-rows dt{display:flex;flex:1;align-items:baseline;gap:6px;margin:0;color:var(--muted);font-size:.625rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;min-width:60px}
+.ticket-rows dt::after{content:"";flex:1;border-bottom:1.5px dotted #CFCAC0}
+.ticket-rows dd{margin:0;max-width:64%;text-align:right;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket-brand{
+  font-family:var(--poster-display),Impact,sans-serif;font-size:3.2rem;line-height:1;
+  text-align:center;letter-spacing:.08em;margin:12px 0;
+  background:repeating-linear-gradient(0deg,#B9B4AA 0 2px,transparent 2px 4.5px);
+  -webkit-background-clip:text;background-clip:text;color:transparent;user-select:none;
+}
+.ticket-paper .button{width:100%;position:relative;z-index:2}
+
+/* ---------- Energetic Warm Cream Vibe + 6 Real VKU Clubs ---------- */
+.poster-vibe{background:#E8E5DF;padding:44px 32px 52px;border-radius:0 0 28px 28px;text-align:center;overflow:hidden;display:grid;gap:24px}
+.poster-vibe-big{font-family:var(--poster-display),Impact,sans-serif;font-size:clamp(2.6rem,7.2vw,5.6rem);line-height:.94;color:var(--accent-strong);margin:0;text-transform:uppercase}
+.poster-vibe-big small{display:inline-block;font-family:var(--poster-body),sans-serif;font-size:.6875rem;font-weight:800;color:var(--ink);vertical-align:middle;letter-spacing:.08em;max-width:8.5em;line-height:1.2}
 .poster-vibe-head{
-  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;text-align:left;
 }
 .poster-vibe-head h2{
   margin:0;font-family:var(--poster-display),Impact,sans-serif;font-weight:400;
@@ -516,9 +425,9 @@ dl{margin:0 0 20px}dt{font-size:.8125rem;font-weight:700;color:var(--muted);marg
 }
 .poster-vibe-head h2 span{color:var(--accent-strong)}
 .poster-vibe-head p{margin:6px 0 0;color:#4C4957;font-size:.9rem;max-width:540px}
-.poster-vibe-cta{display:flex;flex-wrap:wrap;gap:10px}
+.poster-vibe-cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:4px}
 .explore-club-strip{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:left;
 }
 .explore-club-tile{
   display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;
@@ -542,9 +451,6 @@ dl{margin:0 0 20px}dt{font-size:.8125rem;font-weight:700;color:var(--muted);marg
   display:inline-flex;align-items:center;gap:4px;font-size:.75rem;color:var(--muted);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-
-/* Giữ class cũ cho một số view phụ (/clubs/[slug]) để tương thích */
-.ticket-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 
 /* ---------- Đăng nhập thống nhất & Trang cá nhân (/login, /me) ---------- */
 .login-center{min-height:calc(100vh - 180px);display:grid;place-items:center;padding:24px 0}
@@ -1278,14 +1184,19 @@ main h1[tabindex="-1"]:focus,.btc-main h1[tabindex="-1"]:focus,.btc-login h1[tab
 }
 
 @media (max-width:1024px){
-  .club-grid-rich,.event-grid-clean,.ticket-grid,.explore-club-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .club-grid-rich,.explore-club-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ticket-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}
 }
 @media (max-width:640px){
-  .club-page-head,.poster-hero-copy,.poster-vibe{padding:20px 18px}
-  .poster-band{padding:28px 16px 36px}
-  .club-grid-rich,.event-grid-clean,.ticket-grid,.explore-club-strip{grid-template-columns:1fr;gap:16px}
-  .poster-search{flex-wrap:wrap;border-radius:16px;padding:8px 10px}
-  .poster-search .button{width:100%;border-radius:10px}
+  .club-page-head,.poster-hero-copy,.poster-vibe{padding:24px 18px}
+  .poster-band{padding:32px 16px 44px}
+  .club-grid-rich,.explore-club-strip{grid-template-columns:1fr;gap:14px}
+  .ticket-grid{grid-template-columns:1fr;gap:30px}
+  .ticket-card{transform:none}
+  .ticket-sticker{right:4px}
+  .poster-hero-sticker{right:12px;top:12px;font-size:.85rem;padding:7px 14px}
+  .poster-search{border-radius:999px;padding:4px}
+  .poster-search .button{min-height:38px;padding:0 16px;border-radius:999px}
   .poster-selects{width:100%}
   .poster-selects select{flex:1 1 130px}
   .poster-seg{width:100%;justify-content:space-between}

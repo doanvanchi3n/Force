@@ -14,12 +14,12 @@ export type EventMotif =
   | "workshop";
 
 export const EVENT_COVER_PALETTES = [
-  "linear-gradient(135deg, #1E1B5E 0%, #3730D8 100%)", // 0: Cobalt Indigo
-  "linear-gradient(135deg, #6B2312 0%, #DF5A2B 100%)", // 1: Warm Terracotta
-  "linear-gradient(135deg, #6E3B0C 0%, #D48817 100%)", // 2: Ochre Amber
-  "linear-gradient(135deg, #0A4738 0%, #16855B 100%)", // 3: Deep Pine Emerald
-  "linear-gradient(135deg, #35165E 0%, #6D35C9 100%)", // 4: Royal Plum
-  "linear-gradient(135deg, #171822 0%, #393E54 100%)", // 5: Obsidian Slate
+  "linear-gradient(135deg, #2A24D6 0%, #5B54FF 100%)", // 0: Vibrant Cobalt
+  "linear-gradient(135deg, #E95524 0%, #FF8A4C 100%)", // 1: Vibrant Coral
+  "linear-gradient(135deg, #D9820B 0%, #F5B82E 100%)", // 2: Vibrant Amber
+  "linear-gradient(135deg, #0F7A52 0%, #27B87D 100%)", // 3: Vibrant Emerald
+  "linear-gradient(135deg, #6628C9 0%, #9867F0 100%)", // 4: Vibrant Violet
+  "linear-gradient(135deg, #181726 0%, #3B3957 100%)", // 5: Obsidian Slate
 ];
 
 function normalizeText(value: string) {
