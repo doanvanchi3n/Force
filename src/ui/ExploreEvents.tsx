@@ -98,29 +98,31 @@ export function ExploreEvents({
   }
 
   return (
-    <div className="explore-shell">
-      {/* Hero đồng bộ hệ khối thẻ trắng viền mảnh với /clubs */}
-      <section className="explore-hero">
-        <div className="explore-hero-copy">
-          <p className="eyebrow">Cộng đồng sinh viên VKU · Force</p>
+    <div className="poster-shell">
+      {/* Khối 1: Poster Hero nền kem ấm — tiết chế, thẳng gọn, không sticker nghiêng */}
+      <section className="poster-hero">
+        <div className="poster-hero-copy">
+          <p className="eyebrow poster-eyebrow">Cộng đồng sinh viên VKU · Force</p>
           <PageHeading>
-            Sự kiện sinh viên <span className="explore-heading-accent">đăng ký 1 phút</span>
+            <span className="poster-h1-line">Sự kiện CLB</span>
+            <span className="poster-hl orange">Hội thảo · Workshop · Cuộc thi</span>
+            <span className="poster-hl blue">Đăng ký 1 phút</span>
           </PageHeading>
-          <p className="explore-hero-desc">
-            Nền tảng kết nối các câu lạc bộ và sinh viên VKU: khám phá hội thảo, workshop, cuộc thi, giữ vé QR cá nhân và theo dõi điểm danh minh bạch.
+          <p className="poster-hero-desc">
+            Force là nơi các câu lạc bộ đăng sự kiện, sinh viên tìm và đăng ký trong một phút, giữ vé QR cá nhân và theo dõi điểm danh minh bạch.
           </p>
           <form
-            className="explore-search"
+            className="poster-search"
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
               document.getElementById("su-kien")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
-            <SearchIcon size={17} className="explore-search-icon" />
+            <SearchIcon size={17} className="poster-search-icon" />
             <input
               aria-label="Tìm sự kiện"
-              placeholder="Tìm theo tên, chủ đề, địa điểm hoặc CLB…"
+              placeholder="Tìm theo tên, chủ đề, địa điểm…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -128,7 +130,7 @@ export function ExploreEvents({
               Tìm kiếm
             </button>
           </form>
-          <div className="explore-hero-stats" aria-label="Thống kê nhanh">
+          <div className="poster-hero-stats" aria-label="Thống kê nhanh">
             <div>
               <strong>{upcoming.length}</strong>
               <span>sự kiện sắp tới</span>
@@ -144,9 +146,9 @@ export function ExploreEvents({
           </div>
         </div>
 
-        <div className="explore-hero-feature-wrap">
+        <div className="poster-hero-art">
           {next ? (
-            <Link href={`/events/${next.publicCode}`} className="explore-hero-feature">
+            <Link href={`/events/${next.publicCode}`} className="poster-hero-feature">
               <PosterCover
                 tone={next.coverTone ?? 0}
                 category={next.category ?? "Hội thảo"}
@@ -181,92 +183,94 @@ export function ExploreEvents({
               </div>
             </Link>
           ) : (
-            <div className="explore-hero-feature is-empty">
+            <div className="poster-hero-feature is-empty">
               <PosterCover tone={0} category="Hội thảo" size="lg" />
             </div>
           )}
         </div>
       </section>
 
-      {/* Danh sách sự kiện trên nền kem đồng bộ với /clubs */}
-      <section className="explore-section" id="su-kien">
-        <div className="explore-section-head">
-          <div>
-            <h2>{when === "ended" ? "Sự kiện đã qua" : when === "upcoming" ? "Sự kiện sắp tới" : "Tất cả sự kiện"}</h2>
-            <p>Chọn lĩnh vực, câu lạc bộ hoặc hình thức phù hợp để tìm sự kiện nhanh chóng.</p>
-          </div>
-          <div className="club-result-meta" aria-live="polite">
-            <span>
-              Hiển thị <strong>{list.length}</strong> / {events.length} sự kiện
-            </span>
-            {isFiltered && (
-              <button type="button" className="club-reset-link" onClick={resetFilters}>
-                Bỏ bộ lọc
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="club-toolbar explore-toolbar" aria-label="Bộ lọc sự kiện">
-          <div className="club-filter-chips" role="group" aria-label="Thể loại">
-            <button type="button" aria-pressed={cat === "all"} onClick={() => setCat("all")}>
-              Tất cả <span>{events.length}</span>
-            </button>
-            {CATEGORIES.map((c) => (
-              <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}>
-                <EventCategoryIcon category={c} size={14} strokeWidth={1.9} />
-                {c}
-                <span>{categoryCounts.get(c) ?? 0}</span>
-              </button>
-            ))}
+      {/* Khối 2: Dải sự kiện xanh Cobalt-Indigo trầm thanh lịch */}
+      <section className="poster-band" id="su-kien">
+        <div className="poster-band-head">
+          <div className="poster-band-title-row">
+            <div>
+              <h2>{when === "ended" ? "Sự kiện đã qua" : when === "upcoming" ? "Sự kiện sắp tới" : "Tất cả sự kiện"}</h2>
+              <p>Lọc theo lĩnh vực, câu lạc bộ hoặc hình thức để tìm hoạt động phù hợp.</p>
+            </div>
+            <div className="poster-band-meta" aria-live="polite">
+              <span>
+                Hiển thị <strong>{list.length}</strong> / {events.length} sự kiện
+              </span>
+              {isFiltered && (
+                <button type="button" className="poster-reset-link" onClick={resetFilters}>
+                  Bỏ bộ lọc
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="explore-filter-row">
-            <div className="explore-selects">
-              {clubs.length > 0 && (
-                <select aria-label="Câu lạc bộ" value={clubSlug} onChange={(e) => setClubSlug(e.target.value)}>
-                  <option value="all">Mọi câu lạc bộ</option>
-                  {clubs.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}
+          <div className="poster-band-filters">
+            <div className="poster-chips" role="group" aria-label="Thể loại">
+              <button type="button" className="poster-chip" aria-pressed={cat === "all"} onClick={() => setCat("all")}>
+                Tất cả <span className="poster-chip-count">{events.length}</span>
+              </button>
+              {CATEGORIES.map((c) => (
+                <button key={c} type="button" className="poster-chip" aria-pressed={cat === c} onClick={() => setCat(c)}>
+                  <EventCategoryIcon category={c} size={14} strokeWidth={1.9} />
+                  {c}
+                  <span className="poster-chip-count">{categoryCounts.get(c) ?? 0}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="poster-filter-controls">
+              <div className="poster-selects">
+                {clubs.length > 0 && (
+                  <select aria-label="Câu lạc bộ" value={clubSlug} onChange={(e) => setClubSlug(e.target.value)}>
+                    <option value="all">Mọi câu lạc bộ</option>
+                    {clubs.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <select aria-label="Hình thức" value={format} onChange={(e) => setFormat(e.target.value as EventFormat | "all")}>
+                  <option value="all">Mọi hình thức</option>
+                  {(Object.keys(FORMAT_LABELS) as EventFormat[]).map((f) => (
+                    <option key={f} value={f}>
+                      {FORMAT_LABELS[f]}
                     </option>
                   ))}
                 </select>
-              )}
-              <select aria-label="Hình thức" value={format} onChange={(e) => setFormat(e.target.value as EventFormat | "all")}>
-                <option value="all">Mọi hình thức</option>
-                {(Object.keys(FORMAT_LABELS) as EventFormat[]).map((f) => (
-                  <option key={f} value={f}>
-                    {FORMAT_LABELS[f]}
-                  </option>
-                ))}
-              </select>
-              <select aria-label="Sắp xếp" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
-                <option value="featured">Nổi bật &amp; sắp tới</option>
-                <option value="popular">Phổ biến nhất</option>
-                <option value="rating">Đánh giá cao nhất</option>
-                <option value="soonest">Gần nhất</option>
-              </select>
-            </div>
+                <select aria-label="Sắp xếp" value={sortBy} onChange={(e) => setSortBy(e.target.value as SortBy)}>
+                  <option value="featured">Nổi bật &amp; sắp tới</option>
+                  <option value="popular">Phổ biến nhất</option>
+                  <option value="rating">Đánh giá cao nhất</option>
+                  <option value="soonest">Gần nhất</option>
+                </select>
+              </div>
 
-            <div className="explore-seg" role="group" aria-label="Thời gian">
-              {(
-                [
-                  ["all", "Tất cả"],
-                  ["upcoming", "Sắp tới"],
-                  ["ended", "Đã qua"],
-                ] as const
-              ).map(([v, l]) => (
-                <button key={v} type="button" aria-pressed={when === v} onClick={() => setWhen(v)}>
-                  {l}
-                </button>
-              ))}
+              <div className="poster-seg" role="group" aria-label="Thời gian">
+                {(
+                  [
+                    ["all", "Tất cả"],
+                    ["upcoming", "Sắp tới"],
+                    ["ended", "Đã qua"],
+                  ] as const
+                ).map(([v, l]) => (
+                  <button key={v} type="button" aria-pressed={when === v} onClick={() => setWhen(v)}>
+                    {l}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
         {loadFailed ? (
-          <div className="panel">
+          <div className="panel poster-band-empty">
             <h3>Chưa tải được danh sách sự kiện</h3>
             <p>Không thể kết nối máy chủ dữ liệu lúc này. Hãy thử tải lại trang.</p>
           </div>
@@ -277,7 +281,7 @@ export function ExploreEvents({
             ))}
           </div>
         ) : (
-          <div className="panel" style={{ textAlign: "center", padding: "40px 24px" }}>
+          <div className="panel poster-band-empty">
             <h3>Không có sự kiện phù hợp</h3>
             <p>Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm.</p>
             {isFiltered && (
@@ -289,20 +293,22 @@ export function ExploreEvents({
         )}
       </section>
 
-      {/* Khối CLB thật từ DB thay cho dải collage lặp icon */}
+      {/* Khối 3: Dải cộng đồng CLB nền kem ấm liền mạch */}
       {featuredClubs.length > 0 && (
-        <section className="explore-community" aria-label="Câu lạc bộ nổi bật">
-          <div className="explore-community-head">
+        <section className="poster-vibe" aria-label="Câu lạc bộ nổi bật">
+          <div className="poster-vibe-head">
             <div>
-              <p className="eyebrow">Hệ sinh thái câu lạc bộ</p>
-              <h2>Cùng nhau tỏa sáng</h2>
+              <p className="eyebrow poster-eyebrow-orange">Hệ sinh thái câu lạc bộ</p>
+              <h2>
+                Cùng nhau <span>tỏa sáng</span>
+              </h2>
               <p>Theo dõi các câu lạc bộ, đội nhóm đang hoạt động tại VKU để không bỏ lỡ sự kiện mới.</p>
             </div>
-            <div className="explore-community-cta">
+            <div className="poster-vibe-cta">
               <Link className="button primary" href="/clubs">
                 Khám phá {clubs.length} CLB <ArrowRightIcon size={15} />
               </Link>
-              <Link className="button secondary" href="/clubs/register">
+              <Link className="button orange" href="/clubs/register">
                 <PlusIcon size={15} /> Đề xuất mở CLB
               </Link>
             </div>
