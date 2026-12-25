@@ -407,7 +407,8 @@
             <div class="cover-stat"><span>Unit Tests trên main</span><strong>156 / 156</strong></div>
             <div class="cover-stat"><span>CLB VKU trên Cloud Supabase</span><strong>21 CLB</strong></div>
             <div class="cover-stat"><span>API Routes / SQL Migrations</span><strong>69 / 15</strong></div>
-            <div class="cover-stat"><span>Email vé thật (Resend)</span><strong style="font-size:20px;color:#7ff0c2">Verified ✓</strong></div>
+              <div class="cover-stat"><span>Email vé thật (Resend)</span><strong style="font-size:20px;color:#7ff0c2">Verified ✓</strong></div>
+              <div class="cover-stat"><span>AI Enhancement (Gemini)</span><strong style="font-size:19px;color:#ffc83d">AI-01 · AI-02</strong></div>
           </div>
         </div>
       </div>
@@ -789,12 +790,12 @@
             </ul>
           </div>
           <div class="card accent-top-yellow">
-            <h3>4. Xuất CSV an toàn &amp; Chống tấn công web <span class="pill info">Security</span></h3>
+            <h3>4. AI Enhancement (Gemini) &amp; Bảo mật web <span class="pill info">AI-01 / 02</span></h3>
             <ul>
-              <li>Snapshot <strong><code>REPEATABLE READ READ ONLY</code></strong>: bản xem trước và tệp tải về khớp 100% từng byte.</li>
-              <li>Trung hòa <strong>CSV Formula Injection</strong> (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> kể cả sau khoảng trắng Unicode).</li>
-              <li>Kiểm tra <code>Origin/Host</code> chống CSRF đa tên miền, cookie <code>HttpOnly</code>, hash mật khẩu <code>scrypt</code> + OTP hash 6 số.</li>
-              <li>Không log PII/secret/token ra console hay artifact test.</li>
+              <li><strong><code>AI-02</code> Tóm tắt sự kiện:</strong> nút theo yêu cầu, cache <code>contentHash</code> (<code>SHA-256</code>), chỉ đọc dữ liệu chính thức.</li>
+              <li><strong><code>AI-01</code> Trợ lý AI Force:</strong> hội thoại giải thích thể lệ/điều kiện, trích link nguồn, không trùng lặp lọc/CRUD.</li>
+              <li>Bảo vệ <code>GEMINI_API_KEY</code> server-side, ẩn <code>onlineUrl</code>/PII, CSRF + rate limit.</li>
+              <li>CSV snapshot <code>REPEATABLE READ</code> chống Formula Injection; cookie <code>HttpOnly</code> &amp; <code>scrypt</code>.</li>
             </ul>
           </div>
         </div>
@@ -807,6 +808,7 @@
           <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/domain/csv.ts" target="_blank">csv.ts</a>
           <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/src/infrastructure/postgres.ts" target="_blank">postgres.ts</a>
           <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/04-engineering-rules/security-and-dod.md" target="_blank">security-and-dod.md</a>
+          <a class="cite-chip" href="https://github.com/doanvanchi3n/Force/blob/main/docs/02-architecture/ai-integration-scope.md" target="_blank">ai-integration-scope.md</a>
         </div>
         <span class="slide-num">07 / 14</span>
       </div>
@@ -824,7 +826,7 @@
           <p class="subtitle">Ghi nhận đúng số liệu sau lần chạy cuối trên <code>main</code> (<code>59046ec</code>), tách rõ mốc lịch sử Docker trên <code>outdatev1</code>.</p>
         </div>
         <div class="grid-4">
-          <div class="kpi-card"><span class="kpi-val green">156/156</span><span class="kpi-lbl">Unit Tests (main)</span><span class="kpi-sub">11/11 suites · 3.13s</span></div>
+          <div class="kpi-card"><span class="kpi-val green">163/163</span><span class="kpi-lbl">Unit Tests (main)</span><span class="kpi-sub">12/12 suites · +7 AI tests</span></div>
           <div class="kpi-card"><span class="kpi-val">0</span><span class="kpi-lbl">Lint / TS Errors</span><span class="kpi-sub">2 img warnings có chủ đích</span></div>
           <div class="kpi-card"><span class="kpi-val orange">86 / 60+</span><span class="kpi-lbl">Int / E2E (outdatev1)</span><span class="kpi-sub">Docker Postgres _test</span></div>
           <div class="kpi-card"><span class="kpi-val">12</span><span class="kpi-lbl">Defects ghi nhận</span><span class="kpi-sub">9 Resolved · 3 Mitigated/Open</span></div>

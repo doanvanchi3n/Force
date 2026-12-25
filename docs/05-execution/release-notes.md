@@ -30,6 +30,10 @@ namespace: force-core-2026-11-27
 5. **UI Poster năng động + Bộ icon & artwork SVG mới (`D-24`, `59046ec`):**
    - Khôi phục phong cách Poster năng động (`Anton` + highlight nghiêng + thẻ vé răng cưa + sticker) cho `/` và đồng bộ `/clubs` trên cùng dải màu xanh `#3B36F4` & nền kem `#E8E5DF`.
    - Thay thế toàn bộ emoji OS bằng **11 họa tiết SVG duotone riêng** trong `src/ui/EventArtwork.tsx`.
+6. **AI Enhancement — `AI-01` & `AI-02` với Google Gemini (`D-25`):**
+   - **`AI-02` Tóm tắt sự kiện có cấu trúc (`GET /api/events/[eventCode]/ai-summary`):** nút *Tóm tắt nhanh* theo yêu cầu (tiết kiệm Free Tier), cache theo `contentHash` (`SHA-256`), tự làm mới khi BTC sửa nội dung/thể lệ.
+   - **`AI-01` Trợ lý AI Force (`POST /api/ai/assistant`):** nút nổi toàn khu công khai, tự nhận ngữ cảnh sự kiện đang xem, giải thích thể lệ/điều kiện/thuật ngữ từ dữ liệu chính thức và trích dẫn link nguồn.
+   - Chi tiết kiến trúc & đánh giá `AI-03` (`P2`) tại [ai-integration-scope.md](../02-architecture/ai-integration-scope.md).
 
 ### Sửa lỗi chính trong đợt phát hành
 

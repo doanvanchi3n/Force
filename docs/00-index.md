@@ -25,6 +25,7 @@ Force là nền tảng quản lý & đăng ký sự kiện CLB sinh viên (EMS 3
 | Hiểu sản phẩm/phạm vi | [Tổng quan](01-product/overview.md); chỉ mở [Bằng chứng và truy vết](01-product/evidence-and-traceability.md) khi cần kiểm tra căn cứ |
 | Làm một story | [Story, AC và BR](01-product/acceptance-criteria.md): story + dependency; [Luồng](01-product/user-flows-and-screens.md); phần màn hình tương ứng trong [Screen specs](03-ui-ux/screen-specs.md) |
 | Backend/dữ liệu/quyền | [Data/API](02-architecture/data-and-api-contracts.md) + [Ranh giới module](02-architecture/module-boundaries.md) + [Bảo mật và DoD](04-engineering-rules/security-and-dod.md) |
+| Tích hợp AI (Gemini · AI-01/02/03) | [Phạm vi & Kiến trúc tích hợp AI](02-architecture/ai-integration-scope.md) |
 | Bootstrap/chọn công nghệ | [Stack và AD](02-architecture/tech-stack-and-adr.md) + [Code, kiểm thử và tooling](04-engineering-rules/coding-and-testing-rules.md) |
 | UI/component | [Design system](03-ui-ux/design-system.md) + [Screen specs và DX-01…08](03-ui-ux/screen-specs.md); HTML chỉ là tham khảo |
 | Chọn việc/đổi phạm vi | [Task checklist](05-execution/tasks-checklist.md) + [Quyết định, giả định và OQ](05-execution/decision-log.md) |

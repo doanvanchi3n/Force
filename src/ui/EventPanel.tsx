@@ -19,6 +19,7 @@ import {
   ShareIcon,
   StarIcon,
 } from "./Icons";
+import { AiEventSummaryCard } from "./AiEventSummaryCard";
 import { CompetitionPublicPanel } from "./CompetitionPublicPanel";
 import { MaterialListPanel } from "./MaterialListPanel";
 import { PageHeading } from "./PageHeading";
@@ -235,6 +236,8 @@ export function EventPanel({ event }: { event: EventDto }) {
 
       <div className="poster-detail-body">
         <div className="poster-detail-main">
+          <AiEventSummaryCard eventCode={event.publicCode} isCompetition={Boolean(event.competitionConfig?.enabled)} />
+
           <section className="panel">
             <h2>Giới thiệu</h2>
             <p style={{ whiteSpace: "pre-line" }}>{event.description}</p>

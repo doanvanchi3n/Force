@@ -14,6 +14,7 @@ Kho đã được tinh gọn ngày 01/12/2026 theo cấu trúc PDF: sản phẩm
 - [Task checklist](docs/05-execution/tasks-checklist.md) và [quyết định/OQ](docs/05-execution/decision-log.md)
 - [Bàn giao cho thành viên/AI tiếp tục](docs/05-execution/team-handoff.md) — cấu trúc nhánh (`main` / `outdatev1` / `olddate`), cách resume và xử lý lỗi môi trường
 - [Audit & Kiến trúc EMS 3 Actor](docs/05-execution/ems-3-actor-audit-and-architecture.md) — thiết kế dữ liệu, phân quyền đa vai trò, migrations `009`…`015` và hạ tầng Cloud
+- [Phạm vi & Kiến trúc tích hợp AI (Gemini · AI-01/02/03)](docs/02-architecture/ai-integration-scope.md) — nguyên tắc *AI Enhancement, Not Feature Duplication*, bảo mật key & cache `contentHash`
 - [Hướng dẫn khu Ban tổ chức](docs/05-execution/btc-guide.md) — đăng nhập OTP, vai trò, tạo sự kiện, cách gắn US-07…11 vào guard và tab có sẵn
 - [Prototype Campus Friendly](docs/03-ui-ux/prototypes/index.html) — HTML cục bộ có fixture và sai khác DX, không là ứng dụng vận hành
 - [Cài BMAD/UI UX Pro Max và quy trình nhóm](docs/04-engineering-rules/coding-and-testing-rules.md)

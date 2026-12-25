@@ -35,6 +35,7 @@ namespace: force-core-2026-11-27
 3. **Xem chi tiết, tải thể lệ PDF & đăng ký (`/events/[eventCode]`):** Đọc lịch trình, diễn giả, tài liệu/thể lệ PDF, đặt câu hỏi Q&A, lưu yêu thích, thêm Google Calendar hoặc **quét mã QR đăng ký bằng điện thoại**. Khi đăng ký thành công, hệ thống gửi **vé điện tử kèm QR PNG inline + PDF vé** qua Resend (`tickets@mail.force.ap.vn`).
    ![Trang chi tiết sự kiện VKU Hackathon 2026](screenshots/event-detail.png)
 4. **Quản lý vé & chứng nhận (`/me`):** Mở mã QR check-in, hủy chỗ (nếu bận), gửi đánh giá 1–5 sao sau sự kiện, tải chứng nhận điện tử PDF và chỉnh quyền riêng tư.
+5. **Tóm tắt AI & Trợ lý AI Force (`AI-01`, `AI-02`):** Ngay trên trang chi tiết sự kiện, bấm **Tóm tắt nhanh** để Gemini AI cô đọng mục tiêu, điều kiện, thể lệ và việc cần chuẩn bị. Ở góc dưới phải màn hình, mở **Trợ lý AI** để hỏi thêm bằng ngôn ngữ tự nhiên (tự nhận ngữ cảnh sự kiện đang xem và dẫn nguồn chính thức).
 
 ---
 

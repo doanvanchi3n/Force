@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { NotificationItem, UserProfile } from "../contracts/btc-access";
 import { ROLE_DEFINITIONS } from "../domain/rbac";
+import { AiCampusAssistant } from "./AiCampusAssistant";
 import { BellIcon, BuildingIcon, ChevronDownIcon, LogOutIcon, PlusIcon, ShieldIcon, TicketIcon } from "./Icons";
 import { PendingLink as Link } from "./PendingLink";
 import { avatarInitials, cleanDisplayName, shortDisplayName } from "./PosterUi";
@@ -292,6 +293,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
           <p className="site-footer-note">© 2026 Force · Nền tảng quản lý sự kiện đa câu lạc bộ cho sinh viên.</p>
         </div>
       </footer>
+      <AiCampusAssistant />
     </>
   );
 }
